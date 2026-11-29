@@ -44,7 +44,7 @@ class QuietHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
 
 # Create server
 handler = QuietHTTPRequestHandler
-with socketserver.TCPServer(("", port), handler) as httpd:
+with socketserver.TCPServer(("127.0.0.1", port), handler) as httpd:
     print(f"http://{hostname}  (localhost:{port})")
     sys.stdout.flush()
     try:
