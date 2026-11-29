@@ -74,6 +74,7 @@ URGENCIES = ("next_session", "whenever")
 DEFAULT_URGENCY = "whenever"
 CLASSES = ("build", "maintain")
 KEEP_RE = re.compile(r"^\s*keep\b.*\b(healthy|current)\b", re.I)   # the project's standing "Keep X healthy and current" initiative
+CODE_RE = re.compile(r"^[A-Z][A-Z0-9]{1,4}$")   # B-714: an area code, 2-5 capitals or digits ("MND", "KIT", "EO")
 
 
 def keep_healthy(st):
@@ -95,6 +96,62 @@ def class_of(st, it):
 def urgency_of(it):
     """A lug's urgency; whenever when unset (older lugs carry none)."""
     return it.get("urgency") or DEFAULT_URGENCY
+
+
+def project_code(root):
+    """B-714: the project's area code: "code" in .wheel/config.json when it is 2-5 capitals, else HUB on the hub, else the
+    code the hub's spoke registry gives this project (spokes/active.json "code", where the hub keeps every code unique; the
+    hub is found through ~/.config/wheel/hub-path or $WHEEL_HUB_PATH_FILE), else made from the folder name: the initials
+    of a hyphenated name ("why-go-bye" gives WGB), the first three letters of one word ("roxy" gives ROX). None when
+    nothing gives a code."""
+    if not root:
+        return None
+    root = live_root(root)
+    try:
+        c = (json.load(open(os.path.join(root, ".wheel", "config.json"), encoding="utf-8")) or {}).get("code")
+    except (OSError, ValueError, AttributeError):
+        c = None
+    if isinstance(c, str) and CODE_RE.match(c.strip().upper()):
+        return c.strip().upper()
+    if is_hub(root):
+        return "HUB"
+    c = registry_code(root)
+    if c:
+        return c
+    parts = [p for p in re.split(r"[^A-Za-z0-9]+", os.path.basename(os.path.normpath(root))) if p]
+    code = ("".join(p[0] for p in parts)[:5] if len(parts) > 1 else (parts[0][:3] if parts else "")).upper()
+    return code if CODE_RE.match(code) else None
+
+
+def registry_code(root):
+    """B-714: the code the hub's spoke registry gives the project at root, or None (no hub known, no entry, no code)."""
+    try:
+        with open(os.environ.get("WHEEL_HUB_PATH_FILE") or os.path.expanduser("~/.config/wheel/hub-path"), encoding="utf-8") as f:
+            hub = f.read().strip()
+        with open(os.path.join(hub, "spokes", "active.json"), encoding="utf-8") as f:
+            rows = (json.load(f) or {}).get("active") or []
+    except (OSError, ValueError, AttributeError):
+        return None
+    me = os.path.realpath(root)
+    for e in rows:
+        if isinstance(e, dict) and isinstance(e.get("path"), str) and os.path.realpath(os.path.expanduser(e["path"])) == me:
+            c = e.get("code")
+            return c.strip().upper() if isinstance(c, str) and CODE_RE.match(c.strip().upper()) else None
+    return None
+
+
+def area_of(st, it):
+    """B-714: where a lug lives: its initiative's code (initiative add/edit --code), else the project's (load sets
+    st["code"]). The stored id never changes; the code is derived each time it is shown."""
+    ini = (st or {}).get("inits", {}).get(it.get("initiative"))
+    c = ini.get("code") if ini else None
+    return c if isinstance(c, str) and CODE_RE.match(c) else (st or {}).get("code")
+
+
+def label_of(st, it):
+    """B-714: the lug as the owner reads it: area code plus id ("MND B-714"), or the bare id when no code is known."""
+    a = area_of(st, it)
+    return "%s %s" % (a, it["id"]) if a else it["id"]
 WRITES = ("add", "status", "reopen", "rank", "move", "edit", "link", "claim", "release", "initiative", "release-deps", "statement")
 INIT_FIELDS = ("title", "goal", "outcome", "why_now", "scope_in", "scope_out", "done_when")
 INIT_LABELS = {"title": "title", "goal": "goal", "outcome": "outcome", "why_now": "why now", "scope_in": "scope (in)",
@@ -178,7 +235,7 @@ def repin(order, pinned):
 
 
 def new_state():
-    return {"items": {}, "order": [], "pinned": {}, "inits": {}}
+    return {"items": {}, "order": [], "pinned": {}, "inits": {}, "code": None}
 
 
 def apply(st, ev):
@@ -189,6 +246,7 @@ def apply(st, ev):
             return
         inits[iid] = {k: ev.get(k) for k in INIT_FIELDS}
         inits[iid]["keep"] = ev.get("keep")
+        inits[iid]["code"] = ev.get("code")
         inits[iid].update(id=iid, added=ev.get("at"), updated=ev.get("at"), closed=None, by=ev.get("by"),
                           owner_signoff={"status": "pending"}, history=[ev])
         return
@@ -305,7 +363,9 @@ def fold(events):
 
 
 def load(root):
-    return fold(read_events(root))
+    st = fold(read_events(root))
+    st["code"] = project_code(root)
+    return st
 
 
 def lugs_of(st, init_id):
@@ -433,6 +493,19 @@ def gain_problem(gain):
     if gain is None or not str(gain).strip():
         return "missing"
     return None if GAIN_RE.match(str(gain)) else "--gain reads PRODUCT: THE READING IT MOVES, e.g. --gain \"easyorgs: signups per week up\""
+
+
+# B-714: a gain line says what the owner gets, not which code changes ("minder: you see which project each lug serves",
+# not "minder: lug_record carries area"). These shapes are code: backticks, a file name, a snake_case or camelCase name,
+# a call, a command-line flag.
+CODE_WORD_RE = re.compile(r"`[^`]+`|\b[\w./-]+\.(?:py|js|mjs|ts|tsx|jsx|json|jsonl|md|sh|css|html|ya?ml|toml|sql)\b"
+                          r"|\b[a-z][a-z0-9]*_[a-z0-9_]+\b|\b[a-z]+[A-Z][A-Za-z0-9]*\b|\b\w+\(\)|(?<![\w-])--[a-z][\w-]*")
+
+
+def gain_code_words(gain):
+    """B-714: the code-shaped words in a gain's reading (the part after "PRODUCT:"); [] when it speaks of what he gets."""
+    reading = str(gain or "").split(":", 1)[-1]
+    return [m.group(0) for m in CODE_WORD_RE.finditer(reading)]
 
 
 GAIN_HINT = ("on the hub a build lug names the product gain it predicts: --gain \"PRODUCT: the reading it moves\" "
@@ -1321,6 +1394,12 @@ def warnings_of(st):
         if it["kind"] == "autopilot" and STORE_CHECK_RE.search(it.get("check") or ""):
             out.append((it["id"], "warning: autopilot check names the lug store (.wheel/backlog.jsonl) or lug.py, which a builder cannot edit; "
                                   "reword the check to something the builder's own files can show"))
+    for it in open_items(st):
+        code = gain_code_words(it.get("gain"))
+        if code:
+            out.append((it["id"], "warning: its gain names code (%s) rather than what the owner gets; say what he will see "
+                                  "or have, e.g. \"minder: you see which project each lug serves\" (lug edit %s --gain ...)"
+                        % (", ".join(code[:3]), it["id"])))
     return out + order_warnings(st)
 
 
@@ -1466,6 +1545,16 @@ def init_args(a):
     return {f: getattr(a, f, None) for f in INIT_FIELDS}
 
 
+def code_arg(a):
+    """B-714: --code as given, in capitals; None when not given. Refused unless it is 2-5 capitals or digits."""
+    c = getattr(a, "code", None)
+    if c is None:
+        return None
+    c = c.strip().upper()
+    need(CODE_RE.match(c), "--code is 2-5 capitals or digits starting with a letter, e.g. MND")
+    return c
+
+
 KEEP_EVERY = ("hourly", "daily", "weekly")
 
 
@@ -1530,12 +1619,15 @@ def do_init_add(root, a):
     need(not probs, "the initiative is not written well enough yet:\n  - " + "\n  - ".join(probs))
     keep = keep_args(a)
     need(keep is None or not keep_problems(keep), "the keep section is not complete:\n  - " + "\n  - ".join(keep_problems(keep)))
+    code = code_arg(a)
     with Locked(root) as lk:
         events = read_events(root)
         iid = next_id(events, "I-", ("init_add",))
         ev = dict({"event": "init_add", "id": iid}, **fields)
         if keep:
             ev["keep"] = keep
+        if code:
+            ev["code"] = code
         ev.update(by=a.by, reason=(a.reason or "").strip() or "new initiative for goal %s" % fields["goal"])
         lk.append(ev)
     return "%s %s (goal %s; owner sign-off pending)%s\n%s" % (iid, fields["title"], fields["goal"], retier(root), INIT_PROMPTS)
@@ -1548,6 +1640,9 @@ def do_init_edit(root, a):
         ini = get_init(st, a.id)
         need(not ini["closed"], "%s is closed" % a.id)
         ch = {k: v.strip() for k, v in init_args(a).items() if v is not None and v.strip() != (ini.get(k) or "")}
+        code = code_arg(a)
+        if code and code != ini.get("code"):
+            ch["code"] = code   # not a signed field: the area code is how lugs are shown, not what was agreed
         keep = keep_args(a)
         if keep:
             keep = dict(ini.get("keep") or {}, **keep)
@@ -1644,14 +1739,15 @@ def render_md(st):
     lines = ["# Lugs", "", "Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl by backlog.py render; do not edit by hand. "
              "The roadmap (goal, initiative, lugs, history) is in .wheel/ROADMAP.md.", ""]
     if st["order"]:
-        lines += ["| rank | id | title | kind | status | value/effort | initiative |", "|---:|---|---|---|---|---|---|"]
+        # B-714: the area code sits beside the id, in its own column, so readers that take the id cell keep working
+        lines += ["| rank | id | area | title | kind | status | value/effort | initiative |", "|---:|---|---|---|---|---|---|---|"]
         for it in open_items(st):
-            lines.append("| %s | %s | %s | %s | %s | %d/%d | %s |" % (it["rank"], it["id"], cell(it["title"]), it["kind"], it["status"], it["value"], it["effort"], it.get("initiative") or "-"))
+            lines.append("| %s | %s | %s | %s | %s | %s | %d/%d | %s |" % (it["rank"], it["id"], area_of(st, it) or "-", cell(it["title"]), it["kind"], it["status"], it["value"], it["effort"], it.get("initiative") or "-"))
     else:
         lines.append("Nothing open.")
     lines += ["", "## Recently done", ""]
     if done:
-        lines += ["- %s %s (%s)" % (i["id"], i["title"], (i["closed"] or "")[:10]) for i in done]
+        lines += ["- %s %s (%s)" % (label_of(st, i), i["title"], (i["closed"] or "")[:10]) for i in done]
     else:
         lines.append("Nothing done yet.")
     return "\n".join(lines) + "\n"
@@ -2127,6 +2223,8 @@ def brief(it, st=None):
     d["urgency"] = urgency_of(it)
     d["after"] = list(it.get("after") or [])
     d["class"] = class_of(st, it)
+    d["area"] = area_of(st, it)       # B-714: where it lives (MND, KIT, a spoke's code); the id is unchanged
+    d["label"] = label_of(st, it)
     c = live_claim(it)
     d["claimed_by"] = c["by"] if c else None
     d["branch"] = it.get("branch")
@@ -2144,7 +2242,7 @@ def do_show(root, a):
         return json.dumps([brief(i, st) for i in rows], ensure_ascii=False, indent=1)
     if not rows:
         return "Nothing open."
-    return "\n".join("%s %-6s %-9s %-10s v%d/e%d %-6s %s%s" % (("#%d" % i["rank"]) if i["rank"] else "-", i["id"], i["kind"], i["status"], i["value"], i["effort"], i.get("initiative") or "-", i["title"], "  [next session]" if urgency_of(i) == "next_session" else "") for i in rows)
+    return "\n".join("%s %-10s %-9s %-10s v%d/e%d %-6s %s%s" % (("#%d" % i["rank"]) if i["rank"] else "-", label_of(st, i), i["kind"], i["status"], i["value"], i["effort"], i.get("initiative") or "-", i["title"], "  [next session]" if urgency_of(i) == "next_session" else "") for i in rows)
 
 
 def pickable(st, it, need_check=True):
@@ -2168,12 +2266,12 @@ def do_top(root, a):
         out = []
         for c in CLASSES:
             out.append("%s work (%d):" % (c.capitalize(), len(parts[c])))
-            out += ["  #%d %s [%s, %s] %s" % (i["rank"], i["id"], i["kind"], i["status"], i["title"]) for i in parts[c]] or ["  Nothing open."]
+            out += ["  #%d %s [%s, %s] %s" % (i["rank"], label_of(st, i), i["kind"], i["status"], i["title"]) for i in parts[c]] or ["  Nothing open."]
         return "\n".join(out)
     rows = rows[: a.n]
     if a.json:
         return json.dumps([brief(i, st) for i in rows], ensure_ascii=False, indent=1)
-    return "\n".join("#%d %s [%s, %s, %s] %s" % (i["rank"], i["id"], i["kind"], class_of(st, i), i["status"], i["title"]) for i in rows) or "Nothing open."
+    return "\n".join("#%d %s [%s, %s, %s] %s" % (i["rank"], label_of(st, i), i["kind"], class_of(st, i), i["status"], i["title"]) for i in rows) or "Nothing open."
 
 
 def do_history(root, iid):
@@ -2292,6 +2390,7 @@ def build_parser(prog="backlog.py"):
         s.add_argument("--keep-true", dest="keep_true", help="what must stay true once it is done")
         s.add_argument("--keep-check", dest="keep_check", help="read-only command that exits 0 while it stays true")
         s.add_argument("--keep-every", dest="keep_every", choices=KEEP_EVERY, help="how often to look")
+        s.add_argument("--code", help="the area code its lugs show before their id, 2-5 capitals (e.g. MND); default the project's")
     s = by(isub.add_parser("signoff"))
     s.add_argument("id")
     s.add_argument("--who", required=True, help="the owner, and where they said yes")
