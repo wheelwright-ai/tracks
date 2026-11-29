@@ -94,7 +94,6 @@ New contributors to the Tracks spoke should start with **[ARCHITECTURE.md](ARCHI
 Quick reference:
 - **[AGENTS.md](AGENTS.md)** — Universal Wheelwright bootstrap and WAI patterns
 - **[CLAUDE.md](CLAUDE.md)** — Claude Code IDE integration and session protocol
-- **[KnowMe.md](WAI-Spoke/KnowMe.md)** — Current project state and constraints
 - **[ARCHITECTURE.md](ARCHITECTURE.md)** — Engineering onboarding guide (you are here)
 
 ---

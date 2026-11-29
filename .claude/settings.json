@@ -106,20 +106,7 @@
       "Bash(git push -f:*)",
       "Bash(git reset --hard:*)"
     ],
-    "allow": [
-      "Bash(node scripts/lug-verb.js *)",
-      "Bash(node scripts/lug-divergence.js *)",
-      "Bash(node scripts/readiness-sweep.js*)",
-      "Bash(git push)",
-      "Bash(git push origin main)",
-      "Bash(node scripts/push-bypass.js *)",
-      "Bash(hf deploy --stage=push,cut)",
-      "Bash(node src/cli.js deploy --stage=push,cut)",
-      "Bash(node scripts/ff-main.js *)",
-      "Bash(node scripts/worktree.js *)",
-      "Bash(node scripts/release-dead-lock.js *)",
-      "Bash(node scripts/grant-scope.js *)"
-    ]
+    "allow": []
   },
   "statusLine": {
     "type": "command",
