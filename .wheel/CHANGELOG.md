@@ -12,8 +12,8 @@ What reached this project, newest on top: one line per change (kind · initiativ
 
 - **The worktree check now passes, confirming no uncommitted or untracked files are left behind** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-090 (not on main yet)
 - **The local server now accepts connections only from the same machine and rejects path-traversal requests, and the test suite checks both** · Fix · I-004 Keep tracks healthy and current · lug B-085
-- **Broken links in the README files, and a broken Start here command, are now caught automatically by the test suite** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-083
 - **Tests now run automatically on GitHub for every push and pull request, and the workflow itself is checked locally** · Upkeep · I-004 Keep tracks healthy and current · lug B-084
+- **Broken links in the README files, and a broken Start here command, are now caught automatically by the test suite** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-083
 
 ## 2026-11-19
 
