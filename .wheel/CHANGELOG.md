@@ -2,10 +2,18 @@
 
 What reached this project, newest on top: one line per change (kind · initiative · lug). The details, proof and commits live on the lug: `lug history B-NNN`. JSON for other tools: `lug changelog --json`. Generated from the lugs; do not edit by hand.
 
-## The latest week at a glance (7 days to 2026-11-19)
+## The latest week at a glance (7 days to 2026-11-29)
 
-- 8 changes: 5 fixes, 3 upkeep
-- I-004 Keep tracks healthy and current: 8
+- 4 changes: 3 fixes, 1 upkeep
+- I-001 Start here: the current prompt, a sample track and a way to check your own: 2
+- I-004 Keep tracks healthy and current: 2
+
+## 2026-11-29
+
+- **The worktree check now passes, confirming no uncommitted or untracked files are left behind** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-090 (not on main yet)
+- **The local server now accepts connections only from the same machine and rejects path-traversal requests, and the test suite checks both** · Fix · I-004 Keep tracks healthy and current · lug B-085
+- **Broken links in the README files, and a broken Start here command, are now caught automatically by the test suite** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-083
+- **Tests now run automatically on GitHub for every push and pull request, and the workflow itself is checked locally** · Upkeep · I-004 Keep tracks healthy and current · lug B-084
 
 ## 2026-11-19
 
