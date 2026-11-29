@@ -1,0 +1,790 @@
+{
+ "spoke": "tracks",
+ "started": "2026-11-29T10:02:35Z",
+ "ended": "2026-11-29T10:06:33Z",
+ "tokens_used": 214729,
+ "lugs_done": [],
+ "lugs_blocked": [],
+ "owner_needs": [],
+ "budget_request": null,
+ "advisors_run": [
+  "health",
+  "historian",
+  "security",
+  "surveyor",
+  "watchman",
+  "expediter"
+ ],
+ "summary_path": "/home/mario/projects/wheelwright/tracks/.wheel/cycles/20261129T100235Z.json",
+ "live": false,
+ "branch": "wheel/2026-11-29-09baf7",
+ "worktree": "/home/mario/projects/wheelwright/tracks/.worktrees/wheel-2026-11-29-09baf7",
+ "advisor_findings": [
+  {
+   "advisor": "health",
+   "result": "nothing",
+   "summary": "Posture is clean: no package manifests (no package.json, pyproject.toml or requirements file, so the project is stdlib-only and there is no dependency drift to track), no .github/workflows (no CI, and `gh run list` found no runs), and no deploy target. The worktree is clean, the git store is 8.45 MiB packed, and there are 2 worktrees. I could not re-run the tests or read the main checkout's git status, because Bash was denied for those commands, so the 11-28 overwatch line (tests pass, 3 files uncommitted) is the latest evidence I have. The gaps are already tracked: no CI by B-084 and the main-checkout uncommitted file by B-009.",
+   "proposals": [],
+   "tokens": 28870,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-084",
+    "B-009"
+   ],
+   "maintenance": [],
+   "build_ideas": [],
+   "proposal_titles": [],
+   "scouts": {
+    "written": [
+     "stdlib-only-no-manifests"
+    ],
+    "unchanged": [],
+    "refused": [],
+    "rerun": 1,
+    "failed": [],
+    "lugs": [],
+    "notices": [],
+    "caught": [],
+    "notes": []
+   },
+   "lugs_created": [],
+   "proposals_queued": []
+  },
+  {
+   "advisor": "historian",
+   "result": "finding",
+   "summary": "Lug history shows a repeating failure: B-021 was refused at check time because its check named `git merge-base` and `git ls-files | grep`, which the checker may not run, and B-019 was blocked with 'No proof' after its checker ran only reads. Both cost a full blocked cycle. The uncommitted .wheel state is already held by B-009 and B-020, which are waiting on the owner. Worktree is clean; no CI runs exist (B-084 covers that).",
+   "proposals": [
+    "Refuse lug checks that name a command the checker may not run, at ready time, not at check time"
+   ],
+   "tokens": 48059,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-009",
+    "B-020",
+    "B-084"
+   ],
+   "maintenance": [],
+   "build_ideas": [],
+   "proposal_titles": [
+    "Refuse lug checks that name a command the checker may not run, at ready time, not at check time"
+   ],
+   "scouts": {
+    "written": [
+     "lug-store-kept-whole",
+     "historian-definition-present",
+     "scouts-engine-rows-since"
+    ],
+    "unchanged": [],
+    "refused": [],
+    "rerun": 3,
+    "failed": [],
+    "lugs": [],
+    "notices": [],
+    "caught": [],
+    "notes": []
+   },
+   "lugs_created": [],
+   "proposals_queued": [
+    "AP-0109"
+   ]
+  },
+  {
+   "advisor": "security",
+   "result": "finding",
+   "summary": "Tracked .claude/settings.json pre-approves `git push`, `git push origin main` and 10 deploy or script commands, including push-bypass.js and grant-scope.js; no scripts/ or src/cli.js file is tracked. My secret-shape search found no matches and the viewer fields I reviewed are escaped; serve.py listening on all interfaces is held by B-085, and the keepalive leftover (accepts requests if its cron secret is unset) falls under B-018.",
+   "proposals": [
+    "Remove stale push and script pre-approvals from .claude/settings.json"
+   ],
+   "tokens": 54053,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-085",
+    "B-018"
+   ],
+   "maintenance": [
+    {
+     "title": "Remove stale push and script pre-approvals from .claude/settings.json",
+     "why": "The tracked allow list lets `git push` and `git push origin main` run without a prompt, and also node scripts/{lug-verb,lug-divergence,readiness-sweep,push-bypass,ff-main,worktree,release-dead-lock,grant-scope}.js, node src/cli.js deploy and hf deploy. `git ls-files scripts src/cli.js` returns nothing, so any file later placed at those paths would run pre-approved. If the wheel kit manages this file, the change belongs in the hub.",
+     "check": "`grep -cE 'Bash\\((git push\\)|git push origin|node scripts/|node src/cli|hf deploy)' .claude/settings.json` prints 0, and the force-push deny rules are still present",
+     "value": 2,
+     "effort": 1
+    }
+   ],
+   "build_ideas": [],
+   "proposal_titles": [
+    "Remove stale push and script pre-approvals from .claude/settings.json"
+   ],
+   "scouts": {
+    "written": [
+     "no-secret-shapes-in-tree",
+     "viewer-escapes-track-content",
+     "force-push-stays-denied"
+    ],
+    "unchanged": [],
+    "refused": [],
+    "rerun": 3,
+    "failed": [],
+    "lugs": [],
+    "notices": [],
+    "caught": [],
+    "notes": []
+   },
+   "lugs_created": [
+    "B-089"
+   ],
+   "proposals_queued": [
+    "AP-0110"
+   ]
+  },
+  {
+   "advisor": "surveyor",
+   "result": "finding",
+   "summary": "Repo is small and healthy: 5.1 MB working tree, 8.45 MiB pack, 2 worktrees (the second is this one, clean). Tracked docs/CHANGELOG.md is a generated 1,345,380-byte file touched by about 40 commits, and it is the largest tracked file. The guard hook (.wheel/hooks/guard.py) has no protocol-check route; gemini is proven for that kind (100.0% on 48 items vs the 54.2% floor, +6.2 vs rules, 634 ms, about 1,888 Claude tokens saved per judgement), but its guide bars project code and secrets, so only non-code rule text may go there. No CI workflow exists (.github absent), already covered by B-084.",
+   "proposals": [
+    "Guard protocol check: route rule-text judgements in .wheel/hooks/guard.py to gemini (proven: 100.0% on 48 items vs 54.2% floor, +6.2 vs rules, saves ~1,888 Claude tokens each) for inputs carrying no project code, secrets or personal detail; keep code-bearing actions on rules; first shadow-log both answers for 40 live actions and count disagreements"
+   ],
+   "tokens": 34665,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-084"
+   ],
+   "maintenance": [],
+   "build_ideas": [],
+   "proposal_titles": [
+    "Guard protocol check: route rule-text judgements in .wheel/hooks/guard.py to gemini (proven: 100.0% on 48 items vs 54.2% floor, +6.2 vs rules, saves ~1,888 Claude tokens each) for inputs carrying no project code, secrets or personal detail; keep code-bearing actions on rules; first shadow-log both answers for 40 live actions and count disagreements"
+   ],
+   "scouts": {
+    "written": [
+     "changelog-size-bounded"
+    ],
+    "unchanged": [],
+    "refused": [],
+    "rerun": 1,
+    "failed": [],
+    "lugs": [],
+    "notices": [],
+    "caught": [],
+    "notes": []
+   },
+   "lugs_created": [],
+   "proposals_queued": [
+    "AP-0111"
+   ]
+  },
+  {
+   "advisor": "watchman",
+   "result": "nothing",
+   "summary": "Worktree clean, no CI runs yet (gh run list empty), and the focus lugs are already tracked. B-009 and B-020 are both blocked on one owner decision about how .wheel/ runtime state is handled (open since 2026-11-12/15), so that is covered, not new. I could not read the main checkout's uncommitted files (overwatch reported 3 at 11-28; that read was denied), so that is unverified.",
+   "proposals": [],
+   "tokens": 23747,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-009",
+    "B-020",
+    "B-084"
+   ],
+   "maintenance": [],
+   "build_ideas": [],
+   "proposal_titles": [],
+   "scouts": {
+    "written": [],
+    "unchanged": [],
+    "refused": [],
+    "rerun": 0,
+    "failed": [],
+    "lugs": [],
+    "notices": [],
+    "caught": [],
+    "notes": []
+   },
+   "lugs_created": [],
+   "proposals_queued": []
+  },
+  {
+   "advisor": "expediter",
+   "result": "nothing",
+   "summary": "nothing new: still open as B-084. Verified in .claude/settings.json: the allow list pre-approves `git push` and `git push origin main` (against the rule that pushes happen only when asked), plus 9 entries that run scripts/ files or src/cli.js. Neither path is tracked (`git ls-files` finds no scripts/ and only src/lib/db/schema/index.ts under src/), so those 9 entries are stale. No open lug covers the allow list. The settings file was last changed by a kit commit (af02908), so the edit may need t",
+   "proposals": [],
+   "tokens": 25335,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-084"
+   ],
+   "maintenance": [
+    {
+     "title": "Remove stale and push pre-approvals from .claude/settings.json allow list",
+     "why": "The allow list grants `git push` and `git push origin main` with no prompt, and 9 entries name scripts/*.js or src/cli.js, which are not tracked in the repo (git ls-files shows no scripts/ paths and no src/cli.js). The file was last set by kit commit af02908, so if the kit owns it, the change belongs upstream in the kit.",
+     "check": "`grep -c 'scripts/' .claude/settings.json` prints 0, `grep -c 'git push' .claude/settings.json` prints 0 for the allow entries only, and `python3 -c 'import json; json.load(open(\".claude/settings.json\"))'` exits 0",
+     "value": 2,
+     "effort": 1,
+     "advisor": "security"
+    }
+   ],
+   "build_ideas": [],
+   "proposal_titles": [],
+   "scouts": {
+    "written": [],
+    "unchanged": [],
+    "refused": [],
+    "rerun": 0,
+    "failed": [],
+    "lugs": [],
+    "notices": [],
+    "caught": [],
+    "notes": []
+   },
+   "lugs_created": [],
+   "proposals_queued": []
+  }
+ ],
+ "lugs": [],
+ "merge": {
+  "state": "nothing to merge"
+ },
+ "complete": true,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [],
+  "checker": []
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": []
+ },
+ "notes": [
+  "inbox: 53 message lug(s) reviewed",
+  "advisor templates updated: watchman v1",
+  "scouts that broke: worktree-no-uncommitted (inbox notices: 1)",
+  "complete round: 6 advisor(s), 4 useful; 8 scout(s) written, 1 lug(s) and 3 proposal(s) made",
+  "worktree /home/mario/projects/wheelwright/tracks/.worktrees/wheel-2026-11-29-09baf7 removed (nothing new)"
+ ],
+ "error": null,
+ "inbox": [
+  {
+   "id": "m-20261120T220626Z-662586",
+   "from": "wheelwright-hub",
+   "subject": "Impact from wheelwright-hub: informed",
+   "asks": [],
+   "lugs": []
+  },
+  {
+   "id": "m-20261121T041709Z-bd6460",
+   "from": "wheelwright-hub",
+   "subject": "Impact from wheelwright-hub: informed",
+   "asks": [],
+   "lugs": []
+  },
+  {
+   "id": "m-20261124T014101Z-5f0c8f",
+   "from": "watchman",
+   "subject": "Baseline promise kit passes again",
+   "asks": [],
+   "lugs": []
+  },
+  {
+   "id": "m-20261125T004107Z-01576e",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (security, tests)",
+   "asks": [],
+   "lugs": [
+    "B-036"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-11e74a",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (last, session)",
+   "asks": [],
+   "lugs": [
+    "B-037"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-13631b",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (back, free, give, goal)",
+   "asks": [],
+   "lugs": [
+    "B-038"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-15d8a4",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (bash, tool)",
+   "asks": [],
+   "lugs": [
+    "B-039"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-16289e",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (tests, tool)",
+   "asks": [],
+   "lugs": [
+    "B-040"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-1d3c63",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (accepted, attempts, beyond, blocked)",
+   "asks": [],
+   "lugs": [
+    "B-041"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-251bf7",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (advisor, available, best, model)",
+   "asks": [],
+   "lugs": [
+    "B-042"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-273888",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (database, shared)",
+   "asks": [],
+   "lugs": [
+    "B-043"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-273f4c",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (owner, production, worktree)",
+   "asks": [],
+   "lugs": [
+    "B-044"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-277082",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (anyone, conversation, model, neutral)",
+   "asks": [],
+   "lugs": [
+    "B-045"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-2de06b",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (claude, connector)",
+   "asks": [],
+   "lugs": [
+    "B-046"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-2eca24",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (each, session)",
+   "asks": [],
+   "lugs": [
+    "B-047"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-3083bc",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (fewer, lugs, many, over)",
+   "asks": [],
+   "lugs": [
+    "B-048"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-35a5b1",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (check, test)",
+   "asks": [],
+   "lugs": [
+    "B-049"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-406ca3",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (last, track)",
+   "asks": [],
+   "lugs": [
+    "B-050"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-509524",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (owner, without)",
+   "asks": [],
+   "lugs": [
+    "B-051"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-55c605",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (harness, lessons, seen)",
+   "asks": [],
+   "lugs": [
+    "B-052"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-5b6551",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (prompt, track)",
+   "asks": [],
+   "lugs": [
+    "B-053"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-5b995e",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (automatic, collection, coming, listed)",
+   "asks": [],
+   "lugs": [
+    "B-054"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-63ee59",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (spec, validator)",
+   "asks": [],
+   "lugs": [
+    "B-055"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-75fd4a",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (against, counts, dropped, lugs)",
+   "asks": [],
+   "lugs": [
+    "B-056"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-787bc9",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (agents, claude)",
+   "asks": [],
+   "lugs": [
+    "B-057"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-795b28",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (finished, goal, initiatives, lugs)",
+   "asks": [],
+   "lugs": [
+    "B-058"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-804f0e",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (tool, wheel)",
+   "asks": [],
+   "lugs": [
+    "B-059"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-815410",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (lugs, open, recent)",
+   "asks": [],
+   "lugs": [
+    "B-060"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-84ba68",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (next, owner, work)",
+   "asks": [],
+   "lugs": [
+    "B-061"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-867373",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (bugfix, critical, ingestion, readiness)",
+   "asks": [],
+   "lugs": [
+    "B-062"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-883917",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (harness, lugs)",
+   "asks": [],
+   "lugs": [
+    "B-063"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-9d1397",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (checker, wake)",
+   "asks": [],
+   "lugs": [
+    "B-064"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-aa0f18",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (closed, wheel)",
+   "asks": [],
+   "lugs": [
+    "B-065"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-ac7409",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (lugs, owner)",
+   "asks": [],
+   "lugs": [
+    "B-066"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-ac9339",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (checker, separate)",
+   "asks": [],
+   "lugs": [
+    "B-067"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-addde2",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (goal, product)",
+   "asks": [],
+   "lugs": [
+    "B-068"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-b02cf6",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (last, shift, since, wakes)",
+   "asks": [],
+   "lugs": [
+    "B-069"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-b34b36",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (matches, track)",
+   "asks": [],
+   "lugs": [
+    "B-070"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-c1ae3f",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (files, local)",
+   "asks": [],
+   "lugs": [
+    "B-071"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-cec2f4",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (already, exists, repeat)",
+   "asks": [],
+   "lugs": [
+    "B-072"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-d5286f",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (needs, viewer)",
+   "asks": [],
+   "lugs": [
+    "B-073"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-d6a5a8",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (goal, ourselves)",
+   "asks": [],
+   "lugs": [
+    "B-074"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-e0c07f",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (drop, repo)",
+   "asks": [],
+   "lugs": [
+    "B-075"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-e10dd2",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (blocked, needs, owner, tokens)",
+   "asks": [],
+   "lugs": [
+    "B-076"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-e62955",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (commands, repo)",
+   "asks": [],
+   "lugs": [
+    "B-077"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-e81e23",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (check, checker)",
+   "asks": [],
+   "lugs": [
+    "B-078"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-ef2e07",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (critical, deterministic, over, paths)",
+   "asks": [],
+   "lugs": [
+    "B-079"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-efa87e",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (backlog, jsonl, wheel)",
+   "asks": [],
+   "lugs": [
+    "B-080"
+   ]
+  },
+  {
+   "id": "m-20261125T004107Z-f79571",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (autopilot, check, initiative)",
+   "asks": [],
+   "lugs": [
+    "B-081"
+   ]
+  },
+  {
+   "id": "m-20261128T113149Z-65c22a",
+   "from": "hub",
+   "subject": "Shift plan 2026-11-28: 4 lug(s)",
+   "asks": [],
+   "lugs": [
+    "B-082",
+    "B-083",
+    "B-084",
+    "B-085"
+   ]
+  },
+  {
+   "id": "m-20261129T034104Z-18950c",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (glob, tool)",
+   "asks": [],
+   "lugs": [
+    "B-086"
+   ]
+  },
+  {
+   "id": "m-20261129T034104Z-a989ff",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (claude, connector, hosted)",
+   "asks": [],
+   "lugs": [
+    "B-087"
+   ]
+  },
+  {
+   "id": "m-20261129T034104Z-c79aee",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (autopilot, claude)",
+   "asks": [],
+   "lugs": [
+    "B-088"
+   ]
+  }
+ ],
+ "dependencies": [],
+ "scouts": {
+  "rerun": 13,
+  "failed": [
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [
+   "m-20261129T100249Z-776efd"
+  ],
+  "cleared": [],
+  "notes": [
+   "scout worktree-no-uncommitted broke: notice m-20261129T100249Z-776efd sent to the inbox"
+  ]
+ },
+ "round": {
+  "advisors": [
+   "health",
+   "historian",
+   "security",
+   "surveyor",
+   "watchman",
+   "expediter"
+  ],
+  "tokens": 214729,
+  "useful": 4,
+  "scouts_written": [
+   "changelog-size-bounded",
+   "force-push-stays-denied",
+   "historian-definition-present",
+   "lug-store-kept-whole",
+   "no-secret-shapes-in-tree",
+   "scouts-engine-rows-since",
+   "stdlib-only-no-manifests",
+   "viewer-escapes-track-content"
+  ],
+  "scouts_rerun": 8,
+  "scouts_failed": [],
+  "lugs_created": [
+   "B-089"
+  ],
+  "proposals": [
+   "AP-0109",
+   "AP-0110",
+   "AP-0111"
+  ],
+  "review": []
+ },
+ "worktree_removed": true
+}

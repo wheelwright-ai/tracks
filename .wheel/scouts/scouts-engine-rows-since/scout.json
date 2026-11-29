@@ -1,0 +1,19 @@
+{
+ "name": "scouts-engine-rows-since",
+ "purpose": "Keeps the scout engine's rows_since check kind, which the historian relies on to watch new JSONL rows without a model",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "the scout engine still defines the rows_since check kind",
+   "file": ".wheel/hooks/scouts.py",
+   "expect": {
+    "exists": true,
+    "contains": "rows_since"
+   }
+  }
+ ],
+ "advisor": "historian",
+ "created": "2026-11-29T10:04:10Z",
+ "updated": "2026-11-29T10:04:10Z"
+}

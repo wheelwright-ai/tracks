@@ -1,0 +1,40 @@
+{
+ "name": "viewer-escapes-track-content",
+ "purpose": "Protects the viewer against script injection from a loaded Track file",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "the HTML escape helper is still defined",
+   "file": "viewer/app.js",
+   "expect": {
+    "exists": true,
+    "contains": "function escapeHtml("
+   }
+  },
+  {
+   "id": "c2",
+   "what": "the escape helper still replaces the less-than sign",
+   "file": "viewer/app.js",
+   "expect": {
+    "contains": ".replaceAll(\"<\", \"&lt;\")"
+   }
+  },
+  {
+   "id": "c3",
+   "what": "the viewer uses no eval, document.write, insertAdjacentHTML or new Function",
+   "cmd": [
+    "grep",
+    "-rnE",
+    "eval\\(|document\\.write|insertAdjacentHTML|new Function",
+    "viewer"
+   ],
+   "expect": {
+    "exit": 1
+   }
+  }
+ ],
+ "advisor": "security",
+ "created": "2026-11-29T10:05:05Z",
+ "updated": "2026-11-29T10:05:05Z"
+}

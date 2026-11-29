@@ -1,0 +1,27 @@
+{
+ "name": "force-push-stays-denied",
+ "purpose": "Keeps the force-push deny rules in the shared Claude settings",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "long-form force push is denied",
+   "file": ".claude/settings.json",
+   "expect": {
+    "exists": true,
+    "contains": "Bash(git push --force:*)"
+   }
+  },
+  {
+   "id": "c2",
+   "what": "short-form force push is denied",
+   "file": ".claude/settings.json",
+   "expect": {
+    "contains": "Bash(git push -f:*)"
+   }
+  }
+ ],
+ "advisor": "security",
+ "created": "2026-11-29T10:05:05Z",
+ "updated": "2026-11-29T10:05:05Z"
+}

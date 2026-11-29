@@ -1,0 +1,19 @@
+{
+ "name": "historian-definition-present",
+ "purpose": "Keeps the historian advisor's definition in the repo with its budget rule, so the weekly advisor run has its brief",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "the historian definition still states its budget range",
+   "file": ".wheel/advisors/historian.md",
+   "expect": {
+    "exists": true,
+    "contains": "Budget range"
+   }
+  }
+ ],
+ "advisor": "historian",
+ "created": "2026-11-29T10:04:10Z",
+ "updated": "2026-11-29T10:04:10Z"
+}

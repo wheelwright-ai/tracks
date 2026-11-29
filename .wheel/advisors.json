@@ -4,27 +4,27 @@
    "name": "expediter",
    "version": 1,
    "cadence_hours": 24,
-   "nothing_count": 0,
-   "last_run": "2026-11-19T13:02:32Z",
-   "last_summary": "B-017's fix commit ac69187 is not an ancestor of HEAD, and main still tracks 10 scout status.json files (`git ls-files .wheel/scouts | grep -c status.json` = 10). tests/run_all.sh exists (29 tracked test files) but nothing runs it, so the overwatch test line reads 'none'. The stranded branch's dirty-state merge block stays under B-009/B-020.",
-   "last_result": "finding"
+   "nothing_count": 1,
+   "last_run": "2026-11-29T10:06:32Z",
+   "last_summary": "nothing new: still open as B-084. Verified in .claude/settings.json: the allow list pre-approves `git push` and `git push origin main` (against the rule that pushes happen only when asked), plus 9 entries that run scripts/ files or src/cli.js. Neither path is tracked (`git ls-files` finds no scripts/ and only src/lib/db/schema/index.ts under src/), so those 9 entries are stale. No open lug covers the allow list. The settings file was last changed by a kit commit (af02908), so the edit may need t",
+   "last_result": "nothing"
   },
   {
    "name": "health",
    "version": 2,
    "cadence_hours": 24,
-   "nothing_count": 0,
-   "last_run": "2026-11-19T13:00:39Z",
-   "last_summary": "No package manifests, no .github workflows, and no dependencies to audit, so the dependency and CI checks are empty. The one gap is that tests/run_all.sh exists (5 checks, B-012) but nothing runs it: the overwatch reports 'tests none' and there is no CI. The stranded branch wheel/2026-11-15-45c344 (2 commits ahead of main) and the uncommitted main checkout are already covered by B-017, B-019 and B-009. The Vercel keepalive and src/lib/db schema leftovers are covered by B-018. I could not run tes",
-   "last_result": "finding"
+   "nothing_count": 1,
+   "last_run": "2026-11-29T10:03:18Z",
+   "last_summary": "Posture is clean: no package manifests (no package.json, pyproject.toml or requirements file, so the project is stdlib-only and there is no dependency drift to track), no .github/workflows (no CI, and `gh run list` found no runs), and no deploy target. The worktree is clean, the git store is 8.45 MiB packed, and there are 2 worktrees. I could not re-run the tests or read the main checkout's git status, because Bash was denied for those commands, so the 11-28 overwatch line (tests pass, 3 files u",
+   "last_result": "nothing"
   },
   {
    "name": "historian",
    "version": 1,
    "cadence_hours": 168,
    "nothing_count": 0,
-   "last_run": "2026-11-19T13:01:15Z",
-   "last_summary": "B-017 is recorded as done, but its fix commit ac69187 (untrack and gitignore .wheel/scouts/*/status.json) is not on main. It sits only on the stranded branch wheel/2026-11-15-45c344, one commit ahead of HEAD. On main, all 11 status.json files are still tracked (`git ls-files .wheel/scouts`), and scout runs keep rewriting them. That churn is the likely cause of the repeat worktree-no-uncommitted breakage: B-014 passed on 11-13, then B-020 broke again on 11-14 with the same title. The pattern has ",
+   "last_run": "2026-11-29T10:04:10Z",
+   "last_summary": "Lug history shows a repeating failure: B-021 was refused at check time because its check named `git merge-base` and `git ls-files | grep`, which the checker may not run, and B-019 was blocked with 'No proof' after its checker ran only reads. Both cost a full blocked cycle. The uncommitted .wheel state is already held by B-009 and B-020, which are waiting on the owner. Worktree is clean; no CI runs exist (B-084 covers that).",
    "last_result": "finding"
   },
   {
@@ -32,18 +32,27 @@
    "version": 1,
    "cadence_hours": 144,
    "nothing_count": 0,
-   "last_run": "2026-11-19T13:01:33Z",
-   "last_summary": "Nothing new for security. A scan of the tracked files for key-shaped strings (AWS, GitHub, Slack and `sk-` style keys, private-key headers) found no matches. No `.env`, key or credential files are tracked, and the repo has no package manifests, so there are no dependency advisories to check. There are no CI runs. The uncommitted `.wheel/` state is already covered by B-009 and B-020. A follow-up check of the manifest and credential file names was denied, so that part rests on the first listing.",
-   "last_result": "nothing"
+   "last_run": "2026-11-29T10:05:05Z",
+   "last_summary": "Tracked .claude/settings.json pre-approves `git push`, `git push origin main` and 10 deploy or script commands, including push-bypass.js and grant-scope.js; no scripts/ or src/cli.js file is tracked. My secret-shape search found no matches and the viewer fields I reviewed are escaped; serve.py listening on all interfaces is held by B-085, and the keepalive leftover (accepts requests if its cron secret is unset) falls under B-018.",
+   "last_result": "finding"
   },
   {
    "name": "surveyor",
    "version": 3,
    "cadence_hours": 168,
    "nothing_count": 0,
-   "last_run": "2026-11-19T13:02:15Z",
-   "last_summary": "Repo is small and steady: .git pack 8.45 MiB plus 2.92 MiB loose, .wheel 668K, 3 worktrees. The 2026-11-15 worktree (wheel/2026-11-15-45c344) is 5 days old with 2 commits not on main, but its dirty state could not be read (git -C is denied here), so it stays under B-009/B-020. Leya protocol_check is proven for this project's rule checks, but the hub's tools/kit and tools/route.py paths do not exist in this repo; the guard is .wheel/hooks/guard.py.",
+   "last_run": "2026-11-29T10:05:47Z",
+   "last_summary": "Repo is small and healthy: 5.1 MB working tree, 8.45 MiB pack, 2 worktrees (the second is this one, clean). Tracked docs/CHANGELOG.md is a generated 1,345,380-byte file touched by about 40 commits, and it is the largest tracked file. The guard hook (.wheel/hooks/guard.py) has no protocol-check route; gemini is proven for that kind (100.0% on 48 items vs the 54.2% floor, +6.2 vs rules, 634 ms, about 1,888 Claude tokens saved per judgement), but its guide bars project code and secrets, so only non",
    "last_result": "finding"
+  },
+  {
+   "name": "watchman",
+   "version": 1,
+   "cadence_hours": 24,
+   "nothing_count": 1,
+   "last_run": "2026-11-29T10:06:08Z",
+   "last_summary": "Worktree clean, no CI runs yet (gh run list empty), and the focus lugs are already tracked. B-009 and B-020 are both blocked on one owner decision about how .wheel/ runtime state is handled (open since 2026-11-12/15), so that is covered, not new. I could not read the main checkout's uncommitted files (overwatch reported 3 at 11-28; that read was denied), so that is unverified.",
+   "last_result": "nothing"
   }
  ]
 }

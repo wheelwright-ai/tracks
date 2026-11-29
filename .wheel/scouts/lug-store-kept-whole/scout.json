@@ -1,0 +1,20 @@
+{
+ "name": "lug-store-kept-whole",
+ "purpose": "Protects the lug event log the historian reads for patterns; a truncated or overwritten backlog.jsonl would hide the history this advisor depends on",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "the lug store still holds its status event rows",
+   "file": ".wheel/backlog.jsonl",
+   "expect": {
+    "exists": true,
+    "min_bytes": 1000,
+    "contains": "\"event\": \"status\""
+   }
+  }
+ ],
+ "advisor": "historian",
+ "created": "2026-11-29T10:04:10Z",
+ "updated": "2026-11-29T10:04:10Z"
+}

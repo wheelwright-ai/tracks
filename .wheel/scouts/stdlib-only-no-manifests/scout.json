@@ -1,0 +1,46 @@
+{
+ "name": "stdlib-only-no-manifests",
+ "purpose": "Catches a dependency manifest appearing at the repo root, which would mean a third-party dependency that the health advisor's dependency check (audit, outdated) would then need to cover",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "the repo root has no package.json",
+   "cmd": [
+    "ls",
+    "-A"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout_not_contains": "package.json"
+   }
+  },
+  {
+   "id": "c2",
+   "what": "the repo root has no pyproject.toml",
+   "cmd": [
+    "ls",
+    "-A"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout_not_contains": "pyproject.toml"
+   }
+  },
+  {
+   "id": "c3",
+   "what": "the repo root has no requirements file",
+   "cmd": [
+    "ls",
+    "-A"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout_not_contains": "requirements"
+   }
+  }
+ ],
+ "advisor": "health",
+ "created": "2026-11-29T10:03:18Z",
+ "updated": "2026-11-29T10:03:18Z"
+}

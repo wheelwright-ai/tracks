@@ -1,0 +1,20 @@
+{
+ "name": "changelog-size-bounded",
+ "purpose": "Catches runaway growth of the generated docs/CHANGELOG.md (1,345,380 bytes now)",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "docs/CHANGELOG.md exists and stays under 2,000,000 bytes",
+   "file": "docs/CHANGELOG.md",
+   "expect": {
+    "exists": true,
+    "min_bytes": 1000000,
+    "max_bytes": 2000000
+   }
+  }
+ ],
+ "advisor": "surveyor",
+ "created": "2026-11-29T10:05:47Z",
+ "updated": "2026-11-29T10:05:47Z"
+}
