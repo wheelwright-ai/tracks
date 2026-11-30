@@ -24,6 +24,9 @@ done lugs; a lug scores its value (1-5) as owner-visible when its urgency is nex
 
 THE WEIGHING RULE (the same words are in RULES.md)
   Never ship work still in checking, a pending migration, or past a red smoke check: that is HOLD.
+  Except: a lug in checking whose last reason says it waits on the release (needs the ship, already shipped and waits
+  on a live look, or waits on the owner's look on the device) ships with this release instead: it cannot be checked
+  until the release is out, so holding for it is a circular wait (B-768). Its value counts like done work.
   A fix for something broken is worth a release at any tier.
   Otherwise weigh value waiting against the cost of the gates. The owner-visible value waiting (done next_session lugs,
   summed) must reach the tier's bar: personal 3, content 5, income 8. A cheap gate (personal) clears with one solid
@@ -44,6 +47,15 @@ HOUSEKEEPING = re.compile(r"^(Wheel: kit|Turn save|Spoke wake|Wake |Merge |Check
 FIX = re.compile(r"^(hot)?fix(es|ed)?\b", re.I)
 MIGRATION = re.compile(r"(^|/)(migrations?|db/migrate|prisma/migrations|supabase/migrations)/[^/]+")
 RECORD = os.path.join(".wheel", "last-release.json")
+# B-768: a checking lug's last reason that says its check waits on the release, or on a look after it
+WAITS_ON_RELEASE = re.compile(
+    r"\bwaits?:\s*release\b"                                               # the explicit marker
+    r"|\bneeds? (a |the )?(ship|release|deploy)\b|\bwaits? (on|for) (a |the )?(ship|release|deploy)\b"
+    r"|\bshipped\b|\bship-\d+\b|\blive on\b|\binstalled on\b"                # already out: the check is a live look
+    r"|\bowner('s)? (look|to\b|confirms|still to)|\bwaits? (on|for) the owner\b|\blive (check|proof)\b|\bon the TV\b"
+    r"|\bcold start\b", re.I)
+# ...unless the reason says the work is not out yet, or its check already failed: then it is real checking work
+NOT_WAITING = re.compile(r"\b(not|never|un)[ -]?(yet )?(shipped|released|installed|live)\b|\b(check|proof)s? (failed|red)\b", re.I)
 
 
 def git(root, *a):
@@ -140,6 +152,11 @@ def smoke_red(root):
     return None
 
 
+def last_reason(st, i):
+    """The reason on the lug's last status change ('' when none is kept)."""
+    return ((st or {}).get("items", {}).get(i) or {}).get("status_reason") or ""
+
+
 def advise(root):
     """The recommendation as a dict: action (ask | batch | hold | none), tier, line, reason, ships, tip, gates, value."""
     root = os.path.abspath(root)
@@ -175,14 +192,19 @@ def advise(root):
             if i not in ids:
                 ids.append(i)
     visible = plumbing = 0
-    shipped, checking, fixes = [], [], []
+    shipped, checking, fixes, with_release = [], [], [], []
     for i in ids:
         it = (st or {}).get("items", {}).get(i)
         if not it:
             continue
         if it["status"] == "checking":
-            checking.append(i)
-        if it["status"] != "done":
+            why = last_reason(st, i)
+            if WAITS_ON_RELEASE.search(why) and not NOT_WAITING.search(why):
+                with_release.append(i)
+            else:
+                checking.append(i)
+                continue
+        elif it["status"] != "done":
             continue
         v = int(it.get("value") or 1)
         owner_visible = (it.get("urgency") or "whenever") == "next_session"
@@ -197,10 +219,13 @@ def advise(root):
         if FIX.match(subj):
             fixes.append(subj[:60])
     out["value"] = {"owner_visible": visible, "plumbing": plumbing}
+    out["ships_with_release"] = with_release
     out["ships"] = ["%s %s" % (i, ti) for i, ti, _, _ in shipped] or ["%d commit(s): %s" % (len(commits), commits[0][1][:60])]
     # holds: a gate is red, a migration is missing, work is still in checking
     if checking:
         out["holds"].append("%s still in checking" % ", ".join(checking))
+    if with_release:
+        out["notes"].append("ships with this release (in checking, the check waits on it): %s" % ", ".join(with_release))
     rec = jread(os.path.join(root, RECORD))
     applied = {os.path.basename(x) for x in rec.get("migrations_applied") or []}
     # a migration added and later taken back out (revert) ships nothing: only one still present at the tip counts
@@ -272,11 +297,11 @@ def _sh(root, *a):
     return subprocess.run(a, cwd=root, check=True, capture_output=True, text=True, env=env).stdout.strip()
 
 
-def _lug(i, value, urgency, status, title=None):
+def _lug(i, value, urgency, status, title=None, why="t"):
     t = "2026-11-01T00:00:00Z"
     return [{"event": "add", "id": i, "title": title or "Lug %s" % i, "goal": "1", "value": value, "effort": 2, "kind": "autopilot",
              "source": "t", "check": "the file exists", "status": "ready", "rank": 1, "urgency": urgency, "at": t, "by": "t", "reason": "t"}] + \
-           ([{"event": "status", "id": i, "status": status, "reason": "t", "at": t, "by": "t"}] if status != "ready" else [])
+           ([{"event": "status", "id": i, "status": status, "reason": why, "at": t, "by": "t"}] if status != "ready" else [])
 
 
 def _project(tmp, name, tier_=None, lugs=(), commits=(), files=None):
