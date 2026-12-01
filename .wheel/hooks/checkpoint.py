@@ -93,6 +93,25 @@ def group_lines(root):
         return []
 
 
+def yesrate_lines(root):
+    """B-773: the ask kinds he nearly always answers with the recommendation (tools/asks.py yesrate), as one line; [] when none or not installed."""
+    try:
+        import importlib.util
+        p = os.path.join(root, "tools", "asks.py")
+        if not os.path.exists(p):
+            return []
+        spec = importlib.util.spec_from_file_location("wheel_asks_ss", p)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        kinds = [k for k, _, _ in m.yesrate(m.load_folded())]
+        if not kinds:
+            return []
+        return ["Act-and-report kinds (he took the recommendation 9 times in 10 over 5+ asks): %s. Do not ask these: act and list them under "
+                "'done on your say-so'. Push, delete, spend, send and publish are always asked." % ", ".join(kinds)]
+    except Exception:  # noqa: BLE001  (a session start never fails on the ask history)
+        return []
+
+
 def rules_line(root):
     """B-069: the first-line rule, emitted by the hook so a check can prove it without a model. Empty when the project has no pointer file."""
     for name in ("CLAUDE.md", "AGENTS.md"):
@@ -102,7 +121,7 @@ def rules_line(root):
 
 
 def sessionstart(hook, root):
-    inbox = ([rules_line(root)] if rules_line(root) else []) + group_lines(root) + inbox_lines(root)
+    inbox = ([rules_line(root)] if rules_line(root) else []) + group_lines(root) + inbox_lines(root) + yesrate_lines(root)
     files = sorted(glob.glob(os.path.join(root, ".wheel", "checkpoints", "*.json"))) if hook.get("source") in ("compact", "resume") else []
     if not files:
         if inbox:
