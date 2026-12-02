@@ -777,6 +777,28 @@ def allowed_moves(it):
     return ok
 
 
+def feature_problem(root, lug_id):
+    """B-857: on the hub a lug moving to checking carries a feature promise (records/features/promises.jsonl: files, entry
+    point, evidence, window and sample floor), or says why it ships nothing to review (--no-feature WHY). Looks in the
+    live checkout and in the checkout the session stands in (its branch holds the row until it merges). None when met."""
+    spots = {root}
+    try:
+        spots.add(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() or root)
+    except OSError:
+        pass
+    for r0 in spots:
+        p = os.path.join(r0, "records", "features", "promises.jsonl")
+        try:
+            for l in open(p, encoding="utf-8"):
+                if l.strip() and (json.loads(l).get("lug") == lug_id):
+                    return None
+        except (OSError, ValueError):
+            continue
+    return ("%s has no feature promise: record one (python3 tools/context_ledger.py feature %s --feature NAME --files F,G --entry "
+            "hook|cron|caller|command --evidence PATH --metric M --from A --to B --window-days D --min-sessions N --by WHO), "
+            "or say why it ships nothing to review: --no-feature WHY (B-857)" % (lug_id, lug_id))
+
+
 def do_status(root, a):
     need(a.status in STATUSES, "status must be one of: " + ", ".join(STATUSES))
     need(a.reason and a.reason.strip(), "every status change needs --reason")
@@ -803,6 +825,13 @@ def do_status(root, a):
                 ev["superseded"] = {"branches": built, "why": gone[:300]}
         elif branch:
             ev["branch"] = branch
+        if a.status == "checking" and is_hub(root):   # B-857: new moves to checking only; a lug already past it is not asked
+            nf = (getattr(a, "no_feature", None) or "").strip()
+            if nf:
+                ev["no_feature"] = nf[:300]
+            else:
+                bad = feature_problem(root, a.id)
+                need(not bad, bad or "")
         repo, proot = (getattr(a, "repo", None) or "").strip(), root
         if repo:
             need(a.status == "done", "--repo only applies when closing done")
@@ -864,6 +893,17 @@ def do_rank(root, a, target=None):
         return "%s rank %d -> %d" % (a.id, old, ev["rank"])
 
 
+
+PROOF_TAIL = re.compile(r"\s*Proven by `[^`\n]+` passing\.\s*$")
+
+
+def proof_appended(old, new):
+    """B-864: True when new is the old check, unchanged, with only a "Proven by `CMD` passing." sentence added, and the old
+    one named no command: a lug in checking may take that edit (tools/wake.py write_checks), never any other."""
+    old, new = (old or "").rstrip(), (new or "").rstrip()
+    return bool(old) and not check_command(old) and new.startswith(old) and bool(PROOF_TAIL.fullmatch(new[len(old):]))
+
+
 def do_edit(root, a):
     need(a.reason and a.reason.strip(), "every edit needs --reason")
     with Locked(root) as lk:
@@ -906,6 +946,8 @@ def do_edit(root, a):
                 ch["after"] = ids
         need(ch, "nothing to change")
         for k in ("check", "kind"):
+            if k == "check" and k in ch and it["status"] == "checking" and proof_appended(it.get("check"), ch["check"]):
+                continue   # B-864: the prose kept whole and its own test run added: nothing the checker judges is weakened
             need(not (k in ch and it["status"] in ("doing", "checking")),
                  "%s is %s: its %s cannot change while it is built or checked (move it to ready or blocked first)" % (a.id, it["status"], k))
         kind, chk = ch.get("kind", it["kind"]), ch.get("check", it.get("check"))
@@ -996,6 +1038,18 @@ def goal_weights(root, path=None, project=None):
     return out
 
 
+def stakes_of(root, path=None, project=None):
+    """Initiative id -> the owner's Stake (100, 90, 60, 30, 10) for this project, from the hub's plans/priorities.json
+    'stake' map (B-819). No file or no map: empty, and plan_order keeps its older value/effort score."""
+    path = path or os.environ.get("WHEEL_PRIORITIES") or os.path.join(root, "plans", "priorities.json")
+    project = project or os.path.basename(os.path.normpath(root))
+    try:
+        raw = json.load(open(path, encoding="utf-8")).get("stake") or {}
+    except (OSError, ValueError):
+        return {}
+    return {k.rpartition(":")[2]: v for k, v in raw.items() if k.rpartition(":")[0] == project and isinstance(v, (int, float))}
+
+
 def focus_of(root):
     try:
         return (json.load(open(os.path.join(root, ".wheel", "config.json"), encoding="utf-8")) or {}).get("focus_initiative")
@@ -1011,13 +1065,16 @@ def deps_of(it, open_ids):
     return [d for d in dict.fromkeys(deps) if d != it["id"]]
 
 
-def plan_order(st, built=(), weights=None, focus=None, keep=KEEP_TOP):
+def plan_order(st, built=(), weights=None, focus=None, keep=KEEP_TOP, stakes=None):
     """The order the backlog should have, and one plain reason per lug. Bands, then return on effort:
     the promised top `keep` stay; then work already built or in motion; then the rest by
     value / effort x goal weight x lifts (spoke reach, wanted before the next session, a fix, the focus goal);
     unapproved and blocked work sinks. Outside the promised top (which holds as promised, its waits named in the reason),
-    a lug never ranks above an open lug it waits for; a wait on an owner-pinned lug counts as met. Owner pins hold their place."""
+    a lug never ranks above an open lug it waits for; a wait on an owner-pinned lug counts as met. Owner pins hold their place.
+    With `stakes` (B-819, the owner's goal order) the rest ranks by the initiative's Stake, then the tier weight, then
+    work that reaches the spokes, then lower effort; work in an initiative with no Stake sinks. The filer's value no longer counts."""
     weights = weights or {}
+    stakes = stakes or {}
     order = [i for i in st["order"] if i in st["items"]]
     pinned = st["pinned"]
     free = [i for i in order if i not in pinned]
@@ -1057,7 +1114,15 @@ def plan_order(st, built=(), weights=None, focus=None, keep=KEEP_TOP):
             band = 3 if it["kind"] == "owner" else 2
             roi *= 0.7
             notes.insert(0, "not approved yet")
-        key[iid] = (band, kept.index(iid) if band == 0 else -roi)
+        if stakes and band != 0:
+            stake = stakes.get(it.get("initiative"), 0)
+            spokes = "reaches the spokes" in notes
+            notes = [n for n in notes if not n.startswith(("value ", "wanted before", "a fix", "the focus"))]
+            notes.append("Stake %s in the owner's goal order" % stake if stake else "no Stake in the owner's goal order")
+            notes.append("effort %s" % it.get("effort"))
+            key[iid] = (band, (1 if it["status"] == "proposed" else 0, -stake, -w, 0 if spokes else 1, it.get("effort") or 3))
+        else:
+            key[iid] = (band, (kept.index(iid),) if band == 0 else (-roi,))
         why[iid] = notes
     ranked = sorted(free, key=lambda i: (key[i], free.index(i)))
     # dependencies: place each lug only after the open lugs it waits for (a cycle falls back to rank order)
@@ -1087,12 +1152,13 @@ def do_reorder(root, a):
     need(os.path.isfile(log_path(root)), "%s holds no backlog (.wheel/backlog.jsonl): nothing to reorder" % root)
     project = a.project or os.path.basename(os.path.normpath(root))
     weights = goal_weights(root, a.priorities, project)
+    stakes = stakes_of(root, a.priorities, project)
     built = built_lugs(root)
     focus = focus_of(root)
     with (Locked(root) if a.write else _NoLock()) as lk:
         events = read_events(root)
         st = fold(events)
-        target, why = plan_order(st, built, weights, focus, a.keep)
+        target, why = plan_order(st, built, weights, focus, a.keep, stakes)
         moves = []
         if a.write:
             cur = list(st["order"])
@@ -2327,6 +2393,7 @@ def build_parser(prog="backlog.py"):
     s.add_argument("--no-code", dest="no_code", help="closing done with no code commit: the reason (a state, config or decision change); without it done needs a commit naming the lug")
     s.add_argument("--built-in", dest="built_in", help="B-141, closing done: the commit that built the lug when its message names another id by mistake (it must be on the proven commit's history and change project files)")
     s.add_argument("--statement", help="closing done: the changelog line, one plain sentence of what is now true")
+    s.add_argument("--no-feature", dest="no_feature", help="B-857, hub, moving to checking: why this lug ships nothing to review (else it needs a feature promise row)")
     s.add_argument("--branch", help="B-223: the wheel branch holding this lug's built work (required to go back to ready or start a build while one exists)")
     s.add_argument("--superseded", help="B-223: why the lug's unchecked built branches are no longer wanted (lets it go back to ready without them)")
     s = by(sub.add_parser("reopen", help="B-124: a done lug whose work is not on main goes back to ready"))

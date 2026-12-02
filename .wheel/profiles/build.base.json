@@ -1,0 +1,53 @@
+{
+ "block": [
+  {
+   "id": "C-011",
+   "source": "CAPABILITIES.md C-011, ledger r-000176",
+   "text": "Stop honestly instead of faking a pass: Whenever a check fails or a step cannot be done as written: stop, record why, carry the red forward."
+  },
+  {
+   "id": "C-023",
+   "source": "CAPABILITIES.md C-023, ledger r-000188",
+   "text": "Iterate with the cause, never retry unchanged: After any failure: record the cause with evidence and vary the next attempt on it."
+  },
+  {
+   "id": "C-019",
+   "source": "CAPABILITIES.md C-019, ledger r-000184",
+   "text": "Name the measure and baseline before every change: Every plan item, lever or charter change: name the metric and baseline first; unmeasured is null."
+  },
+  {
+   "id": "C-053",
+   "source": "CAPABILITIES.md C-053, ledger r-000288",
+   "text": "Work with harness guards, never around them: When a guard blocks: describe the deliverable, use the write tool for prose, grant scope at dispatch, finish blocked work in scratch and raise it."
+  },
+  {
+   "id": "C-054",
+   "source": "CAPABILITIES.md C-054, ledger r-000219",
+   "text": "Every check names its falsifier and has a green path: Every smoke check: write what turns it red before the steps, and confirm a pass is reachable."
+  }
+ ],
+ "block_ids": [
+  "C-011",
+  "C-023",
+  "C-019",
+  "C-053",
+  "C-054"
+ ],
+ "extras": [],
+ "floor": [
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "keep": [],
+ "pinned": {
+  "capabilities_sha": "07e60bf752",
+  "graph_generated_at": "2026-12-01"
+ },
+ "role": "build",
+ "version": 3
+}

@@ -30,6 +30,7 @@
   ".wheel/SECRETS.md": "the secrets guide (install.py, B-186)",
   ".env.template": "the secrets mapping, key and reference only (install.py starter, B-186)",
   ".wheel/secrets-allowlist.json": "the owner's secret-scan allowlist (the scanner reads it)",
+  ".wheel/profiles/": "context profiles: kit base, local layer, feedback log (profile.py, B-870)",
   ".claude/settings.json": "hook wiring (install.py)",
   "records/": "session records (capture.py)",
   "lugs/": "lug records",

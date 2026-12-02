@@ -1,23 +1,24 @@
 {
- "version": 84,
+ "version": 91,
  "parts": {
   "P-013": "827f32d412b38fe6",
   "P-014": "b9e1ce842bf916a7",
   "P-015": "83100946af6f2189",
   "P-016": "0572bf6625ebfcad",
-  "P-017": "50b738137767a60c",
+  "P-017": "c988aa68b5a685e2",
   "P-018": "d8222df653ddc259",
-  "P-019": "f5b3bf9e3ff34369",
+  "P-019": "adfcf3bc14760ec3",
   "P-020": "f4aa0031dd7c6c02",
   "P-021": "532131da8122f4c4",
   "P-022": "33ada316439562ec",
-  "P-023": "c91bcbbad0450098",
+  "P-023": "e3696e81ad9d2e2f",
   "P-024": "07d06b7796ca039e",
   "P-025": "e1a172e78c48e8b1",
   "P-026": "f8ee911eb7b4e483",
   "P-027": "bfb895b3229ed351",
-  "P-028": "c72ff34f55ba688b"
+  "P-028": "696c81163006b31b",
+  "P-029": "c903af39865c125b"
  },
- "installed_at": "2026-12-02T06:35:08Z",
- "by": "conductor"
+ "installed_at": "2026-12-02T20:30:02Z",
+ "by": "conductor (canary for pathfinder)"
 }
