@@ -225,6 +225,39 @@ def score(it):
     return it["value"] * 2 - it["effort"]
 
 
+def init_share(st, initiative):
+    """Share of one lug in its initiative: 1 / the initiative's lugs not dropped (plans/lug-scoring-plan.md, Worth = Stake x Share)."""
+    n = sum(1 for it in st["items"].values() if it.get("initiative") == initiative and it.get("status") != "dropped")
+    return 1.0 / max(n, 1)
+
+
+def unblocks_of(st, iid):
+    """Step (B-884): how many open lugs wait for this one, derived from their `after` lists and NEEDS text, never typed."""
+    open_ids = set(st["items"])
+    return sum(1 for o in open_ids if o != iid and iid in deps_of(st["items"][o], open_ids))
+
+
+def shared_return(st, it, stake):
+    """B-884: the one rubric every spoke ranks with. Stake (the owner's goal order, 0-100) x Share / effort, lifted by
+    Reach (work for every spoke x1.5, today's lift), Step (x1.1 per open lug it unblocks, up to 5) and Loss (an optional
+    1-5 on the lug: what slips away while it waits, x1.1 per point over 1). None when the lug has no Stake: the caller
+    falls back to value and effort, exactly as before."""
+    if not stake:
+        return None
+    text = "%s %s" % (it.get("title") or "", it.get("check") or "")
+    reach = 1.5 if (it.get("reach") == "spokes" or (it.get("reach") != "project" and SPREAD_RE.search(text))) else 1.0
+    step = 1.0 + 0.1 * min(unblocks_of(st, it["id"]), 5)
+    loss = 1.0 + 0.1 * (min(max(int(it.get("loss") or 1), 1), 5) - 1)
+    return stake / 100.0 * init_share(st, it.get("initiative")) * reach * step * loss / max(it.get("effort") or 1, 1)
+
+
+def placement_key(st, it, stakes=None):
+    """Where a new or changed lug sorts among its neighbours: lugs with a Stake by the shared return, then the rest by
+    value x2 - effort. Both the add placement and plan_order's stake ranking use shared_return."""
+    r = shared_return(st, it, (stakes or {}).get(it.get("initiative")))
+    return (1, r) if r is not None else (0, score(it))
+
+
 def repin(order, pinned):
     """Owner-pinned lugs return to their pinned rank; everything else keeps its relative order."""
     res = [i for i in order if i not in pinned]
@@ -547,10 +580,14 @@ def do_add(root, a):
             rank = idx + 1 if a.above else idx + 2
             placed = "judgment"
         else:
-            sc = a.value * 2 - a.effort
+            stakes = stakes_of(root)   # B-884: one shared score; no Stake map (a spoke without one) falls back to value x2 - effort
+            probe = {"id": "(new)", "title": a.title, "check": a.check, "effort": a.effort, "value": a.value, "initiative": a.initiative}
+            st_new = dict(st, items=dict(st["items"], **{"(new)": dict(probe, status="proposed")}))
+            sc = placement_key(st_new, probe, stakes)
             rank = len(st["order"]) + 1
             for i, oid in enumerate(st["order"]):
-                if oid not in st["pinned"] and score(st["items"][oid]) < sc:
+                # B-883: started work (doing, checking) is never displaced by a new lug, whatever its score
+                if oid not in st["pinned"] and st["items"][oid]["status"] not in IN_MOTION and placement_key(st_new, st["items"][oid], stakes) < sc:
                     rank = i + 1
                     break
             placed = "score"
@@ -936,6 +973,10 @@ def do_edit(root, a):
         if reach is not None and reach != it.get("reach"):   # B-222: work whose effect reaches every spoke weighs more in reorder
             need(reach in REACHES, "reach must be spokes or project")
             ch["reach"] = reach
+        loss = getattr(a, "loss", None)
+        if loss is not None and loss != it.get("loss"):   # B-884: what slips away while the lug waits
+            need(1 <= loss <= 5, "loss must be 1 to 5")
+            ch["loss"] = loss
         after = getattr(a, "after", None)
         if after is not None:   # B-132: the lugs this one waits on, kept as a list; an empty value clears it
             ids = [x for x in re.split(r"[\s,]+", after.strip()) if x]
@@ -1078,7 +1119,10 @@ def plan_order(st, built=(), weights=None, focus=None, keep=KEEP_TOP, stakes=Non
     order = [i for i in st["order"] if i in st["items"]]
     pinned = st["pinned"]
     free = [i for i in order if i not in pinned]
-    kept = [i for i in free if st["items"][i]["status"] != "blocked"][:max(keep, 0)]   # a blocked lug is no promise
+    live = [i for i in free if st["items"][i]["status"] != "blocked"]   # a blocked lug is no promise
+    # B-916: started work (doing, checking) leads the promised top, so it never sits below a lug not yet begun
+    live = [i for i in live if st["items"][i]["status"] in IN_MOTION] + [i for i in live if st["items"][i]["status"] not in IN_MOTION]
+    kept = live[:max(keep, 0)]
     open_ids = set(order)
     why, key = {}, {}
     for iid in free:
@@ -1116,11 +1160,13 @@ def plan_order(st, built=(), weights=None, focus=None, keep=KEEP_TOP, stakes=Non
             notes.insert(0, "not approved yet")
         if stakes and band != 0:
             stake = stakes.get(it.get("initiative"), 0)
-            spokes = "reaches the spokes" in notes
+            ret = shared_return(st, it, stake)
             notes = [n for n in notes if not n.startswith(("value ", "wanted before", "a fix", "the focus"))]
             notes.append("Stake %s in the owner's goal order" % stake if stake else "no Stake in the owner's goal order")
             notes.append("effort %s" % it.get("effort"))
-            key[iid] = (band, (1 if it["status"] == "proposed" else 0, -stake, -w, 0 if spokes else 1, it.get("effort") or 3))
+            if ret is not None:
+                notes.append("shared return %.4f" % ret)
+            key[iid] = (band, (1 if it["status"] == "proposed" else 0, 0 if ret is not None else 1, -ret if ret is not None else -roi))
         else:
             key[iid] = (band, (kept.index(iid),) if band == 0 else (-roi,))
         why[iid] = notes
@@ -2429,6 +2475,7 @@ def build_parser(prog="backlog.py"):
     s.add_argument("--class", dest="klass", help="build | maintain")
     s.add_argument("--gain", help="B-681: the product gain it predicts, PRODUCT: THE READING IT MOVES")
     s.add_argument("--reach", help="spokes | project: does the change reach every spoke (B-222: reorder lifts it)")
+    s.add_argument("--loss", type=int, help="B-884: 1-5, what slips away while this waits (lifts its shared return 10%% a point)")
     s.add_argument("--after", help="B-132: lug ids this lug waits on, comma-separated (an empty value clears it); release-deps lifts the block")
     s.add_argument("--reason", required=True)
     s = by(sub.add_parser("link", help="put a lug in an initiative"))
