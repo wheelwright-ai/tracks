@@ -4,19 +4,19 @@
    "name": "expediter",
    "version": 1,
    "cadence_hours": 24,
-   "nothing_count": 1,
-   "last_run": "2026-11-29T10:06:32Z",
-   "last_summary": "nothing new: still open as B-084. Verified in .claude/settings.json: the allow list pre-approves `git push` and `git push origin main` (against the rule that pushes happen only when asked), plus 9 entries that run scripts/ files or src/cli.js. Neither path is tracked (`git ls-files` finds no scripts/ and only src/lib/db/schema/index.ts under src/), so those 9 entries are stale. No open lug covers the allow list. The settings file was last changed by a kit commit (af02908), so the edit may need t",
-   "last_result": "nothing"
+   "nothing_count": 0,
+   "last_run": "2026-12-05T11:30:57Z",
+   "last_summary": "Overwatch (2026-12-04) reports tests/test_run_all.py::test_run_all_exits_zero failing because .env.dev sets PORT and the test needs it unset; this worktree is clean and .env.dev is untracked, so the failure is in the main checkout's environment. Also .wheel/backlog.jsonl (405 rows) was uncommitted for 67h there; B-098 covers only the no-secret-shapes scout files.",
+   "last_result": "finding"
   },
   {
    "name": "health",
    "version": 2,
    "cadence_hours": 24,
-   "nothing_count": 1,
-   "last_run": "2026-11-29T10:03:18Z",
-   "last_summary": "Posture is clean: no package manifests (no package.json, pyproject.toml or requirements file, so the project is stdlib-only and there is no dependency drift to track), no .github/workflows (no CI, and `gh run list` found no runs), and no deploy target. The worktree is clean, the git store is 8.45 MiB packed, and there are 2 worktrees. I could not re-run the tests or read the main checkout's git status, because Bash was denied for those commands, so the 11-28 overwatch line (tests pass, 3 files u",
-   "last_result": "nothing"
+   "nothing_count": 0,
+   "last_run": "2026-12-05T11:30:28Z",
+   "last_summary": "Overwatch (2026-12-04T15:34Z) shows tests/test_run_all.py::test_run_all_exits_zero failing in the main checkout: the test needs PORT unset, and a gitignored .env.dev sets it. CI on main is green (run 47509046327, 2026-12-05T10:22Z), so the failure is local-only. Also 5 files uncommitted for up to 125h: the no-secret-shapes-in-tree scout (covered by B-098) and .wheel/backlog.jsonl (67h, not covered by an open lug). serve_safety.sh also exits 1 in that overwatch line; cause not checked here. Read-",
+   "last_result": "finding"
   },
   {
    "name": "historian",
@@ -31,10 +31,10 @@
    "name": "security",
    "version": 1,
    "cadence_hours": 144,
-   "nothing_count": 0,
-   "last_run": "2026-11-29T10:05:05Z",
-   "last_summary": "Tracked .claude/settings.json pre-approves `git push`, `git push origin main` and 10 deploy or script commands, including push-bypass.js and grant-scope.js; no scripts/ or src/cli.js file is tracked. My secret-shape search found no matches and the viewer fields I reviewed are escaped; serve.py listening on all interfaces is held by B-085, and the keepalive leftover (accepts requests if its cron secret is unset) falls under B-018.",
-   "last_result": "finding"
+   "nothing_count": 1,
+   "last_run": "2026-12-05T11:30:37Z",
+   "last_summary": "Nothing new to report. A pattern scan of tracked files for key-shaped strings (sk-, AKIA, [github-token], AIza, private-key headers) found no matches. The only env-style tracked file is .env.template, and there are no package manifests to audit. In .claude/settings.json the allow list is empty and the force-push deny entries are present (lines 111-115). Any remaining settings work is already held by B-089 and B-097, and the untracked secret scout by B-098.",
+   "last_result": "nothing"
   },
   {
    "name": "surveyor",
@@ -49,10 +49,10 @@
    "name": "watchman",
    "version": 1,
    "cadence_hours": 24,
-   "nothing_count": 1,
-   "last_run": "2026-11-29T10:06:08Z",
-   "last_summary": "Worktree clean, no CI runs yet (gh run list empty), and the focus lugs are already tracked. B-009 and B-020 are both blocked on one owner decision about how .wheel/ runtime state is handled (open since 2026-11-12/15), so that is covered, not new. I could not read the main checkout's uncommitted files (overwatch reported 3 at 11-28; that read was denied), so that is unverified.",
-   "last_result": "nothing"
+   "nothing_count": 0,
+   "last_run": "2026-12-05T11:30:48Z",
+   "last_summary": "Local overwatch (as of 2026-12-04T15:34Z) shows tests failing: tests/test_run_all.py::test_run_all_exits_zero asserts run_all.sh exits 1 because .env.dev sets PORT and the test needs it unset, and serve_safety.sh also exits 1. The oldest uncommitted files are 125h old. The latest CI run on main is green (2026-12-05T10:22Z), so the failure looks local to this checkout. No open lug covers the test failure. The uncommitted files are covered by B-098.",
+   "last_result": "finding"
   }
  ]
 }

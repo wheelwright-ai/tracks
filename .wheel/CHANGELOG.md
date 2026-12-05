@@ -2,11 +2,18 @@
 
 What reached this project, newest on top: one line per change (kind · initiative · lug). The details, proof and commits live on the lug: `lug history B-NNN`. JSON for other tools: `lug changelog --json`. Generated from the lugs; do not edit by hand.
 
-## The latest week at a glance (7 days to 2026-11-29)
+## The latest week at a glance (7 days to 2026-12-05)
 
-- 4 changes: 3 fixes, 1 upkeep
-- I-001 Start here: the current prompt, a sample track and a way to check your own: 2
-- I-004 Keep tracks healthy and current: 2
+- 8 changes: 3 new, 4 fixes, 1 upkeep
+- I-001 Start here: the current prompt, a sample track and a way to check your own: 5
+- I-004 Keep tracks healthy and current: 3
+
+## 2026-12-05
+
+- **The test suite now checks that the settings allowlist blocks git push and force-push and doesn't allow scripts, and all tests pass** · Fix · I-004 Keep tracks healthy and current · lug B-097
+- **Agents can now call the track validator and reader through a dependency-free MCP server, and the test suite covers it** · New · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-100
+- **The repo now records a design review verdict for its one UI page, the viewer, and the verdict is that a review is needed** · New · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-109 (not on main yet)
+- **The prompts variants table is now guarded by a test that runs with the full suite, which passes** · New · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-095
 
 ## 2026-11-29
 

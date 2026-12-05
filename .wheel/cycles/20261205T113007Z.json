@@ -1,0 +1,480 @@
+{
+ "spoke": "tracks",
+ "started": "2026-12-05T11:30:07Z",
+ "ended": "2026-12-05T11:34:52Z",
+ "tokens_used": 131967,
+ "lugs_done": [
+  "B-095",
+  "B-097",
+  "B-100",
+  "B-109"
+ ],
+ "lugs_blocked": [
+  "B-098"
+ ],
+ "owner_needs": [
+  "B-098: Allow the two scout regex lines in .wheel/secrets-allowlist.json (set WHEEL_KIT_OK=1 for the write, or add the entries yourself), then the scout can be committed."
+ ],
+ "budget_request": null,
+ "advisors_run": [
+  "health",
+  "security",
+  "watchman",
+  "expediter"
+ ],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20261205T113007Z.json",
+ "live": false,
+ "branch": "wheel/2026-12-05-0e80a1",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2026-12-05-0e80a1",
+ "advisor_findings": [
+  {
+   "advisor": "health",
+   "result": "finding",
+   "summary": "Overwatch (2026-12-04T15:34Z) shows tests/test_run_all.py::test_run_all_exits_zero failing in the main checkout: the test needs PORT unset, and a gitignored .env.dev sets it. CI on main is green (run 47509046327, 2026-12-05T10:22Z), so the failure is local-only. Also 5 files uncommitted for up to 125h: the no-secret-shapes-in-tree scout (covered by B-098) and .wheel/backlog.jsonl (67h, not covered by an open lug). serve_safety.sh also exits 1 in that overwatch line; cause not checked here. Read-only checks in this worktree were clean, and I could not inspect the main checkout (Bash denied there).",
+   "proposals": [
+    "Make tests/test_run_all.py hermetic: clear PORT from the environment before run_all.sh runs, so a local .env.dev cannot fail the suite",
+    "Commit or discard the uncommitted .wheel/backlog.jsonl in the main checkout (67h stale), and note the cause of the serve_safety.sh exit 1 in tests/serve_safety.sh"
+   ],
+   "tokens": 11633,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-098"
+   ]
+  },
+  {
+   "advisor": "security",
+   "result": "nothing",
+   "summary": "Nothing new to report. A pattern scan of tracked files for key-shaped strings (sk-, AKIA, [github-token], AIza, private-key headers) found no matches. The only env-style tracked file is .env.template, and there are no package manifests to audit. In .claude/settings.json the allow list is empty and the force-push deny entries are present (lines 111-115). Any remaining settings work is already held by B-089 and B-097, and the untracked secret scout by B-098.",
+   "proposals": [],
+   "tokens": 8678,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-089",
+    "B-097",
+    "B-098"
+   ]
+  },
+  {
+   "advisor": "watchman",
+   "result": "finding",
+   "summary": "Local overwatch (as of 2026-12-04T15:34Z) shows tests failing: tests/test_run_all.py::test_run_all_exits_zero asserts run_all.sh exits 1 because .env.dev sets PORT and the test needs it unset, and serve_safety.sh also exits 1. The oldest uncommitted files are 125h old. The latest CI run on main is green (2026-12-05T10:22Z), so the failure looks local to this checkout. No open lug covers the test failure. The uncommitted files are covered by B-098.",
+   "proposals": [
+    "Make test_run_all_exits_zero pass locally: clear PORT in the test environment (or scope .env.dev out of it) so run_all.sh exits 0, and fix the serve_safety.sh exit 1",
+    "Add a deep-level cmd check for the test suite to the watch book, with a fix note, so this failure shows in the feed and does not sit unseen for days"
+   ],
+   "tokens": 8513,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-098"
+   ]
+  },
+  {
+   "advisor": "expediter",
+   "result": "finding",
+   "summary": "Overwatch (2026-12-04) reports tests/test_run_all.py::test_run_all_exits_zero failing because .env.dev sets PORT and the test needs it unset; this worktree is clean and .env.dev is untracked, so the failure is in the main checkout's environment. Also .wheel/backlog.jsonl (405 rows) was uncommitted for 67h there; B-098 covers only the no-secret-shapes scout files.",
+   "proposals": [
+    "Fix test_run_all so it clears PORT (or ignores .env.dev) and passes with run_all.sh exit 0; check: pytest tests/test_run_all.py passes in a clean checkout",
+    "Commit or restore .wheel/backlog.jsonl in the main checkout so the lug store is not left uncommitted (fits haiku: a git status check)"
+   ],
+   "tokens": 9388,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-098"
+   ]
+  }
+ ],
+ "lugs": [
+  {
+   "id": "B-098",
+   "title": "Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "needs_owner",
+     "summary": "Staged the no-secret-shapes-in-tree scout (README.md, scout.json) but the F-004 pre-commit check rejects its regex lines and the guard blocks writing .wheel/secrets-allowlist.json, so nothing is committed.",
+     "build_tokens": 20328,
+     "builder_model": "claude-sonnet-5-5"
+    }
+   ],
+   "result": "owner",
+   "reason": "Allow the two scout regex lines in .wheel/secrets-allowlist.json (set WHEEL_KIT_OK=1 for the write, or add the entries yourself), then the scout can be committed.",
+   "kept_branch": null
+  },
+  {
+   "id": "B-095",
+   "title": "Prompt library test: every row of the variants table in prompts/README.md names a prompt file that exists and a sample that validates, exactly one row is marked latest, and it is v4.0.0; wired into th",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "summary": "Added tests/prompt_library.sh (prompt files exist, samples validate, exactly one latest row = v4.0.0) and wired it into tests/run_all.sh; all tests pass (B-095)",
+     "build_tokens": 11207,
+     "builder_model": "claude-sonnet-5-5",
+     "check": "pass",
+     "evidence": "I ran all five commands and each exited 0. `bash tests/prompt_library.sh` printed 'prompt_library: OK (4 rows, latest v4.0.0)'. The three greps found 'prompt_library.sh' in tests/run_all.sh and both 'v4.0.0' and 'validate_track.py' in tests/prompt_library.sh. `bash tests/run_all.sh` ran prompt_library.sh as its last step and printed ALL PASS. None of the known traps came up. I did not check the git diff or the ledger rows.",
+     "ran": [
+      {
+       "cmd": "bash tests/prompt_library.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "grep -q 'v4.0.0' tests/prompt_library.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "grep -q 'prompt_library.sh' tests/run_all.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "grep -q 'validate_track.py' tests/prompt_library.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "bash tests/run_all.sh",
+       "exit": 0
+      }
+     ],
+     "check_tokens": 6431,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-095-20261205T113231Z-2740848.verdict.json",
+     "checker_model": "sonnet",
+     "tests": "pass"
+    }
+   ],
+   "result": "done",
+   "reason": null
+  },
+  {
+   "id": "B-097",
+   "title": "Settings allow-list test: tests/settings_allowlist.sh parses .claude/settings.json and fails if any allow entry mentions git push or a scripts/ path, or if the force-push deny entries are missing; wir",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "summary": "Added tests/settings_allowlist.sh (no git push or scripts/ in allow, force-push deny entries present) and wired it into tests/run_all.sh; run_all prints ALL PASS",
+     "build_tokens": 11402,
+     "builder_model": "claude-sonnet-5-5",
+     "check": "pass",
+     "evidence": "I ran all four commands and each exited 0. `bash tests/settings_allowlist.sh` printed 'settings_allowlist: OK'. `grep -q 'settings_allowlist.sh' tests/run_all.sh` and `grep -q 'deny' tests/settings_allowlist.sh` both matched. `bash tests/run_all.sh` ran the settings_allowlist step after prompt_library and ended with ALL PASS. I did not check the test's logic beyond these runs, and I did not hit any of the listed traps.",
+     "ran": [
+      {
+       "cmd": "bash tests/settings_allowlist.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "grep -q 'deny' tests/settings_allowlist.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "grep -q 'settings_allowlist.sh' tests/run_all.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "bash tests/run_all.sh",
+       "exit": 0
+      }
+     ],
+     "check_tokens": 5412,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-097-20261205T113310Z-2747964.verdict.json",
+     "checker_model": "sonnet",
+     "tests": "pass"
+    }
+   ],
+   "result": "done",
+   "reason": null
+  },
+  {
+   "id": "B-100",
+   "title": "First MCP slice: a stdlib-only stdio server (tools/mcp_server.py) exposing validate_track and read_track over JSON-RPC, with a test that drives initialize, tools/list and one tools/call against a samp",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "summary": "Added stdlib-only stdio MCP server tools/mcp_server.py (validate_track, read_track) and tests/mcp_server.sh driving initialize, tools/list and tools/call; wired into run_all.sh; run_all passes.",
+     "build_tokens": 16329,
+     "builder_model": "claude-sonnet-5-5",
+     "check": "pass",
+     "evidence": "I ran the commands and they all exited 0. `bash tests/mcp_server.sh` printed 'mcp_server: OK'. A grep count found 5 lines in tests/mcp_server.sh matching 'tools/list' or 'validate_track'. I did not run the two greps separately, so I did not confirm each string on its own. tests/run_all.sh names mcp_server.sh on both the Checks comment line and the loop line. The scout `stdlib-only-no-manifests` passed c1 to c3. `bash tests/run_all.sh` ended with 'ALL PASS', and mcp_server.sh ran as the last check in it. `git ls-files --others --exclude-standard` listed no untracked files, so no cache residue s",
+     "ran": [
+      {
+       "cmd": "bash tests/mcp_server.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "python3 -B .wheel/hooks/scouts.py run stdlib-only-no-manifests",
+       "exit": 0
+      },
+      {
+       "cmd": "bash tests/run_all.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "git ls-files --others --exclude-standard",
+       "exit": 0
+      }
+     ],
+     "check_tokens": 6443,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-100-20261205T113402Z-2756603.verdict.json",
+     "checker_model": "sonnet",
+     "tests": "pass"
+    }
+   ],
+   "result": "done",
+   "reason": null
+  },
+  {
+   "id": "B-109",
+   "title": "Design Review Need Judged From Our Pages",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "summary": "Added .wheel/design/review-need.md with 'Verdict: needed': viewer/ is the one UI page, with no aria/focus rules, two breakpoints and fonts never loaded. Judged from a static read only.",
+     "build_tokens": 10897,
+     "builder_model": "claude-sonnet-5-5",
+     "check": "pass",
+     "evidence": "I read .wheel/design/review-need.md and it has content. Line 3 is exactly 'Verdict: needed'. A grep for the check's pattern '^Verdict: (needed|later|not needed|no pages)' matched that line. I did not run the literal `test -s && grep -qE` command; I confirmed each half with Read and Grep. I did not check the file's claims about viewer/ (line counts, missing aria attributes and so on). I did not check which files the commit changed.",
+     "ran": [],
+     "check_tokens": 5306,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-109-20261205T113440Z-2763957.verdict.json",
+     "checker_model": "sonnet",
+     "tests": "pass"
+    }
+   ],
+   "result": "done",
+   "reason": null
+  }
+ ],
+ "merge": {
+  "state": "merged",
+  "text": "merged wheel/2026-12-05-0e80a1 into main (tests pass)"
+ },
+ "complete": null,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [
+   "claude-sonnet-5-5"
+  ],
+  "checker": [
+   "sonnet"
+  ]
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": [
+   {
+    "id": "B-098",
+    "outcome": "not-built",
+    "error": "Flint's answer did not pass: flint call failed: the forge refused the job: not accepting Flint-lane jobs: owner moratorium while the forge retunes its trials"
+   },
+   {
+    "id": "B-095",
+    "outcome": "not-built",
+    "error": "Flint's answer did not pass: flint call failed: the forge refused the job: not accepting Flint-lane jobs: owner moratorium while the forge retunes its trials"
+   },
+   {
+    "id": "B-097",
+    "outcome": "not-built",
+    "error": "Flint's answer did not pass: flint call failed: the forge refused the job: not accepting Flint-lane jobs: owner moratorium while the forge retunes its trials"
+   },
+   {
+    "id": "B-109",
+    "outcome": "not-built",
+    "error": "Flint's answer did not pass: flint call failed: the forge refused the job: not accepting Flint-lane jobs: owner moratorium while the forge retunes its trials"
+   }
+  ]
+ },
+ "notes": [
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "inbox: 14 message lug(s) reviewed",
+  "promoted judge-passed proposed lug(s) to ready: B-100",
+  "not buildable as written, skipped: B-082 (the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`))",
+  "scouts that broke: worktree-no-uncommitted",
+  "B-098: Flint did not land it (not-built); the normal builder takes it",
+  "B-095: Flint did not land it (not-built); the normal builder takes it",
+  "B-097: Flint did not land it (not-built); the normal builder takes it",
+  "B-109: Flint did not land it (not-built); the normal builder takes it",
+  "aligned reply sent to sender: m-20261205T113452Z-a20c3e",
+  "worktree /home/mario/projects/tracks/.worktrees/wheel-2026-12-05-0e80a1 removed (nothing new)"
+ ],
+ "error": null,
+ "inbox": [
+  {
+   "id": "m-20261129T220738Z-3412f0",
+   "from": "wheelwright-hub",
+   "subject": "Your tests/readme_start.sh calls itself forever: fix before it lands",
+   "asks": [],
+   "lugs": [
+    "B-093"
+   ]
+  },
+  {
+   "id": "m-20261130T054105Z-f4bbfe",
+   "from": "watchman",
+   "subject": "Baseline promise kit passes again",
+   "asks": [],
+   "lugs": []
+  },
+  {
+   "id": "m-20261201T074105Z-255291",
+   "from": "watchman",
+   "subject": "Baseline promise main is failing: 2 harness file(s) have sat uncommitted in main over a day, first: .wheel/sco",
+   "asks": [
+    "Fix what broke (the hub's watchman fix --spoke tracks runs the safe fixers)"
+   ],
+   "lugs": [
+    "B-094"
+   ]
+  },
+  {
+   "id": "m-20261201T074105Z-e2a585",
+   "from": "watchman",
+   "subject": "Baseline promise kit passes again",
+   "asks": [],
+   "lugs": []
+  },
+  {
+   "id": "m-20261201T200135Z-b66a48",
+   "from": "hub",
+   "subject": "Shift plan 2026-12-01: 6 lug(s)",
+   "asks": [],
+   "lugs": [
+    "B-095",
+    "B-096",
+    "B-097",
+    "B-098",
+    "B-099",
+    "B-100"
+   ]
+  },
+  {
+   "id": "m-20261202T053506Z-6eef47",
+   "from": "wheelwright-hub",
+   "subject": "Add a favicon to your web pages (kit rule 15)",
+   "asks": [
+    "Add the favicon and reply when landed"
+   ],
+   "lugs": [
+    "B-101"
+   ]
+  },
+  {
+   "id": "m-20261203T144103Z-0b10ad",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (commands, name)",
+   "asks": [],
+   "lugs": [
+    "B-102"
+   ]
+  },
+  {
+   "id": "m-20261203T144103Z-35a757",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (build, worktree)",
+   "asks": [],
+   "lugs": [
+    "B-103"
+   ]
+  },
+  {
+   "id": "m-20261203T144103Z-3651fd",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (autopilot, lugs)",
+   "asks": [],
+   "lugs": [
+    "B-104"
+   ]
+  },
+  {
+   "id": "m-20261203T144103Z-468cdc",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (check, each, repo)",
+   "asks": [],
+   "lugs": [
+    "B-105"
+   ]
+  },
+  {
+   "id": "m-20261203T144103Z-64d6e1",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (accounts, anything, cannot, dashboards)",
+   "asks": [],
+   "lugs": [
+    "B-106"
+   ]
+  },
+  {
+   "id": "m-20261203T144103Z-d3f3e6",
+   "from": "watchman",
+   "subject": "Proposal: a scout for what the owner keeps asking (command, project, test)",
+   "asks": [],
+   "lugs": [
+    "B-107"
+   ]
+  },
+  {
+   "id": "m-20261204T063345Z-eb5f2e",
+   "from": "hub",
+   "subject": "Drop the junk 'Add a scout for:' lugs",
+   "asks": [
+    "Drop all open 'Add a scout for:' lugs; check: lug.py show shows none open"
+   ],
+   "lugs": [
+    "B-108"
+   ]
+  },
+  {
+   "id": "m-20261205T030551Z-537a54",
+   "from": "hub",
+   "subject": "Design review: does this project need one? (owner's new UI bar)",
+   "asks": [],
+   "lugs": [
+    "B-109"
+   ]
+  }
+ ],
+ "promoted": [
+  "B-100"
+ ],
+ "preflight": {
+  "B-082": "the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)"
+ },
+ "dependencies": [],
+ "scouts": {
+  "rerun": 21,
+  "failed": [
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [],
+  "cleared": [],
+  "notes": []
+ },
+ "owner_need_shapes": {
+  "B-098: Allow the two scout regex lines in .wheel/secrets-allowlist.json (set WHEEL_KIT_OK=1 for the write, or add the entries yourself), then the scout can be committed.": {
+   "question": "Tracks: the secret-scan scout needs two reviewed allowlist entries. How should it be committed?",
+   "options": [
+    "Run with WHEEL_KIT_OK=1 so the builder adds the two entries",
+    "You add the two entries to the allowlist yourself",
+    "Rewrite the scout to avoid token-shaped text"
+   ],
+   "recommend": 1,
+   "unblocks": "The secret-scan scout cannot be committed, so the main checkout stays unclean and the scan is not in a fresh clone",
+   "blocked": "The secret-scan scout cannot be committed, so the main checkout stays unclean and the scan is not in a fresh clone",
+   "cost": "about 2 minutes: one flag set, no data lost"
+  }
+ },
+ "smoke": [
+  {
+   "state": "unreachable",
+   "url": "http://tracks.local/",
+   "status": null,
+   "reason": "nothing answers (the dev server is not running)",
+   "spoke": "tracks",
+   "before": "unreachable",
+   "text": "dev host unreachable"
+  }
+ ],
+ "worktree_removed": true
+}
