@@ -25,6 +25,9 @@ Evidence that something keeps happening (B-346):
       runs the project's own committed .wheel/probes/NAME.py (no arguments, stripped environment, a timeout), which
       prints one JSON line {"ok": true|false, "reading": "plain words"}. reach is local (default), lan or net; a lan or
       net probe runs only after the owner signs it off (scouts.py signoff), and a sign-off covers that exact probe file.
+  {"id": "d1", "what": "design-review-due: the pages are unchanged since the review", "changed_since": "templates", "since": "plans/design-review-need.md",
+   "expect": {"max_commits": 0}}
+      git commits touching the folder or file since the commit that last wrote the since file; fails past max_commits.
 Every check may also carry level (light, the default: a cheap evidence read; deep: tests, probes, the network) and fix
 (a command or a lug template, shown with every failure).
 Only read-only commands run: ls cat head tail wc grep stat du find test diff echo, read-only git (log status diff rev-list
@@ -65,15 +68,16 @@ BAD_CHARS = re.compile(r"[;|&<>`$]|\.\./|^\.\.$|^~|^/")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,39}$")
 PROBE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,39}$")
 PROBES = os.path.join(".wheel", "probes")
-KINDS = ("cmd", "file", "fresh", "rows_since", "probe")
+KINDS = ("cmd", "file", "fresh", "rows_since", "probe", "changed_since")
 REACH = ("local", "lan", "net")
 LEVELS = ("light", "deep")
 EXPECT_KEYS = {"file": {"exists", "min_bytes", "max_bytes", "contains"},
                "cmd": {"exit", "stdout_contains", "stdout_not_contains", "stdout_regex", "number", "lines"},
                "fresh": {"max_age_hours", "min_bytes", "row_time"},
                "rows_since": {"min", "hours"},
-               "probe": {"ok"}}
-CHECK_KEYS = ("id", "what") + KINDS + ("reach", "expect", "level", "fix")
+               "probe": {"ok"},
+               "changed_since": {"max_commits"}}
+CHECK_KEYS = ("id", "what") + KINDS + ("since", "reach", "expect", "level", "fix")
 
 
 def now_iso(t=None):
@@ -179,6 +183,16 @@ def check_problem(c):
         return "check %s: fix is a command or lug template of at most 300 characters" % cid
     if "reach" in c and kind != "probe":
         return "check %s: only a probe has a reach" % cid
+    if kind == "changed_since":
+        pages, since = c["changed_since"], c.get("since")
+        for f in (pages, since):
+            if not isinstance(f, str) or not f.strip() or BAD_CHARS.search(f) or SECRETISH.search(f) or " " in f.strip():
+                return "check %s: changed_since and since each name one path or folder (no spaces)" % cid
+        if not (isinstance(exp.get("max_commits"), int) and not isinstance(exp.get("max_commits"), bool) and exp["max_commits"] >= 0):
+            return "check %s: changed_since needs max_commits, a whole number of 0 or more" % cid
+        return None
+    if "since" in c:
+        return "check %s: only a changed_since check has a since" % cid
     if kind in ("file", "fresh", "rows_since"):
         f = c[kind]
         if not isinstance(f, str) or not f.strip() or BAD_CHARS.search(f) or SECRETISH.search(f):
@@ -355,6 +369,31 @@ def _count_rows(path):
     return n
 
 
+def _git(root, *args):
+    r = subprocess.run(["git", "-C", root] + list(args), capture_output=True, text=True, timeout=30, env=_env())
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def check_changed_since(root, c):
+    """B-1017: commits that touched a folder since the commit that last touched a record file (git, so a checkout's file
+    times do not matter). Used to say a design review is due: the pages changed after the review-need file was written."""
+    pages, since, limit = c["changed_since"], c["since"], c["expect"]["max_commits"]
+    if not _within(root, pages) or not _within(root, since):
+        return False, "path leaves the project"
+    if _git(root, "rev-parse", "--git-dir") is None:
+        return False, "not a git repository"
+    ref = _git(root, "log", "-1", "--format=%H", "--", since)
+    if not ref:
+        return False, "%s has never been committed: nothing to compare against" % since
+    n = _git(root, "rev-list", "--count", ref + "..HEAD", "--", pages)
+    if n is None:
+        return False, "git could not count the commits"
+    n = int(n or 0)
+    if n > limit:
+        return False, "%d commit(s) changed %s since %s was last written" % (n, pages, since)
+    return True, "ok"
+
+
 def check_rows_since(root, c, now, rows):
     """rows is this scout's {check id: {count, at}} baseline record (updated in place)."""
     exp, pat = c["expect"], c["rows_since"]
@@ -432,6 +471,8 @@ def run_check(root, c, ctx=None):
             return check_fresh(root, c, now)
         if "rows_since" in c:
             return check_rows_since(root, c, now, ctx.setdefault("rows", {}))
+        if "changed_since" in c:
+            return check_changed_since(root, c)
         if "probe" in c:
             return check_probe(root, c, ctx.get("signed_off"))
     except Exception as e:  # noqa: BLE001  (a check never breaks the run)
@@ -580,8 +621,9 @@ def readme_text(spec, advisor, created):
         elif "probe" in c:
             what = "probe `.wheel/probes/%s.py`, reach %s" % (c["probe"], c.get("reach", "local"))
         else:
-            kind = next(k for k in ("file", "fresh", "rows_since") if k in c)
-            what = {"file": "file", "fresh": "freshness of", "rows_since": "new rows in"}[kind] + " `%s`" % c[kind]
+            kind = next(k for k in ("file", "fresh", "rows_since", "changed_since") if k in c)
+            what = {"file": "file", "fresh": "freshness of", "rows_since": "new rows in",
+                    "changed_since": "commits to"}[kind] + " `%s`" % c[kind] + (" since `%s`" % c["since"] if kind == "changed_since" else "")
         L.append("- **%s** (%s, %s): %s. Expects %s.%s" % (c["id"], what, c.get("level", "light"), c["what"],
                  json.dumps(c["expect"], sort_keys=True), " Fix: %s" % c["fix"] if c.get("fix") else ""))
     L += ["", "Severity: %s. If a check breaks, read its line above, confirm it by hand, then fix the project or (if the "

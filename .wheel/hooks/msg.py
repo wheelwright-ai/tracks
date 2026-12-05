@@ -117,6 +117,13 @@ def directory(hub=None, root=None, runner=subprocess.run):
     return out
 
 
+def broadcast_targets(d, sender):
+    """B-1018: every project a hub broadcast must reach: the whole directory (active and remote), not a hand-picked list."""
+    hub = os.path.realpath(os.path.expanduser((d.get("hub") or {}).get("path") or "/nonexistent"))
+    return sorted(n for n, e in d.items()   # the hub may also be registered under its own project name
+                  if n not in ("hub", sender) and os.path.realpath(os.path.expanduser(e["path"])) != hub)
+
+
 def inbox_dir(root):
     return os.path.join(git_top(root), ".wheel", "inbox")
 
@@ -546,7 +553,9 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("who")
     s = sub.add_parser("send")
-    s.add_argument("to")
+    s.add_argument("to", nargs="?", help="a project name; leave out with --all")
+    s.add_argument("--all", action="store_true", help="broadcast: every project in the hub's directory (active and remote), except the hub and the sender")
+    s.add_argument("--dry-run", action="store_true", help="with --all: list the recipients and send nothing")
     s.add_argument("--subject", required=True)
     s.add_argument("--body", required=True)
     s.add_argument("--ask", action="append", default=[])
@@ -586,8 +595,14 @@ def main(argv=None):
         return 0
     if a.cmd == "send":
         d = directory(root=a.root)
-        if a.to not in d:
+        if a.all == bool(a.to):
+            raise SystemExit("msg.py: name one project, or use --all for every project (not both)")
+        if a.to and a.to not in d:
             raise SystemExit("msg.py: no project named %s in the hub's directory (msg.py who lists them)" % a.to)
+        targets = broadcast_targets(d, a.sender or this_project(a.root)) if a.all else [a.to]
+        if a.dry_run:
+            print("Would send to %d: %s" % (len(targets), ", ".join(targets)))
+            return 0
         items = []
         if a.item_file:
             with open(a.item_file) as f:
@@ -599,12 +614,13 @@ def main(argv=None):
                 raise SystemExit("msg.py: each work item's check needs a backticked command (not: %s)" % ", ".join(str(t)[:40] for t in loose))
         if a.sender == "hub" and os.path.realpath(git_top(a.root)) != os.path.realpath(git_top(os.path.expanduser(hub_path() or a.root + "/.no-hub"))):
             raise SystemExit("msg.py: only the hub sends as hub (B-589); send from your own project's name")
-        m = make(a.sender or this_project(a.root), a.to, a.subject, a.body, a.ask, items, a.reply_to, a.ref, "responsible" if a.responsible else None)
-        ok, where = post(a.root, m, d[a.to], d)
-        if ok:
-            print("%s delivered to %s" % (m["id"], where))
-        else:
-            print("%s could not reach %s now; it waits in %s and goes with the next send or msg.py flush" % (m["id"], a.to, where))
+        for to in targets:
+            m = make(a.sender or this_project(a.root), to, a.subject, a.body, a.ask, items, a.reply_to, a.ref, "responsible" if a.responsible else None)
+            ok, where = post(a.root, m, d[to], d)
+            if ok:
+                print("%s delivered to %s" % (m["id"], where))
+            else:
+                print("%s could not reach %s now; it waits in %s and goes with the next send or msg.py flush" % (m["id"], to, where))
         return 0
     if a.cmd == "inbox":
         ms = messages(a.root, include_done=a.all)
