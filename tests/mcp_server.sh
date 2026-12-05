@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# B-100: tools/mcp_server.py answers initialize, tools/list and tools/call (validate_track, read_track).
+# Falsifier: drop a tool, break the reply shape, or make a valid sample report invalid.
+set -u
+cd "$(dirname "$0")/.." || exit 2
+export PYTHONDONTWRITEBYTECODE=1
+S=samples/v4-session.jsonl
+out=$(printf '%s\n' \
+ '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}' \
+ '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+ '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+ "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"validate_track\",\"arguments\":{\"path\":\"$S\"}}}" \
+ "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"read_track\",\"arguments\":{\"path\":\"$S\"}}}" \
+ '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"validate_track","arguments":{"path":"nope.jsonl"}}}' \
+ | timeout 20 python3 -B tools/mcp_server.py </dev/stdin) || { echo "server failed" >&2; exit 1; }
+printf '%s\n' "$out" | python3 -B -c '
+import json, sys
+r = {m["id"]: m for m in map(json.loads, sys.stdin.read().splitlines())}
+assert sorted(r) == [1, 2, 3, 4, 5], sorted(r)
+assert r[1]["result"]["serverInfo"]["name"] and "tools" in r[1]["result"]["capabilities"]
+names = {t["name"] for t in r[2]["result"]["tools"]}
+assert names == {"validate_track", "read_track"}, names
+v = r[3]["result"]; assert not v["isError"] and v["content"][0]["text"].startswith("OK"), v
+t = json.loads(r[4]["result"]["content"][0]["text"]); assert t[0]["event"] == "session_start" and len(t) > 1
+assert r[5]["result"]["isError"] is True
+print("mcp_server: OK")
+' || { echo "mcp_server: FAILED" >&2; exit 1; }
