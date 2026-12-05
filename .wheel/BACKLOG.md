@@ -10,82 +10,83 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 4 | B-089 | TRAX | Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking | 2/1 | I-004 |
 | 5 | B-082 | TRAX | README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready | 4/1 | I-001 |
 | 6 | B-098 | TRAX | Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs | owner | blocked | 4/1 | I-004 |
-| 7 | B-025 | TRAX | Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | proposed | 3/1 | - |
-| 8 | B-016 | TRAX | MCP server serves the format itself: get_spec, get_prompt and track_open_items tools | autopilot | proposed | 4/2 | - |
-| 9 | B-027 | TRAX | README: replace 'Coming Soon — MCP Integration' with real setup steps that a test follows | autopilot | proposed | 4/2 | - |
-| 10 | B-091 | TRAX | Check 1 lug stuck in checking: B-089 | autopilot | proposed | 3/1 | I-004 |
-| 11 | B-092 | TRAX | Unstick I-001 Start here: the current prompt, a sample track and a way to check your own: no lug has moved in 5 days | autopilot | proposed | 3/1 | I-001 |
-| 12 | B-036 | TRAX | Add a scout for: security tests | autopilot | proposed | 3/2 | - |
-| 13 | B-037 | TRAX | Add a scout for: last session | autopilot | proposed | 3/2 | - |
-| 14 | B-038 | TRAX | Add a scout for: back free give goal | autopilot | proposed | 3/2 | - |
-| 15 | B-039 | TRAX | Add a scout for: bash tool | autopilot | proposed | 3/2 | - |
-| 16 | B-040 | TRAX | Add a scout for: tests tool | autopilot | proposed | 3/2 | - |
-| 17 | B-041 | TRAX | Add a scout for: accepted attempts beyond blocked | autopilot | proposed | 3/2 | - |
-| 18 | B-042 | TRAX | Add a scout for: advisor available best model | autopilot | proposed | 3/2 | - |
-| 19 | B-043 | TRAX | Add a scout for: database shared | autopilot | proposed | 3/2 | - |
-| 20 | B-044 | TRAX | Add a scout for: owner production worktree | autopilot | proposed | 3/2 | - |
-| 21 | B-045 | TRAX | Add a scout for: anyone conversation model neutral | autopilot | proposed | 3/2 | - |
-| 22 | B-046 | TRAX | Add a scout for: claude connector | autopilot | proposed | 3/2 | - |
-| 23 | B-047 | TRAX | Add a scout for: each session | autopilot | proposed | 3/2 | - |
-| 24 | B-048 | TRAX | Add a scout for: fewer lugs many over | autopilot | proposed | 3/2 | - |
-| 25 | B-049 | TRAX | Add a scout for: check test | autopilot | proposed | 3/2 | - |
-| 26 | B-050 | TRAX | Add a scout for: last track | autopilot | proposed | 3/2 | - |
-| 27 | B-051 | TRAX | Add a scout for: owner without | autopilot | proposed | 3/2 | - |
-| 28 | B-052 | TRAX | Add a scout for: harness lessons seen | autopilot | proposed | 3/2 | - |
-| 29 | B-053 | TRAX | Add a scout for: prompt track | autopilot | proposed | 3/2 | - |
-| 30 | B-054 | TRAX | Add a scout for: automatic collection coming listed | autopilot | proposed | 3/2 | - |
-| 31 | B-055 | TRAX | Add a scout for: spec validator | autopilot | proposed | 3/2 | - |
-| 32 | B-056 | TRAX | Add a scout for: against counts dropped lugs | autopilot | proposed | 3/2 | - |
-| 33 | B-057 | TRAX | Add a scout for: agents claude | autopilot | proposed | 3/2 | - |
-| 34 | B-058 | TRAX | Add a scout for: finished goal initiatives lugs | autopilot | proposed | 3/2 | - |
-| 35 | B-059 | TRAX | Add a scout for: tool wheel | autopilot | proposed | 3/2 | - |
-| 36 | B-060 | TRAX | Add a scout for: lugs open recent | autopilot | proposed | 3/2 | - |
-| 37 | B-061 | TRAX | Add a scout for: next owner work | autopilot | proposed | 3/2 | - |
-| 38 | B-062 | TRAX | Add a scout for: bugfix critical ingestion readiness | autopilot | proposed | 3/2 | - |
-| 39 | B-063 | TRAX | Add a scout for: harness lugs | autopilot | proposed | 3/2 | - |
-| 40 | B-064 | TRAX | Add a scout for: checker wake | autopilot | proposed | 3/2 | - |
-| 41 | B-065 | TRAX | Add a scout for: closed wheel | autopilot | proposed | 3/2 | - |
-| 42 | B-066 | TRAX | Add a scout for: lugs owner | autopilot | proposed | 3/2 | - |
-| 43 | B-067 | TRAX | Add a scout for: checker separate | autopilot | proposed | 3/2 | - |
-| 44 | B-068 | TRAX | Add a scout for: goal product | autopilot | proposed | 3/2 | - |
-| 45 | B-069 | TRAX | Add a scout for: last shift since wakes | autopilot | proposed | 3/2 | - |
-| 46 | B-070 | TRAX | Add a scout for: matches track | autopilot | proposed | 3/2 | - |
-| 47 | B-071 | TRAX | Add a scout for: files local | autopilot | proposed | 3/2 | - |
-| 48 | B-072 | TRAX | Add a scout for: already exists repeat | autopilot | proposed | 3/2 | - |
-| 49 | B-073 | TRAX | Add a scout for: needs viewer | autopilot | proposed | 3/2 | - |
-| 50 | B-074 | TRAX | Add a scout for: goal ourselves | autopilot | proposed | 3/2 | - |
-| 51 | B-075 | TRAX | Add a scout for: drop repo | autopilot | proposed | 3/2 | - |
-| 52 | B-076 | TRAX | Add a scout for: blocked needs owner tokens | autopilot | proposed | 3/2 | - |
-| 53 | B-077 | TRAX | Add a scout for: commands repo | autopilot | proposed | 3/2 | - |
-| 54 | B-078 | TRAX | Add a scout for: check checker | autopilot | proposed | 3/2 | - |
-| 55 | B-079 | TRAX | Add a scout for: critical deterministic over paths | autopilot | proposed | 3/2 | - |
-| 56 | B-080 | TRAX | Add a scout for: backlog jsonl wheel | autopilot | proposed | 3/2 | - |
-| 57 | B-081 | TRAX | Add a scout for: autopilot check initiative | autopilot | proposed | 3/2 | - |
-| 58 | B-086 | TRAX | Add a scout for: glob tool | autopilot | proposed | 3/2 | - |
-| 59 | B-087 | TRAX | Add a scout for: claude connector hosted | autopilot | proposed | 3/2 | - |
-| 60 | B-088 | TRAX | Add a scout for: autopilot claude | autopilot | proposed | 3/2 | - |
-| 61 | B-093 | TRAX | Your tests/readme_start.sh calls itself forever: fix before it lands | autopilot | proposed | 3/2 | I-001 |
-| 62 | B-094 | TRAX | Make the baseline promise main pass again | autopilot | ready | 3/2 | I-001 |
-| 63 | B-099 | TRAX | No cache litter: running the suite and pytest leaves no __pycache__ or .pytest_cache anywhere in the tree; add tests/no_litter.sh, remove the existing tests/__pycache__, wire into the runner | autopilot | ready | 3/2 | I-004 |
-| 64 | B-101 | TRAX | Add a favicon to your web pages (kit rule 15) | autopilot | proposed | 3/2 | I-001 |
-| 65 | B-102 | TRAX | Add a scout for: commands name | autopilot | proposed | 3/2 | - |
-| 66 | B-103 | TRAX | Add a scout for: build worktree | autopilot | proposed | 3/2 | - |
-| 67 | B-104 | TRAX | Add a scout for: autopilot lugs | autopilot | proposed | 3/2 | - |
-| 68 | B-105 | TRAX | Add a scout for: check each repo | autopilot | proposed | 3/2 | - |
-| 69 | B-106 | TRAX | Add a scout for: accounts anything cannot dashboards | autopilot | proposed | 3/2 | - |
-| 70 | B-107 | TRAX | Add a scout for: command project test | autopilot | proposed | 3/2 | - |
-| 71 | B-108 | TRAX | Drop the junk 'Add a scout for:' lugs | autopilot | proposed | 3/2 | I-001 |
-| 72 | B-033 | TRAX | Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed | 2/1 | I-004 |
-| 73 | B-030 | TRAX | Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | proposed | 2/1 | I-002 |
-| 74 | B-031 | TRAX | Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | proposed | 2/1 | I-003 |
-| 75 | B-032 | TRAX | Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed | 2/1 | I-001 |
-| 76 | B-035 | TRAX | Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-004 |
-| 77 | B-034 | TRAX | Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-001 |
-| 78 | B-009 | TRAX | Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | owner | blocked | 3/1 | I-004 |
-| 79 | B-020 | TRAX | Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | owner | blocked | 3/2 | I-004 |
-| 80 | B-019 | TRAX | Remove the GitNexus block (<!-- gitnexus:start --> to <!-- gitnexus:end -->) from CLAUDE.md and AGENTS.md | autopilot | blocked | 3/2 | I-001 |
-| 81 | B-096 | TRAX | Validator tells a newcomer how to fix each problem: every failure line from tools/validate_track.py carries the rule id and a one-line 'fix:' hint, proven over every broken fixture | autopilot | ready | 3/3 | I-001 |
-| 82 | B-021 | TRAX | Land ac69187 on main: untrack and gitignore scout status.json files | autopilot | blocked | 2/2 | I-004 |
+| 7 | B-110 | TRAX | Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready | 4/2 | I-004 |
+| 8 | B-025 | TRAX | Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | proposed | 3/1 | - |
+| 9 | B-016 | TRAX | MCP server serves the format itself: get_spec, get_prompt and track_open_items tools | autopilot | proposed | 4/2 | - |
+| 10 | B-027 | TRAX | README: replace 'Coming Soon — MCP Integration' with real setup steps that a test follows | autopilot | proposed | 4/2 | - |
+| 11 | B-091 | TRAX | Check 1 lug stuck in checking: B-089 | autopilot | proposed | 3/1 | I-004 |
+| 12 | B-092 | TRAX | Unstick I-001 Start here: the current prompt, a sample track and a way to check your own: no lug has moved in 5 days | autopilot | proposed | 3/1 | I-001 |
+| 13 | B-036 | TRAX | Add a scout for: security tests | autopilot | proposed | 3/2 | - |
+| 14 | B-037 | TRAX | Add a scout for: last session | autopilot | proposed | 3/2 | - |
+| 15 | B-038 | TRAX | Add a scout for: back free give goal | autopilot | proposed | 3/2 | - |
+| 16 | B-039 | TRAX | Add a scout for: bash tool | autopilot | proposed | 3/2 | - |
+| 17 | B-040 | TRAX | Add a scout for: tests tool | autopilot | proposed | 3/2 | - |
+| 18 | B-041 | TRAX | Add a scout for: accepted attempts beyond blocked | autopilot | proposed | 3/2 | - |
+| 19 | B-042 | TRAX | Add a scout for: advisor available best model | autopilot | proposed | 3/2 | - |
+| 20 | B-043 | TRAX | Add a scout for: database shared | autopilot | proposed | 3/2 | - |
+| 21 | B-044 | TRAX | Add a scout for: owner production worktree | autopilot | proposed | 3/2 | - |
+| 22 | B-045 | TRAX | Add a scout for: anyone conversation model neutral | autopilot | proposed | 3/2 | - |
+| 23 | B-046 | TRAX | Add a scout for: claude connector | autopilot | proposed | 3/2 | - |
+| 24 | B-047 | TRAX | Add a scout for: each session | autopilot | proposed | 3/2 | - |
+| 25 | B-048 | TRAX | Add a scout for: fewer lugs many over | autopilot | proposed | 3/2 | - |
+| 26 | B-049 | TRAX | Add a scout for: check test | autopilot | proposed | 3/2 | - |
+| 27 | B-050 | TRAX | Add a scout for: last track | autopilot | proposed | 3/2 | - |
+| 28 | B-051 | TRAX | Add a scout for: owner without | autopilot | proposed | 3/2 | - |
+| 29 | B-052 | TRAX | Add a scout for: harness lessons seen | autopilot | proposed | 3/2 | - |
+| 30 | B-053 | TRAX | Add a scout for: prompt track | autopilot | proposed | 3/2 | - |
+| 31 | B-054 | TRAX | Add a scout for: automatic collection coming listed | autopilot | proposed | 3/2 | - |
+| 32 | B-055 | TRAX | Add a scout for: spec validator | autopilot | proposed | 3/2 | - |
+| 33 | B-056 | TRAX | Add a scout for: against counts dropped lugs | autopilot | proposed | 3/2 | - |
+| 34 | B-057 | TRAX | Add a scout for: agents claude | autopilot | proposed | 3/2 | - |
+| 35 | B-058 | TRAX | Add a scout for: finished goal initiatives lugs | autopilot | proposed | 3/2 | - |
+| 36 | B-059 | TRAX | Add a scout for: tool wheel | autopilot | proposed | 3/2 | - |
+| 37 | B-060 | TRAX | Add a scout for: lugs open recent | autopilot | proposed | 3/2 | - |
+| 38 | B-061 | TRAX | Add a scout for: next owner work | autopilot | proposed | 3/2 | - |
+| 39 | B-062 | TRAX | Add a scout for: bugfix critical ingestion readiness | autopilot | proposed | 3/2 | - |
+| 40 | B-063 | TRAX | Add a scout for: harness lugs | autopilot | proposed | 3/2 | - |
+| 41 | B-064 | TRAX | Add a scout for: checker wake | autopilot | proposed | 3/2 | - |
+| 42 | B-065 | TRAX | Add a scout for: closed wheel | autopilot | proposed | 3/2 | - |
+| 43 | B-066 | TRAX | Add a scout for: lugs owner | autopilot | proposed | 3/2 | - |
+| 44 | B-067 | TRAX | Add a scout for: checker separate | autopilot | proposed | 3/2 | - |
+| 45 | B-068 | TRAX | Add a scout for: goal product | autopilot | proposed | 3/2 | - |
+| 46 | B-069 | TRAX | Add a scout for: last shift since wakes | autopilot | proposed | 3/2 | - |
+| 47 | B-070 | TRAX | Add a scout for: matches track | autopilot | proposed | 3/2 | - |
+| 48 | B-071 | TRAX | Add a scout for: files local | autopilot | proposed | 3/2 | - |
+| 49 | B-072 | TRAX | Add a scout for: already exists repeat | autopilot | proposed | 3/2 | - |
+| 50 | B-073 | TRAX | Add a scout for: needs viewer | autopilot | proposed | 3/2 | - |
+| 51 | B-074 | TRAX | Add a scout for: goal ourselves | autopilot | proposed | 3/2 | - |
+| 52 | B-075 | TRAX | Add a scout for: drop repo | autopilot | proposed | 3/2 | - |
+| 53 | B-076 | TRAX | Add a scout for: blocked needs owner tokens | autopilot | proposed | 3/2 | - |
+| 54 | B-077 | TRAX | Add a scout for: commands repo | autopilot | proposed | 3/2 | - |
+| 55 | B-078 | TRAX | Add a scout for: check checker | autopilot | proposed | 3/2 | - |
+| 56 | B-079 | TRAX | Add a scout for: critical deterministic over paths | autopilot | proposed | 3/2 | - |
+| 57 | B-080 | TRAX | Add a scout for: backlog jsonl wheel | autopilot | proposed | 3/2 | - |
+| 58 | B-081 | TRAX | Add a scout for: autopilot check initiative | autopilot | proposed | 3/2 | - |
+| 59 | B-086 | TRAX | Add a scout for: glob tool | autopilot | proposed | 3/2 | - |
+| 60 | B-087 | TRAX | Add a scout for: claude connector hosted | autopilot | proposed | 3/2 | - |
+| 61 | B-088 | TRAX | Add a scout for: autopilot claude | autopilot | proposed | 3/2 | - |
+| 62 | B-093 | TRAX | Your tests/readme_start.sh calls itself forever: fix before it lands | autopilot | proposed | 3/2 | I-001 |
+| 63 | B-094 | TRAX | Make the baseline promise main pass again | owner | blocked | 3/2 | I-001 |
+| 64 | B-099 | TRAX | No cache litter: running the suite and pytest leaves no __pycache__ or .pytest_cache anywhere in the tree; add tests/no_litter.sh, remove the existing tests/__pycache__, wire into the runner | autopilot | ready | 3/2 | I-004 |
+| 65 | B-101 | TRAX | Add a favicon to your web pages (kit rule 15) | autopilot | proposed | 3/2 | I-001 |
+| 66 | B-102 | TRAX | Add a scout for: commands name | autopilot | proposed | 3/2 | - |
+| 67 | B-103 | TRAX | Add a scout for: build worktree | autopilot | proposed | 3/2 | - |
+| 68 | B-104 | TRAX | Add a scout for: autopilot lugs | autopilot | proposed | 3/2 | - |
+| 69 | B-105 | TRAX | Add a scout for: check each repo | autopilot | proposed | 3/2 | - |
+| 70 | B-106 | TRAX | Add a scout for: accounts anything cannot dashboards | autopilot | proposed | 3/2 | - |
+| 71 | B-107 | TRAX | Add a scout for: command project test | autopilot | proposed | 3/2 | - |
+| 72 | B-108 | TRAX | Drop the junk 'Add a scout for:' lugs | autopilot | proposed | 3/2 | I-001 |
+| 73 | B-033 | TRAX | Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed | 2/1 | I-004 |
+| 74 | B-030 | TRAX | Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | proposed | 2/1 | I-002 |
+| 75 | B-031 | TRAX | Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | proposed | 2/1 | I-003 |
+| 76 | B-032 | TRAX | Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed | 2/1 | I-001 |
+| 77 | B-035 | TRAX | Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-004 |
+| 78 | B-034 | TRAX | Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-001 |
+| 79 | B-009 | TRAX | Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | owner | blocked | 3/1 | I-004 |
+| 80 | B-020 | TRAX | Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | owner | blocked | 3/2 | I-004 |
+| 81 | B-019 | TRAX | Remove the GitNexus block (<!-- gitnexus:start --> to <!-- gitnexus:end -->) from CLAUDE.md and AGENTS.md | autopilot | blocked | 3/2 | I-001 |
+| 82 | B-096 | TRAX | Validator tells a newcomer how to fix each problem: every failure line from tools/validate_track.py carries the rule id and a one-line 'fix:' hint, proven over every broken fixture | autopilot | ready | 3/3 | I-001 |
+| 83 | B-021 | TRAX | Land ac69187 on main: untrack and gitignore scout status.json files | autopilot | blocked | 2/2 | I-004 |
 
 ## Recently done
 
