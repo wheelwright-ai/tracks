@@ -1,0 +1,28 @@
+{
+ "name": "no-secret-shapes-in-tree",
+ "purpose": "Catches key-shaped strings or private key blocks in project files; prints file names only",
+ "severity": "blocker",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "no file outside dotfiles and local folders holds a known secret shape",
+   "cmd": [
+    "grep",
+    "-rIlE",
+    "(^|[^A-Za-z0-9_-])[s]k-[A-Za-z0-9_-]{20,}|[g]hp_[A-Za-z0-9]{30,}|[g]ithub_pat_[A-Za-z0-9_]{20,}|[A]KIA[0-9A-Z]{16}|[A]Iza[0-9A-Za-z_-]{30,}|[x]ox[baprs]-[0-9A-Za-z-]{10,}|[e]yJ[A-Za-z0-9_-]{20,}\\.[e]yJ|[B]EGIN [A-Z ]*PRIVATE KEY|[s]b_secret_[A-Za-z0-9_]{10,}",
+    "--exclude-dir=.git",
+    "--exclude-dir=.worktrees",
+    "--exclude-dir=.local",
+    "--exclude-dir=node_modules",
+    "--exclude=.*",
+    "."
+   ],
+   "expect": {
+    "exit": 1
+   }
+  }
+ ],
+ "advisor": "security",
+ "created": "2026-11-29T10:05:05Z",
+ "updated": "2026-11-29T10:05:05Z"
+}
