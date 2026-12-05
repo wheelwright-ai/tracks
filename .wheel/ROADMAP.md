@@ -20,7 +20,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 |---:|---|---|---|
 | 5 | B-082 README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready |
 | 7 | B-095 Prompt library test: every row of the variants table in prompts/README.md names a prompt file that exists and a sample that validates, exactly one row is marked latest, and it is v4.0.0; wired into th | autopilot | checking (claimed by wake-0e80a1/builder) |
-| 9 | B-100 First MCP slice: a stdlib-only stdio server (tools/mcp_server.py) exposing validate_track and read_track over JSON-RPC, with a test that drives initialize, tools/list and one tools/call against a samp | autopilot | ready |
+| 9 | B-100 First MCP slice: a stdlib-only stdio server (tools/mcp_server.py) exposing validate_track and read_track over JSON-RPC, with a test that drives initialize, tools/list and one tools/call against a samp | autopilot | checking (claimed by wake-0e80a1/builder) |
 | 14 | B-092 Unstick I-001 Start here: the current prompt, a sample track and a way to check your own: no lug has moved in 5 days | autopilot | proposed |
 | 15 | B-109 Design Review Need Judged From Our Pages | autopilot | ready |
 | 65 | B-093 Your tests/readme_start.sh calls itself forever: fix before it lands | autopilot | proposed |
@@ -66,7 +66,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 |---:|---|---|---|
 | 4 | B-089 Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking |
 | 6 | B-098 Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs | you | blocked |
-| 8 | B-097 Settings allow-list test: tests/settings_allowlist.sh parses .claude/settings.json and fails if any allow entry mentions git push or a scripts/ path, or if the force-push deny entries are missing; wir | autopilot | ready |
+| 8 | B-097 Settings allow-list test: tests/settings_allowlist.sh parses .claude/settings.json and fails if any allow entry mentions git push or a scripts/ path, or if the force-push deny entries are missing; wir | autopilot | checking (claimed by wake-0e80a1/builder) |
 | 13 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
 | 67 | B-099 No cache litter: running the suite and pytest leaves no __pycache__ or .pytest_cache anywhere in the tree; add tests/no_litter.sh, remove the existing tests/__pycache__, wire into the runner | autopilot | ready |
 | 76 | B-033 Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |

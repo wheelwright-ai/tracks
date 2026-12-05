@@ -449,3 +449,15 @@
 {"event": "status", "id": "B-097", "status": "doing", "from": "ready", "by": "flint@diakon (trial, r-003496)", "reason": "Flint on diakon is building it (flint_build)", "at": "2026-12-05T11:32:36Z"}
 {"event": "status", "id": "B-097", "status": "ready", "from": "doing", "by": "flint@diakon (trial, r-003496)", "reason": "Flint trial did not land it: Flint's answer did not pass: flint call failed: the forge refused the job: not accepting Flint-lane jobs: owner moratorium while the forge retunes its trials", "at": "2026-12-05T11:32:37Z"}
 {"event": "release", "id": "B-097", "by": "flint@diakon (trial, r-003496)", "reason": "not landed", "at": "2026-12-05T11:32:37Z"}
+{"event": "claim", "id": "B-097", "by": "wake-0e80a1/builder", "lease": 120.0, "until": "2026-12-05T13:32:38Z", "renew": false, "at": "2026-12-05T11:32:38Z"}
+{"event": "status", "id": "B-097", "status": "doing", "from": "ready", "by": "wake-0e80a1/builder", "reason": "spoke wake 0e80a1 is building it", "at": "2026-12-05T11:32:38Z"}
+{"event": "claim", "id": "B-097", "by": "wake-0e80a1/builder", "lease": 120.0, "until": "2026-12-05T13:32:38Z", "renew": true, "at": "2026-12-05T11:32:38Z"}
+{"event": "status", "id": "B-097", "status": "checking", "from": "doing", "by": "wake-0e80a1/builder", "reason": "built on wheel/2026-12-05-0e80a1; the checker runs next", "branch": "wheel/2026-12-05-0e80a1", "at": "2026-12-05T11:33:00Z"}
+{"event": "claim", "id": "B-100", "by": "wake-0e80a1/builder", "lease": 120.0, "until": "2026-12-05T13:33:14Z", "renew": false, "at": "2026-12-05T11:33:14Z"}
+{"event": "status", "id": "B-100", "status": "doing", "from": "ready", "by": "wake-0e80a1/builder", "reason": "spoke wake 0e80a1 is building it", "at": "2026-12-05T11:33:14Z"}
+{"event": "claim", "id": "B-100", "by": "wake-0e80a1/builder", "lease": 120.0, "until": "2026-12-05T13:33:15Z", "renew": true, "at": "2026-12-05T11:33:15Z"}
+{"event": "status", "id": "B-100", "status": "checking", "from": "doing", "by": "wake-0e80a1/builder", "reason": "built on wheel/2026-12-05-0e80a1; the checker runs next", "branch": "wheel/2026-12-05-0e80a1", "at": "2026-12-05T11:33:49Z"}
+{"event": "claim", "id": "B-109", "by": "flint@diakon (trial, r-003496)", "lease": 240.0, "until": "2026-12-05T15:34:07Z", "renew": false, "at": "2026-12-05T11:34:07Z"}
+{"event": "status", "id": "B-109", "status": "doing", "from": "ready", "by": "flint@diakon (trial, r-003496)", "reason": "Flint on diakon is building it (flint_build)", "at": "2026-12-05T11:34:07Z"}
+{"event": "status", "id": "B-109", "status": "ready", "from": "doing", "by": "flint@diakon (trial, r-003496)", "reason": "Flint trial did not land it: Flint's answer did not pass: flint call failed: the forge refused the job: not accepting Flint-lane jobs: owner moratorium while the forge retunes its trials", "at": "2026-12-05T11:34:08Z"}
+{"event": "release", "id": "B-109", "by": "flint@diakon (trial, r-003496)", "reason": "not landed", "at": "2026-12-05T11:34:08Z"}
