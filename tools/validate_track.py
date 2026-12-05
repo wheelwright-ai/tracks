@@ -27,6 +27,28 @@ OBJ_LISTS = {"fossils": ("concept", "replaced_by", "reason"),
              "open": ("item", "status"),
              "files_in": ("name",), "files_out": ("name",)}
 OPEN_STATUS = {"unknown", "deferred", "intentional", "blocked"}
+# One-line fix for each rule, appended to every problem line as "fix: ...".
+HINTS = {
+    "R01": "rename to WAI_Track-YYYYMMDD-HHMM-Provider-Model.jsonl (no '-' inside Provider)",
+    "R02": "make every line one complete JSON object; check for a stray comma, quote or line break",
+    "R03": "put one session_start event first; only session_start and session_end events are allowed",
+    "R04": "keep at most one session_end and make it the very last line",
+    "R05": "give session_start string fields ts, session_id, provider and model",
+    "R06": "set mode to active-collection, prep-and-request or closing-request, or drop it",
+    "R07": "set continues to a filename string (with continuation_gap_hours) or null, and drop the gap otherwise",
+    "R08": "give every point turn (int), ts, phase, focus, action and thinking (strings)",
+    "R09": "number points 1, 2, 3... in order, one point per turn",
+    "R10": "write ts as UTC like 2026-01-31T14:05:00Z and keep times in order",
+    "R11": "use a phase from orientation, exploration, planning, execution, review, convergence, crystallization",
+    "R12": "rewrite 'thinking' as 3 to 8 sentences",
+    "R13": "make activity, decisions and insights arrays of strings and evolution a string",
+    "R14": "fill 'activity', e.g. [\"conversational response only\"]",
+    "R15": "make fossils, open, files_in and files_out arrays of objects with their required keys",
+    "R16": "set each open item's status to unknown, deferred, intentional or blocked",
+    "R17": "make context_health an object with numeric usage_estimate and string warning",
+    "R18": "link a continuation only when the gap is over 24 hours; otherwise set continues to null",
+    "R19": "make session_end carry integer total_turns (= number of points), string summary and integer unresolved_count",
+}
 
 
 def is_int(x):
@@ -117,7 +139,7 @@ def validate(path, check_name=False):
     problems = []
 
     def err(n, rule, msg):
-        problems.append(f"{path}:{n}: [{rule}] {msg}")
+        problems.append(f"{path}:{n}: [{rule}] {msg} -- fix: {HINTS[rule]}")
 
     if check_name and not NAME.match(os.path.basename(path)):
         err(0, "R01", "file name must be WAI_Track-{YYYYMMDD}-{HHMM}-{Provider}-{Model}.jsonl")
@@ -125,7 +147,7 @@ def validate(path, check_name=False):
         with open(path, encoding="utf-8") as f:
             lines = [(i, l) for i, l in enumerate(f, 1) if l.strip()]
     except OSError as e:
-        return [f"{path}: cannot read ({e})"]
+        return [f"{path}: cannot read ({e}) -- fix: check the path and that the file is readable"]
     rows = []
     for i, l in lines:
         try:
@@ -138,7 +160,7 @@ def validate(path, check_name=False):
             continue
         rows.append((i, d))
     if not rows:
-        return problems or [f"{path}: [R02] empty file"]
+        return problems or [f"{path}: [R02] empty file -- fix: {HINTS['R02']}"]
     if rows[0][1].get("event") != "session_start":
         err(rows[0][0], "R03", "first line must be a session_start event")
     starts = [r for r in rows if r[1].get("event") == "session_start"]
