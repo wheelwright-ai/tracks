@@ -67,29 +67,29 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 61 | B-088 | TRAX | Add a scout for: autopilot claude | autopilot | proposed | 3/2 | - |
 | 62 | B-093 | TRAX | Your tests/readme_start.sh calls itself forever: fix before it lands | autopilot | proposed | 3/2 | I-001 |
 | 63 | B-094 | TRAX | Make the baseline promise main pass again | owner | blocked | 3/2 | I-001 |
-| 64 | B-099 | TRAX | No cache litter: running the suite and pytest leaves no __pycache__ or .pytest_cache anywhere in the tree; add tests/no_litter.sh, remove the existing tests/__pycache__, wire into the runner | autopilot | ready | 3/2 | I-004 |
-| 65 | B-101 | TRAX | Add a favicon to your web pages (kit rule 15) | autopilot | proposed | 3/2 | I-001 |
-| 66 | B-102 | TRAX | Add a scout for: commands name | autopilot | proposed | 3/2 | - |
-| 67 | B-103 | TRAX | Add a scout for: build worktree | autopilot | proposed | 3/2 | - |
-| 68 | B-104 | TRAX | Add a scout for: autopilot lugs | autopilot | proposed | 3/2 | - |
-| 69 | B-105 | TRAX | Add a scout for: check each repo | autopilot | proposed | 3/2 | - |
-| 70 | B-106 | TRAX | Add a scout for: accounts anything cannot dashboards | autopilot | proposed | 3/2 | - |
-| 71 | B-107 | TRAX | Add a scout for: command project test | autopilot | proposed | 3/2 | - |
-| 72 | B-108 | TRAX | Drop the junk 'Add a scout for:' lugs | autopilot | proposed | 3/2 | I-001 |
-| 73 | B-033 | TRAX | Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed | 2/1 | I-004 |
-| 74 | B-030 | TRAX | Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | proposed | 2/1 | I-002 |
-| 75 | B-031 | TRAX | Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | proposed | 2/1 | I-003 |
-| 76 | B-032 | TRAX | Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed | 2/1 | I-001 |
-| 77 | B-035 | TRAX | Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-004 |
-| 78 | B-034 | TRAX | Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-001 |
-| 79 | B-009 | TRAX | Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | owner | blocked | 3/1 | I-004 |
-| 80 | B-020 | TRAX | Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | owner | blocked | 3/2 | I-004 |
-| 81 | B-019 | TRAX | Remove the GitNexus block (<!-- gitnexus:start --> to <!-- gitnexus:end -->) from CLAUDE.md and AGENTS.md | autopilot | blocked | 3/2 | I-001 |
-| 82 | B-096 | TRAX | Validator tells a newcomer how to fix each problem: every failure line from tools/validate_track.py carries the rule id and a one-line 'fix:' hint, proven over every broken fixture | autopilot | ready | 3/3 | I-001 |
-| 83 | B-021 | TRAX | Land ac69187 on main: untrack and gitignore scout status.json files | autopilot | blocked | 2/2 | I-004 |
+| 64 | B-101 | TRAX | Add a favicon to your web pages (kit rule 15) | autopilot | proposed | 3/2 | I-001 |
+| 65 | B-102 | TRAX | Add a scout for: commands name | autopilot | proposed | 3/2 | - |
+| 66 | B-103 | TRAX | Add a scout for: build worktree | autopilot | proposed | 3/2 | - |
+| 67 | B-104 | TRAX | Add a scout for: autopilot lugs | autopilot | proposed | 3/2 | - |
+| 68 | B-105 | TRAX | Add a scout for: check each repo | autopilot | proposed | 3/2 | - |
+| 69 | B-106 | TRAX | Add a scout for: accounts anything cannot dashboards | autopilot | proposed | 3/2 | - |
+| 70 | B-107 | TRAX | Add a scout for: command project test | autopilot | proposed | 3/2 | - |
+| 71 | B-108 | TRAX | Drop the junk 'Add a scout for:' lugs | autopilot | proposed | 3/2 | I-001 |
+| 72 | B-033 | TRAX | Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed | 2/1 | I-004 |
+| 73 | B-030 | TRAX | Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | proposed | 2/1 | I-002 |
+| 74 | B-031 | TRAX | Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | proposed | 2/1 | I-003 |
+| 75 | B-032 | TRAX | Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed | 2/1 | I-001 |
+| 76 | B-035 | TRAX | Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-004 |
+| 77 | B-034 | TRAX | Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-001 |
+| 78 | B-009 | TRAX | Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | owner | blocked | 3/1 | I-004 |
+| 79 | B-020 | TRAX | Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | owner | blocked | 3/2 | I-004 |
+| 80 | B-019 | TRAX | Remove the GitNexus block (<!-- gitnexus:start --> to <!-- gitnexus:end -->) from CLAUDE.md and AGENTS.md | autopilot | blocked | 3/2 | I-001 |
+| 81 | B-021 | TRAX | Land ac69187 on main: untrack and gitignore scout status.json files | autopilot | blocked | 2/2 | I-004 |
 
 ## Recently done
 
+- TRAX B-096 Validator tells a newcomer how to fix each problem: every failure line from tools/validate_track.py carries the rule id and a one-line 'fix:' hint, proven over every broken fixture (2026-12-05)
+- TRAX B-099 No cache litter: running the suite and pytest leaves no __pycache__ or .pytest_cache anywhere in the tree; add tests/no_litter.sh, remove the existing tests/__pycache__, wire into the runner (2026-12-05)
 - TRAX B-097 Settings allow-list test: tests/settings_allowlist.sh parses .claude/settings.json and fails if any allow entry mentions git push or a scripts/ path, or if the force-push deny entries are missing; wir (2026-12-05)
 - TRAX B-100 First MCP slice: a stdlib-only stdio server (tools/mcp_server.py) exposing validate_track and read_track over JSON-RPC, with a test that drives initialize, tools/list and one tools/call against a samp (2026-12-05)
 - TRAX B-109 Design Review Need Judged From Our Pages (2026-12-05)
@@ -98,5 +98,3 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 - TRAX B-085 serve.py safety test: binds to loopback only and refuses paths outside the repo; fix serve.py if the test finds a gap (2026-11-29)
 - TRAX B-083 Start-here walkthrough test: every relative link in README.md and prompts/README.md resolves and the Start here commands run, wired into the runner (2026-11-29)
 - TRAX B-084 Add CI: a GitHub Actions workflow that runs tests/run_all.sh on every push and pull request, with a test that the workflow calls the runner (2026-11-29)
-- TRAX B-029 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files (2026-11-20)
-- TRAX B-028 Make the worktree-no-uncommitted scout ignore the wheel's own lug store files (.wheel/backlog.jsonl, .wheel/BACKLOG.md, .wheel/ROADMAP.md) and add tests/scout_lugstore.sh proving it: in a throwaway clone of HEAD (as tests/clean_clone.sh does), the scout passes when only .wheel/backlog.jsonl is modified and fails when any other file is modified or untracked; wire the test into tests/run_all.sh (2026-11-20)

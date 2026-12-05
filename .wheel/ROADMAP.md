@@ -8,7 +8,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 ### I-001 Start here: the current prompt, a sample track and a way to check your own
 
-*7 of 17 lugs done · active · owner sign-off: signed off by owner on 2026-11-08*
+*8 of 17 lugs done · active · owner sign-off: signed off by owner on 2026-11-08*
 
 - **Outcome:** Someone new opens the Tracks README, copies the current recommended prompt, sees a sample track, and checks their own track file in a few steps.
 - **Why now:** Anyone can use it is the product goal, but the lab's v4.0.0 prompt written on 10-28 is still not in the library and there is no single place to start.
@@ -22,12 +22,11 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 12 | B-092 Unstick I-001 Start here: the current prompt, a sample track and a way to check your own: no lug has moved in 5 days | autopilot | proposed |
 | 62 | B-093 Your tests/readme_start.sh calls itself forever: fix before it lands | autopilot | proposed |
 | 63 | B-094 Make the baseline promise main pass again | you | blocked |
-| 65 | B-101 Add a favicon to your web pages (kit rule 15) | autopilot | proposed |
-| 72 | B-108 Drop the junk 'Add a scout for:' lugs | autopilot | proposed |
-| 76 | B-032 Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
-| 78 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
-| 81 | B-019 Remove the GitNexus block (<!-- gitnexus:start --> to <!-- gitnexus:end -->) from CLAUDE.md and AGENTS.md | autopilot | blocked |
-| 82 | B-096 Validator tells a newcomer how to fix each problem: every failure line from tools/validate_track.py carries the rule id and a one-line 'fix:' hint, proven over every broken fixture | autopilot | ready |
+| 64 | B-101 Add a favicon to your web pages (kit rule 15) | autopilot | proposed |
+| 71 | B-108 Drop the junk 'Add a scout for:' lugs | autopilot | proposed |
+| 75 | B-032 Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
+| 77 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
+| 80 | B-019 Remove the GitNexus block (<!-- gitnexus:start --> to <!-- gitnexus:end -->) from CLAUDE.md and AGENTS.md | autopilot | blocked |
 - Done: B-001 Start here: one page with the recommended prompt, a sample track and how to check your own file, 2026-11-09 (wake-f95d17/checker)
 - Done: B-002 Publish v4.0.0 to the library as the latest prompt, marked provisional until track-prompt-lab's bench names a winner, 2026-11-09 (wake-f95d17/checker)
 - Done: B-083 Start-here walkthrough test: every relative link in README.md and prompts/README.md resolves and the Start here commands run, wired into the runner, 2026-11-29 (wake-5273c9/checker)
@@ -35,6 +34,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 - Done: B-095 Prompt library test: every row of the variants table in prompts/README.md names a prompt file that exists and a sample that validates, exactly one row is marked latest, and it is v4.0.0; wired into th, 2026-12-05 (wake-0e80a1/checker)
 - Done: B-100 First MCP slice: a stdlib-only stdio server (tools/mcp_server.py) exposing validate_track and read_track over JSON-RPC, with a test that drives initialize, tools/list and one tools/call against a samp, 2026-12-05 (wake-0e80a1/checker)
 - Done: B-109 Design Review Need Judged From Our Pages, 2026-12-05 (wake-0e80a1/checker)
+- Done: B-096 Validator tells a newcomer how to fix each problem: every failure line from tools/validate_track.py carries the rule id and a one-line 'fix:' hint, proven over every broken fixture, 2026-12-05 (wake-cb3452/checker)
 
 ### I-002 The format holds: spec, validator and viewer agree
 
@@ -48,13 +48,13 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 | rank | lug | kind | status |
 |---:|---|---|---|
-| 74 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | proposed |
+| 73 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | proposed |
 - Done: B-004 The viewer opens any track file dropped on it, as a static page, 2026-11-08 (wake-4e0064/checker)
 - Done: B-003 Format spec and validator agree: every rule in the spec is checked, every sample passes, 2026-11-09 (wake-f95d17/checker)
 
 ### I-004 Keep tracks healthy and current
 
-*16 of 26 lugs done · active · owner sign-off: signed off by owner on 2026-11-08*
+*17 of 26 lugs done · active · owner sign-off: signed off by owner on 2026-11-08*
 
 - **Outcome:** The project's own checks are trustworthy: tests and CI pass on a clean clone, known security gaps are closed, old uncommitted work is landed or retired, and its tooling follows the wheel's standing directives.
 - **Why now:** The advisors' first sweep found broken CI, failing tests, security gaps and stale work that make every other result harder to trust.
@@ -68,12 +68,11 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 6 | B-098 Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs | you | blocked |
 | 7 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
 | 11 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
-| 64 | B-099 No cache litter: running the suite and pytest leaves no __pycache__ or .pytest_cache anywhere in the tree; add tests/no_litter.sh, remove the existing tests/__pycache__, wire into the runner | autopilot | ready |
-| 73 | B-033 Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
-| 77 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
-| 79 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
-| 80 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
-| 83 | B-021 Land ac69187 on main: untrack and gitignore scout status.json files | autopilot | blocked |
+| 72 | B-033 Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
+| 76 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
+| 78 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
+| 79 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
+| 81 | B-021 Land ac69187 on main: untrack and gitignore scout status.json files | autopilot | blocked |
 - Done: B-007 Add a small validator test run that checks every sample against the spec, 2026-11-09 (wake-f95d17/checker)
 - Done: B-010 Decide the fate of .claude/.deploy-quarantine/hooks (9 hook files, not gitignored), 2026-11-12 (wake-3e8b53/checker)
 - Done: B-008 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files, 2026-11-12 (wake-3e8b53/checker)
@@ -90,6 +89,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 - Done: B-084 Add CI: a GitHub Actions workflow that runs tests/run_all.sh on every push and pull request, with a test that the workflow calls the runner, 2026-11-29 (wake-5273c9/checker)
 - Done: B-085 serve.py safety test: binds to loopback only and refuses paths outside the repo; fix serve.py if the test finds a gap, 2026-11-29 (wake-5273c9/checker)
 - Done: B-097 Settings allow-list test: tests/settings_allowlist.sh parses .claude/settings.json and fails if any allow entry mentions git push or a scripts/ path, or if the force-push deny entries are missing; wir, 2026-12-05 (wake-0e80a1/checker)
+- Done: B-099 No cache litter: running the suite and pytest leaves no __pycache__ or .pytest_cache anywhere in the tree; add tests/no_litter.sh, remove the existing tests/__pycache__, wire into the runner, 2026-12-05 (wake-cb3452/checker)
 
 ## Goal 2: Use it ourselves
 
@@ -107,7 +107,7 @@ The wheel's own sessions and wake-ups run on Tracks.
 
 | rank | lug | kind | status |
 |---:|---|---|---|
-| 75 | B-031 Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | proposed |
+| 74 | B-031 Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | proposed |
 - Done: B-005 A new session in a project opens from the last session's track, 2026-11-09 (wake-f95d17/checker)
 - Done: B-006 Find stranded ideas in old tracks and offer them as backlog candidates, 2026-11-09 (wake-8f6ad2/checker)
 
@@ -182,15 +182,17 @@ No initiative yet.
 | 59 | B-086 Add a scout for: glob tool | autopilot | proposed | - |
 | 60 | B-087 Add a scout for: claude connector hosted | autopilot | proposed | - |
 | 61 | B-088 Add a scout for: autopilot claude | autopilot | proposed | - |
-| 66 | B-102 Add a scout for: commands name | autopilot | proposed | - |
-| 67 | B-103 Add a scout for: build worktree | autopilot | proposed | - |
-| 68 | B-104 Add a scout for: autopilot lugs | autopilot | proposed | - |
-| 69 | B-105 Add a scout for: check each repo | autopilot | proposed | - |
-| 70 | B-106 Add a scout for: accounts anything cannot dashboards | autopilot | proposed | - |
-| 71 | B-107 Add a scout for: command project test | autopilot | proposed | - |
+| 65 | B-102 Add a scout for: commands name | autopilot | proposed | - |
+| 66 | B-103 Add a scout for: build worktree | autopilot | proposed | - |
+| 67 | B-104 Add a scout for: autopilot lugs | autopilot | proposed | - |
+| 68 | B-105 Add a scout for: check each repo | autopilot | proposed | - |
+| 69 | B-106 Add a scout for: accounts anything cannot dashboards | autopilot | proposed | - |
+| 70 | B-107 Add a scout for: command project test | autopilot | proposed | - |
 
 ## Completed history
 
+- 2026-12-05 · B-096 Validator tells a newcomer how to fix each problem: every failure line from tools/validate_track.py carries the rule id and a one-line 'fix:' hint, proven over every broken fixture · done by wake-cb3452/checker
+- 2026-12-05 · B-099 No cache litter: running the suite and pytest leaves no __pycache__ or .pytest_cache anywhere in the tree; add tests/no_litter.sh, remove the existing tests/__pycache__, wire into the runner · done by wake-cb3452/checker
 - 2026-12-05 · B-097 Settings allow-list test: tests/settings_allowlist.sh parses .claude/settings.json and fails if any allow entry mentions git push or a scripts/ path, or if the force-push deny entries are missing; wir · done by wake-0e80a1/checker
 - 2026-12-05 · B-100 First MCP slice: a stdlib-only stdio server (tools/mcp_server.py) exposing validate_track and read_track over JSON-RPC, with a test that drives initialize, tools/list and one tools/call against a samp · done by wake-0e80a1/checker
 - 2026-12-05 · B-109 Design Review Need Judged From Our Pages · done by wake-0e80a1/checker

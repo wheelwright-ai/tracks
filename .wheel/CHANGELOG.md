@@ -4,12 +4,14 @@ What reached this project, newest on top: one line per change (kind · initiativ
 
 ## The latest week at a glance (7 days to 2026-12-05)
 
-- 8 changes: 3 new, 4 fixes, 1 upkeep
-- I-001 Start here: the current prompt, a sample track and a way to check your own: 5
-- I-004 Keep tracks healthy and current: 3
+- 10 changes: 3 new, 5 fixes, 2 upkeep
+- I-001 Start here: the current prompt, a sample track and a way to check your own: 6
+- I-004 Keep tracks healthy and current: 4
 
 ## 2026-12-05
 
+- **Every problem the track validator reports now names its rule and gives a one-line suggestion for fixing it** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-096
+- **The test suite now fails automatically if running it leaves any Python cache folders behind** · Upkeep · I-004 Keep tracks healthy and current · lug B-099
 - **The repo now records a design review verdict for its one UI page, the viewer, and the verdict is that a review is needed** · New · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-109 (not on main yet)
 - **Agents can now call the track validator and reader through a dependency-free MCP server, and the test suite covers it** · New · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-100
 - **The test suite now checks that the settings allowlist blocks git push and force-push and doesn't allow scripts, and all tests pass** · Fix · I-004 Keep tracks healthy and current · lug B-097

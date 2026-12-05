@@ -1,0 +1,240 @@
+{
+ "spoke": "tracks",
+ "started": "2026-12-05T15:00:06Z",
+ "ended": "2026-12-05T15:05:41Z",
+ "tokens_used": 91496,
+ "lugs_done": [
+  "B-099",
+  "B-096"
+ ],
+ "lugs_blocked": [
+  "B-094"
+ ],
+ "owner_needs": [
+  "B-094: Land the uncommitted .wheel files in the tracks main checkout (wheelstate.py land, after moving the duplicate untracked scouts/no-secret-shapes-in-tree dir to trash), then run the check from the main checkout."
+ ],
+ "budget_request": null,
+ "advisors_run": [],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20261205T150006Z.json",
+ "live": false,
+ "branch": "wheel/2026-12-05-cb3452",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2026-12-05-cb3452",
+ "advisor_findings": [],
+ "lugs": [
+  {
+   "id": "B-094",
+   "title": "Make the baseline promise main pass again",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "summary": "Committed the no-secret-shapes-in-tree scout with a character-class regex, plus tests/scout_secret_shapes.sh wired into run_all.sh; run_all passes. Main's uncommitted .wheel files must still be landed or moved aside for baseline:main to go green.",
+     "build_tokens": 21877,
+     "builder_model": "claude-sonnet-5-5",
+     "check": "fail",
+     "evidence": "I ran `python3 -B /home/mario/projects/wheelwright/wheelwright-hub/tools/watchman.py run --spoke tracks --only baseline:main`. It exited 1. It printed 'RED baseline:main: The main checkout is on HEAD, not main.' (the tracks checkout is on a detached HEAD), with the fix 'Switch .../check-cb3452-1 back to main once its work is saved.' It also noted that it was reading the worktree, so nothing was written. It also listed RED scout:worktree-no-uncommitted (1 line, more than 0), though `--only` should have limited the run to baseline:main. I read the top docstring of watchman.py first, so this was ",
+     "ran": [
+      {
+       "cmd": "python3 -B /home/mario/projects/wheelwright/wheelwright-hub/tools/watchman.py run --spoke tracks --only baseline:main",
+       "exit": 1
+      }
+     ],
+     "check_tokens": 7088,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-094-20261205T150105Z-4022312.verdict.json",
+     "checker_model": "sonnet"
+    },
+    {
+     "attempt": 2,
+     "outcome": "needs_owner",
+     "summary": "No change made: baseline:main is red because the main checkout has harness files uncommitted for over a day (.wheel BACKLOG, ROADMAP, backlog.jsonl and a duplicate untracked scout dir), and the check cannot pass from a worktree branch.",
+     "build_tokens": 13435,
+     "builder_model": "claude-sonnet-5-5"
+    }
+   ],
+   "result": "owner",
+   "reason": "Land the uncommitted .wheel files in the tracks main checkout (wheelstate.py land, after moving the duplicate untracked scouts/no-secret-shapes-in-tree dir to trash), then run the check from the main checkout.",
+   "kept_branch": "wheel/2026-12-05-cb3452-B-094"
+  },
+  {
+   "id": "B-099",
+   "title": "No cache litter: running the suite and pytest leaves no __pycache__ or .pytest_cache anywhere in the tree; add tests/no_litter.sh, remove the existing tests/__pycache__, wire into the runner",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "summary": "Added tests/no_litter.sh (runs suite and pytest in a throwaway git copy, fails on any __pycache__/.pytest_cache) and wired it into tests/run_all.sh; the stray tests/__pycache__ is not in this worktree, so it can only be in the main checkout.",
+     "build_tokens": 16886,
+     "builder_model": "claude-sonnet-5-5",
+     "check": "pass",
+     "evidence": "I ran each check and all exited 0. `bash tests/no_litter.sh` printed 'no_litter: clean'. `grep -q 'no_litter.sh' tests/run_all.sh` matched. `test ! -e tests/__pycache__` and `test ! -e .pytest_cache` both held. `bash tests/run_all.sh` ended with ALL PASS, and its last step was no_litter.sh. I read the script. It copies the tree into a mktemp directory, runs run_all.sh and `python3 -B -m pytest -p no:cacheprovider` there, then fails if any __pycache__ or .pytest_cache is left. It also fails if either already exists in the real tree. It sets PYTHONDONTWRITEBYTECODE=1 and cleans up the copy with ",
+     "ran": [
+      {
+       "cmd": "bash tests/no_litter.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "grep -q 'no_litter.sh' tests/run_all.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "bash tests/run_all.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "test ! -e tests/__pycache__",
+       "exit": 0
+      },
+      {
+       "cmd": "test ! -e .pytest_cache",
+       "exit": 0
+      }
+     ],
+     "check_tokens": 6918,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-099-20261205T150348Z-4049205.verdict.json",
+     "checker_model": "sonnet",
+     "tests": "pass"
+    }
+   ],
+   "result": "done",
+   "reason": null
+  },
+  {
+   "id": "B-096",
+   "title": "Validator tells a newcomer how to fix each problem: every failure line from tools/validate_track.py carries the rule id and a one-line 'fix:' hint, proven over every broken fixture",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "summary": "Validator problem lines now carry a per-rule 'fix:' hint; tests/validator_hints.sh checks every R*-b*.jsonl fixture for rule id and fix:, wired into run_all.sh; full suite passes.",
+     "build_tokens": 17803,
+     "builder_model": "claude-sonnet-5-5",
+     "check": "pass",
+     "evidence": "I ran all five commands and each exited 0. `bash tests/validator_hints.sh` printed 'PASS: 19 broken fixtures each name their rule id and a fix: hint'. The two greps for 'fix:' and 'validator_hints.sh' matched. `python3 -B tools/validate_track.py samples/coding-session.jsonl` printed OK. `bash tests/run_all.sh` ended with ALL PASS, and its no_litter step reported clean. I read tests/validator_hints.sh. It loops over tests/fixtures/R*-b*.jsonl, which matches R01-badname plus R02 to R19-broken, 19 files in all. It fails if the output lacks that file's [Rnn] rule id, has no 'fix:', or has any [Rnn",
+     "ran": [
+      {
+       "cmd": "bash tests/validator_hints.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "grep -q 'validator_hints.sh' tests/run_all.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "grep -q 'fix:' tests/validator_hints.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "python3 -B tools/validate_track.py samples/coding-session.jsonl",
+       "exit": 0
+      },
+      {
+       "cmd": "bash tests/run_all.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "ls tests/fixtures",
+       "exit": 0
+      },
+      {
+       "cmd": "git ls-files --others --exclude-standard",
+       "exit": 0
+      }
+     ],
+     "check_tokens": 7489,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-096-20261205T150508Z-4064202.verdict.json",
+     "checker_model": "sonnet",
+     "tests": "pass"
+    }
+   ],
+   "result": "done",
+   "reason": null
+  }
+ ],
+ "merge": {
+  "state": "merged",
+  "text": "merged wheel/2026-12-05-cb3452 into main (tests pass)"
+ },
+ "complete": null,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [
+   "claude-sonnet-5-5"
+  ],
+  "checker": [
+   "sonnet"
+  ]
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": [
+   {
+    "id": "B-099",
+    "outcome": "not-built",
+    "error": "Flint's answer did not pass: flint call failed: the forge refused the job: not accepting Flint-lane jobs: owner moratorium while the forge retunes its trials"
+   }
+  ]
+ },
+ "notes": [
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "inbox: 1 message lug(s) reviewed",
+  "not buildable as written, skipped: B-082 (the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)), B-110 (the check names commands a checker may not run (`git status --porcelain`))",
+  "scouts that broke: worktree-no-uncommitted",
+  "B-099: Flint did not land it (not-built); the normal builder takes it",
+  "worktree /home/mario/projects/tracks/.worktrees/wheel-2026-12-05-cb3452 removed (nothing new)"
+ ],
+ "error": null,
+ "inbox": [
+  {
+   "id": "m-20261205T130239Z-4545a0",
+   "from": "hub",
+   "subject": "Lug elevator: 1 lug(s) from your blocked work",
+   "asks": [],
+   "lugs": [
+    "B-110"
+   ]
+  }
+ ],
+ "preflight": {
+  "B-082": "the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)",
+  "B-110": "the check names commands a checker may not run (`git status --porcelain`)"
+ },
+ "dependencies": [],
+ "scouts": {
+  "rerun": 21,
+  "failed": [
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [],
+  "cleared": [],
+  "notes": []
+ },
+ "owner_need_shapes": {
+  "B-094: Land the uncommitted .wheel files in the tracks main checkout (wheelstate.py land, after moving the duplicate untracked scouts/no-secret-shapes-in-tree dir to trash), then run the check from the main checkout.": {
+   "question": "Tracks: several .wheel state files sit uncommitted in the main checkout. May they be committed so the baseline check can pass?",
+   "options": [
+    "Commit them on main with wheelstate land; trash the duplicate scout dir",
+    "Leave them; you will triage by hand",
+    "Skip this check for now"
+   ],
+   "recommend": 1,
+   "unblocks": "The baseline check on main cannot go green, and the pending merge of the scout commit may conflict",
+   "blocked": "The baseline check on main cannot go green, and the pending merge of the scout commit may conflict",
+   "cost": "none: routine, about 2 minutes, no data lost"
+  }
+ },
+ "smoke": [
+  {
+   "state": "unreachable",
+   "url": "http://tracks.local/",
+   "status": null,
+   "reason": "nothing answers (the dev server is not running)",
+   "spoke": "tracks",
+   "before": "unreachable",
+   "text": "dev host unreachable"
+  }
+ ],
+ "worktree_removed": true
+}
