@@ -441,3 +441,11 @@
 {"event": "status", "id": "B-095", "status": "doing", "from": "ready", "by": "flint@diakon (trial, r-003496)", "reason": "Flint on diakon is building it (flint_build)", "at": "2026-12-05T11:31:56Z"}
 {"event": "status", "id": "B-095", "status": "ready", "from": "doing", "by": "flint@diakon (trial, r-003496)", "reason": "Flint trial did not land it: Flint's answer did not pass: flint call failed: the forge refused the job: not accepting Flint-lane jobs: owner moratorium while the forge retunes its trials", "at": "2026-12-05T11:31:57Z"}
 {"event": "release", "id": "B-095", "by": "flint@diakon (trial, r-003496)", "reason": "not landed", "at": "2026-12-05T11:31:57Z"}
+{"event": "claim", "id": "B-095", "by": "wake-0e80a1/builder", "lease": 120.0, "until": "2026-12-05T13:31:58Z", "renew": false, "at": "2026-12-05T11:31:58Z"}
+{"event": "status", "id": "B-095", "status": "doing", "from": "ready", "by": "wake-0e80a1/builder", "reason": "spoke wake 0e80a1 is building it", "at": "2026-12-05T11:31:58Z"}
+{"event": "claim", "id": "B-095", "by": "wake-0e80a1/builder", "lease": 120.0, "until": "2026-12-05T13:31:58Z", "renew": true, "at": "2026-12-05T11:31:58Z"}
+{"event": "status", "id": "B-095", "status": "checking", "from": "doing", "by": "wake-0e80a1/builder", "reason": "built on wheel/2026-12-05-0e80a1; the checker runs next", "branch": "wheel/2026-12-05-0e80a1", "at": "2026-12-05T11:32:22Z"}
+{"event": "claim", "id": "B-097", "by": "flint@diakon (trial, r-003496)", "lease": 240.0, "until": "2026-12-05T15:32:36Z", "renew": false, "at": "2026-12-05T11:32:36Z"}
+{"event": "status", "id": "B-097", "status": "doing", "from": "ready", "by": "flint@diakon (trial, r-003496)", "reason": "Flint on diakon is building it (flint_build)", "at": "2026-12-05T11:32:36Z"}
+{"event": "status", "id": "B-097", "status": "ready", "from": "doing", "by": "flint@diakon (trial, r-003496)", "reason": "Flint trial did not land it: Flint's answer did not pass: flint call failed: the forge refused the job: not accepting Flint-lane jobs: owner moratorium while the forge retunes its trials", "at": "2026-12-05T11:32:37Z"}
+{"event": "release", "id": "B-097", "by": "flint@diakon (trial, r-003496)", "reason": "not landed", "at": "2026-12-05T11:32:37Z"}

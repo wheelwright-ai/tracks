@@ -10,7 +10,7 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 4 | B-089 | TRAX | Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking | 2/1 | I-004 |
 | 5 | B-082 | TRAX | README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready | 4/1 | I-001 |
 | 6 | B-098 | TRAX | Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs | owner | blocked | 4/1 | I-004 |
-| 7 | B-095 | TRAX | Prompt library test: every row of the variants table in prompts/README.md names a prompt file that exists and a sample that validates, exactly one row is marked latest, and it is v4.0.0; wired into th | autopilot | ready | 4/2 | I-001 |
+| 7 | B-095 | TRAX | Prompt library test: every row of the variants table in prompts/README.md names a prompt file that exists and a sample that validates, exactly one row is marked latest, and it is v4.0.0; wired into th | autopilot | checking | 4/2 | I-001 |
 | 8 | B-097 | TRAX | Settings allow-list test: tests/settings_allowlist.sh parses .claude/settings.json and fails if any allow entry mentions git push or a scripts/ path, or if the force-push deny entries are missing; wir | autopilot | ready | 4/2 | I-004 |
 | 9 | B-100 | TRAX | First MCP slice: a stdlib-only stdio server (tools/mcp_server.py) exposing validate_track and read_track over JSON-RPC, with a test that drives initialize, tools/list and one tools/call against a samp | autopilot | ready | 5/4 | I-001 |
 | 10 | B-025 | TRAX | Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | proposed | 3/1 | - |
