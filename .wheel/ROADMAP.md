@@ -65,7 +65,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | rank | lug | kind | status |
 |---:|---|---|---|
 | 4 | B-089 Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking |
-| 6 | B-098 Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs | autopilot | ready |
+| 6 | B-098 Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs | you | blocked |
 | 8 | B-097 Settings allow-list test: tests/settings_allowlist.sh parses .claude/settings.json and fails if any allow entry mentions git push or a scripts/ path, or if the force-push deny entries are missing; wir | autopilot | ready |
 | 13 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
 | 67 | B-099 No cache litter: running the suite and pytest leaves no __pycache__ or .pytest_cache anywhere in the tree; add tests/no_litter.sh, remove the existing tests/__pycache__, wire into the runner | autopilot | ready |
