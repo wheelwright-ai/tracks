@@ -13,7 +13,8 @@ Code sends one, else CLAUDE_EFFORT, else effortLevel in the project's then the g
 `track_write.py prompt` (a UserPromptSubmit hook) hands the same line to the model as context, to end its reply with:
 a Stop hook's systemMessage is not shown in every view (focus mode shows only the final message), and the owner
 reads this line every turn. The turn number is the one this turn's Stop point will carry."""
-import json, os, re, sys, datetime
+import shutil
+import json, os, re, subprocess, sys, datetime
 
 sys.dont_write_bytecode = True
 
@@ -30,6 +31,54 @@ def wheel_root(cwd):
         if up == d:
             return os.path.abspath(cwd)
         d = up
+
+
+def tracks_dir(root):
+    """B-1009: where the track files and their index live: the project's main checkout's .wheel/tracks when root is a
+    linked worktree (the owner, 2026-12-04: "the track file live in main too removing risk and giving us record of
+    sessions purpose regardless of its merge state"), else root's own. A retired or unmerged worktree loses none."""
+    try:
+        cd = subprocess.run(["git", "-C", root, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                            capture_output=True, text=True, timeout=5).stdout.strip()
+    except Exception:
+        cd = ""
+    if cd and os.path.basename(cd) == ".git":
+        main = os.path.dirname(cd)
+        if os.path.realpath(main) != os.path.realpath(root) and os.path.isdir(os.path.join(main, ".wheel")):
+            return os.path.join(main, ".wheel", "tracks")
+    return os.path.join(root, ".wheel", "tracks")
+
+
+def _locked(tdir):
+    """An exclusive lock on the shared track index (sessions in every worktree now write the same one)."""
+    try:
+        import fcntl
+        fh = open(os.path.join(tdir, ".index.lock"), "a")
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        return fh
+    except Exception:
+        return None
+
+
+def _adopt(sid, root, tdir, idx):
+    """B-1009: a session that began writing its track in its worktree carries on in main: its file moves over and its
+    index entry with it, so the turn count does not restart."""
+    local = os.path.join(root, ".wheel", "tracks")
+    if sid in idx or os.path.realpath(local) == os.path.realpath(tdir):
+        return
+    try:
+        rec = (json.load(open(os.path.join(local, ".index.json"))) or {}).get(sid)
+    except Exception:
+        rec = None
+    if not rec or not rec.get("file"):
+        return
+    src, dst = os.path.join(local, rec["file"]), os.path.join(tdir, rec["file"])
+    try:
+        if os.path.exists(src) and not os.path.exists(dst):
+            os.replace(src, dst)
+        idx[sid] = dict(rec)
+    except Exception:
+        pass
 
 
 def model_name(m):
@@ -165,6 +214,26 @@ def session_number_cached(root, transcript):
         except Exception:
             pass
     return n
+
+
+def vault_copy(root, path, sid):
+    """The owner, 2026-12-03: tracks must be collected reliably, every time. A worktree's .wheel/tracks dies with the
+    worktree (the tracks are untracked), so each turn also copies the session's whole file to one durable place outside
+    every checkout: ~/.local/state/wheel/tracks/<project>/. The copy is keyed by session, so two sessions never clash.
+    Never raises: a failed copy must not cost the turn."""
+    try:
+        import subprocess
+        r = subprocess.run(["git", "-C", root, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                           capture_output=True, text=True, timeout=5)
+        top = os.path.dirname(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip().endswith("/.git") else root
+        d = os.path.join(os.environ.get("WHEEL_TRACK_VAULT") or os.path.expanduser("~/.local/state/wheel/tracks"),
+                         os.path.basename(top.rstrip("/")))
+        os.makedirs(d, exist_ok=True)
+        base = os.path.basename(path)
+        shutil.copyfile(path, os.path.join(d, "%s--%s" % (str(sid)[:8], base)))
+        return True
+    except Exception:
+        return False
 
 
 def head_sha(root):
@@ -585,10 +654,15 @@ def prompt_hook():
         return
     root = wheel_root(hook.get("cwd") or os.getcwd())
     try:
-        idx = json.load(open(os.path.join(root, ".wheel", "tracks", ".index.json")))
+        idx = json.load(open(os.path.join(tracks_dir(root), ".index.json")))
     except Exception:
         idx = {}
     sid = hook.get("session_id") or "unknown"
+    if sid not in idx:   # B-1009: not moved yet; its count is still in the worktree's own index
+        try:
+            idx = json.load(open(os.path.join(root, ".wheel", "tracks", ".index.json")))
+        except Exception:
+            pass
     turn = int((idx.get(sid) or {}).get("turns") or 0) + 1
     model = hook.get("model") if isinstance(hook.get("model"), str) else None
     line = status_line(turn, model or last_model(hook.get("transcript_path")) or recorded_model(sid), hook, root,
@@ -614,13 +688,11 @@ def main():
     except Exception:
         return
     root = wheel_root(hook.get("cwd") or os.getcwd())
-    tdir = os.path.join(root, ".wheel", "tracks")
+    local = os.path.join(root, ".wheel", "tracks")   # per-checkout caches: turn start, gauge
+    tdir = tracks_dir(root)                          # B-1009: the track files and their index, in the main checkout
     os.makedirs(tdir, exist_ok=True)
+    os.makedirs(local, exist_ok=True)
     idx_p = os.path.join(tdir, ".index.json")
-    try:
-        idx = json.load(open(idx_p))
-    except Exception:
-        idx = {}
     sid = hook.get("session_id") or "unknown"
     SKIP = ("<bash-stdout>", "<bash-stderr>", "<local-command-stdout>", "<local-command-caveat>", "<system-reminder>")
 
@@ -695,12 +767,24 @@ def main():
             env = open(os.path.join(os.path.expanduser("~"), ".config", "wheel", "environment-id")).read().strip() or None
         except Exception:
             env = None
+    lock = _locked(tdir)
+    try:
+        idx = json.load(open(idx_p))
+    except Exception:
+        idx = {}
+    _adopt(sid, root, tdir, idx)
     rec = idx.get(sid)
     if not rec:
         name = "WAI_Track-%s-Claude-%s.jsonl" % (now.strftime("%Y%m%d-%H%M"), model.replace("/", "-"))
         rec = idx[sid] = {"file": name, "turns": 0}
         start = {"event": "session_start", "ts": now.isoformat(timespec="seconds"), "session_id": sid,
                  "provider": "Claude", "model": model, "mode": "active-collection", "continues": None}
+        try:   # B-1009: which branch and worktree the session worked in, so its purpose reads whatever became of them
+            start["branch"] = subprocess.run(["git", "-C", root, "branch", "--show-current"], capture_output=True,
+                                             text=True, timeout=5).stdout.strip() or None
+            start["worktree"] = os.path.basename(root) if os.path.realpath(local) != os.path.realpath(tdir) else None
+        except Exception:
+            pass
         if env:
             start["env"] = env
         with open(os.path.join(tdir, name), "a") as f:
@@ -721,18 +805,24 @@ def main():
         point["tokens"] = tokens
     with open(os.path.join(tdir, rec["file"]), "a") as f:
         f.write(json.dumps(point) + "\n")
-    json.dump(idx, open(idx_p, "w"))
+    tmp = idx_p + ".%d" % os.getpid()
+    with open(tmp, "w") as f:
+        json.dump(idx, f)
+    os.replace(tmp, idx_p)
+    vault_copy(root, os.path.join(tdir, rec["file"]), sid)
+    if lock:
+        lock.close()
     if not hook.get("stop_hook_active"):
         gold = None
         try:
-            with open(os.path.join(tdir, ".turn-start-%s" % sid[:36])) as f:
+            with open(os.path.join(local, ".turn-start-%s" % sid[:36])) as f:
                 since = parse_any(f.read().strip())
             gold = gold_since(root, since) if since else None
         except Exception:
             gold = None
         cost = footer_cost(root, hook.get("transcript_path"), stop=True, sid=sid)
         try:   # the status bar shows the same gauge without reading transcripts every refresh (the owner, 2026-11-22)
-            with open(os.path.join(tdir, ".gauge-%s" % sid[:36]), "w") as f:
+            with open(os.path.join(local, ".gauge-%s" % sid[:36]), "w") as f:
                 f.write(cost.split(" Claude plan:")[0].strip() if cost else "")
         except Exception:
             pass

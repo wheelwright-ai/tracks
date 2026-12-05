@@ -1,13 +1,13 @@
 {
- "version": 96,
+ "version": 99,
  "parts": {
-  "P-013": "827f32d412b38fe6",
-  "P-014": "b9e1ce842bf916a7",
+  "P-013": "c6cf28d0a0494533",
+  "P-014": "d8802ee77e6ea337",
   "P-015": "83100946af6f2189",
   "P-016": "0572bf6625ebfcad",
-  "P-017": "bb4187ea2b3c3191",
+  "P-017": "2fd306d3d502f43e",
   "P-018": "d8222df653ddc259",
-  "P-019": "06d9fbe7617fe5fd",
+  "P-019": "f3bf513d95bb16f6",
   "P-020": "f4aa0031dd7c6c02",
   "P-021": "532131da8122f4c4",
   "P-022": "88f5409ff4ce7ee4",
@@ -16,9 +16,9 @@
   "P-025": "e1a172e78c48e8b1",
   "P-026": "f8ee911eb7b4e483",
   "P-027": "ba01178ed078c952",
-  "P-028": "690395a91125424c",
+  "P-028": "6208f1708a0b935a",
   "P-029": "c903af39865c125b"
  },
- "installed_at": "2026-12-05T08:03:22Z",
- "by": "wcl (canary for awarenessgraph)"
+ "installed_at": "2026-12-05T09:26:52Z",
+ "by": "wcl (canary for pathfinder)"
 }

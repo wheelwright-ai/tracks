@@ -360,6 +360,52 @@ def lug_moves(root, since):
     return out
 
 
+CHECKER = re.compile(r"checker|verif|audit|owner", re.I)
+
+
+def goal_movement(root, since):
+    """B-993: what each goal gained in the window, computed from the lug store's status events (no model, no self-report).
+    A lug counts as `checked` when its done event was written by a checker, verifier, audit or the owner; a done by the
+    builder's own hand, and anything still in checking, is only `claimed`. Grouped by goal, then initiative."""
+    bl = load_sibling("backlog")
+    if bl is None or not os.path.isfile(os.path.join(root, ".wheel", "backlog.jsonl")):
+        return []
+    try:
+        events = bl.read_events(root)
+        st = bl.fold(events)
+    except Exception:  # noqa: BLE001
+        return []
+    items, inits = st.get("items", {}), st.get("inits", {})
+    last = {}
+    for ev in events:
+        at = parse_ts(ev.get("at"))
+        if ev.get("event") == "status" and at and at >= since and ev.get("status") in ("done", "checking"):
+            last[ev.get("id")] = ev
+    goals = {}
+    for iid, ev in last.items():
+        it = items.get(iid) or {}
+        if it.get("status") not in ("done", "checking") or it.get("status") != ev.get("status"):
+            continue   # moved on again since (dropped, reopened): not a gain
+        ini = it.get("initiative") or ""
+        goal = str((inits.get(ini) or {}).get("goal") or it.get("goal") or "?")
+        if it.get("status") == "done":
+            state = "checked" if CHECKER.search(ev.get("by") or "") else "claimed"
+        else:
+            state = "claimed"
+        g = goals.setdefault(goal, {"goal": goal, "initiatives": {}, "checked": 0, "claimed": 0})
+        row = g["initiatives"].setdefault(ini, {"initiative": ini, "title": (inits.get(ini) or {}).get("title") or "",
+                                                "lugs": []})
+        row["lugs"].append({"id": iid, "title": it.get("title") or "", "status": it.get("status"), "state": state,
+                            "by": ev.get("by") or ""})
+        g[state] += 1
+    out = []
+    for goal in sorted(goals, key=lambda x: (not x.isdigit(), int(x) if x.isdigit() else 0, x)):
+        g = goals[goal]
+        g["initiatives"] = sorted(g["initiatives"].values(), key=lambda r: r["initiative"])
+        out.append(g)
+    return out
+
+
 def handoff_next_steps(root, since):
     name = os.path.basename(root.rstrip(os.sep))
     steps = []
@@ -398,6 +444,7 @@ def pst(t):
 def collect(root, n=MIN_SESSIONS, now=None, exclude=None):
     w = window(root, n=n, now=now, exclude=exclude)
     return dict(w, root=root, project=os.path.basename(root.rstrip(os.sep)), lugs=lug_moves(root, w["since"]),
+                goals=goal_movement(root, w["since"]),
                 next_steps=handoff_next_steps(root, w["since"]), inbox=unread_inbox(root))
 
 
@@ -409,6 +456,15 @@ def render(c):
                "builder/checker runs." % (c["project"], len(ss), pst(c["since"]), with_owner, len(ss) - with_owner, c["headless"]))
     if c["owner_last"]:
         out.append("The owner last typed here %s." % pst(c["owner_last"]))
+    gm = c.get("goals") or []
+    if gm:
+        out.append("")
+        out.append("Goal movement (from lug events; checked = a checker or you closed it, claimed = only the builder says so):")
+        for g in gm:
+            out.append("- goal %s: %d checked, %d claimed" % (g["goal"], g["checked"], g["claimed"]))
+            for r in g["initiatives"]:
+                lugs = "; ".join("%s %s [%s]" % (l["id"], clip(l["title"], 50), l["state"]) for l in r["lugs"][:4])
+                out.append("  %s: %s%s" % (r["initiative"] or "no initiative", lugs, " ..." if len(r["lugs"]) > 4 else ""))
     out.append("")
     out.append("Sessions, oldest first:")
     for s in ss:
@@ -453,12 +509,12 @@ def as_json(c):
         return {k: (v.isoformat() if isinstance(v, datetime.datetime) else v) for k, v in s.items() if k != "path"}
     return {"project": c["project"], "since": c["since"].isoformat(), "headless": c["headless"],
             "owner_last": c["owner_last"].isoformat() if c["owner_last"] else None,
-            "sessions": [sess(s) for s in c["sessions"]], "lugs": c["lugs"], "next_steps": c["next_steps"],
+            "sessions": [sess(s) for s in c["sessions"]], "lugs": c["lugs"], "goals": c.get("goals", []), "next_steps": c["next_steps"],
             "inbox_unread": len(c["inbox"])}
 
 
 LEAD = ("Catch-up (level-set first): the owner is starting a session after time away. Before anything else, brief them "
-        "from this in at most six plain lines: what was done since they were last here (value first), then what waits on "
+        "from this in at most six plain lines: goal movement first (say which is checked and which only claimed), then what was done since they were last here (value first), then what waits on "
         "them, open questions first, each with your recommendation. Then take their ask, or the top lug if there is none. "
         "Run python3 .wheel/hooks/catchup.py for it again any time they ask to be caught up.")
 

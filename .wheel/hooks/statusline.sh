@@ -27,7 +27,13 @@ if f or s:
 cd "${root:-.}" 2>/dev/null || true
 dirty=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
 smoke=$(cat .wheel/last-smoke.txt 2>/dev/null | tail -1)
-turns=$(cat .wheel/tracks/*.jsonl 2>/dev/null | grep -c '"turn"')
+# B-1009: a worktree's tracks live in the main checkout, each file naming its worktree on the first line
+cdir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+if [ "${cdir##*/}" = ".git" ] && [ "${cdir%/.git}" != "$PWD" ] && [ -d "${cdir%/.git}/.wheel/tracks" ]; then
+  turns=$( { cat .wheel/tracks/*.jsonl 2>/dev/null; grep -l "\"worktree\": \"$(basename "$PWD")\"" "${cdir%/.git}"/.wheel/tracks/*.jsonl 2>/dev/null | xargs -r cat; } | grep -c '"turn"')
+else
+  turns=$(cat .wheel/tracks/*.jsonl 2>/dev/null | grep -c '"turn"')
+fi
 cp=$(ls -t .wheel/checkpoints/*.json 2>/dev/null | head -1)
 age=""; [ -n "$cp" ] && age=" · checkpoint $(( ($(date +%s) - $(stat -c %Y "$cp")) / 60 ))m ago"
 printf '%s · %s · %s uncommitted · smoke %s · track %s turns%s %s\n' "$model" "$(basename "$PWD")" "$dirty" "${smoke:-not run}" "$turns" "$age" "$cost"
