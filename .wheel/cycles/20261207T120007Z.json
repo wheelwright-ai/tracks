@@ -1,0 +1,84 @@
+{
+ "spoke": "tracks",
+ "started": "2026-12-07T12:00:07Z",
+ "ended": "2026-12-07T12:00:14Z",
+ "tokens_used": 0,
+ "lugs_done": [],
+ "lugs_blocked": [],
+ "owner_needs": [],
+ "budget_request": null,
+ "advisors_run": [],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20261207T120007Z.json",
+ "live": false,
+ "branch": "wheel/2026-12-07-0117aa",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2026-12-07-0117aa",
+ "advisor_findings": [],
+ "lugs": [],
+ "merge": {
+  "state": "nothing to merge"
+ },
+ "complete": null,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [
+   "sonnet"
+  ],
+  "checker": []
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": []
+ },
+ "notes": [
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "inbox: 2 message lug(s) reviewed",
+  "not buildable as written, skipped: B-082 (the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)), B-110 (the check names commands a checker may not run (`git status --porcelain`))",
+  "scouts that broke: claude-harness-tree-present, worktree-no-uncommitted",
+  "worktree /home/mario/projects/tracks/.worktrees/wheel-2026-12-07-0117aa removed (nothing new)"
+ ],
+ "error": null,
+ "inbox": [
+  {
+   "id": "m-20261207T070946Z-4c1f0c",
+   "from": "watchman",
+   "subject": "Scout claude-harness-tree-present is failing: Command manifest exists and is non-empty",
+   "asks": [
+    "Fix what broke, or have an advisor update the scout if its expectation is out of date"
+   ],
+   "lugs": [
+    "B-112"
+   ]
+  },
+  {
+   "id": "m-20261207T084109Z-08875a",
+   "from": "watchman",
+   "subject": "Baseline promise kit passes again",
+   "asks": [],
+   "lugs": []
+  }
+ ],
+ "preflight": {
+  "B-082": "the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)",
+  "B-110": "the check names commands a checker may not run (`git status --porcelain`)"
+ },
+ "dependencies": [],
+ "scouts": {
+  "rerun": 21,
+  "failed": [
+   "claude-harness-tree-present",
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [],
+  "cleared": [],
+  "notes": []
+ },
+ "worktree_removed": true,
+ "empty_reason": {
+  "reason": "picked 1 lug(s), none done",
+  "causes": {},
+  "fp": "6269b60b733b"
+ }
+}

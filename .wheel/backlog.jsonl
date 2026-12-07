@@ -508,3 +508,7 @@
 {"event": "claim", "id": "B-111", "by": "wake-6e38ef/builder", "lease": 120.0, "until": "2026-12-07T09:10:49Z", "renew": false, "at": "2026-12-07T07:10:49Z"}
 {"event": "status", "id": "B-111", "status": "doing", "from": "ready", "by": "wake-6e38ef/builder", "reason": "spoke wake 6e38ef is building it", "at": "2026-12-07T07:10:49Z"}
 {"event": "claim", "id": "B-111", "by": "wake-6e38ef/builder", "lease": 120.0, "until": "2026-12-07T09:10:49Z", "renew": true, "at": "2026-12-07T07:10:49Z"}
+{"event": "add", "id": "B-112", "title": "Make scout claude-harness-tree-present pass again", "goal": "1", "value": 3, "effort": 2, "kind": "autopilot", "source": "message m-20261207T070946Z-4c1f0c from watchman", "check": "`python3 .wheel/hooks/scouts.py run claude-harness-tree-present` prints PASS for every check and exits 0", "status": "ready", "rank": 73, "placed": "score", "by": "wake-0117aa/builder", "reason": "Scout claude-harness-tree-present is failing: Command manifest exists and is non-empty", "initiative": "I-001", "urgency": "whenever", "at": "2026-12-07T12:00:08Z"}
+{"event": "claim", "id": "B-112", "by": "wake-0117aa/builder", "lease": 120.0, "until": "2026-12-07T14:00:09Z", "renew": false, "at": "2026-12-07T12:00:09Z"}
+{"event": "status", "id": "B-112", "status": "doing", "from": "ready", "by": "wake-0117aa/builder", "reason": "spoke wake 0117aa is building it", "at": "2026-12-07T12:00:10Z"}
+{"event": "claim", "id": "B-112", "by": "wake-0117aa/builder", "lease": 120.0, "until": "2026-12-07T14:00:10Z", "renew": true, "at": "2026-12-07T12:00:10Z"}
