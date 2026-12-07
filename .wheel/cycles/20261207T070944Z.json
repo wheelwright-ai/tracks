@@ -1,0 +1,161 @@
+{
+ "spoke": "tracks",
+ "started": "2026-12-07T07:09:44Z",
+ "ended": "2026-12-07T07:10:54Z",
+ "tokens_used": 56355,
+ "lugs_done": [],
+ "lugs_blocked": [],
+ "owner_needs": [],
+ "budget_request": null,
+ "advisors_run": [
+  "historian",
+  "surveyor",
+  "health",
+  "watchman",
+  "expediter"
+ ],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20261207T070944Z.json",
+ "live": false,
+ "branch": "wheel/2026-12-07-6e38ef",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2026-12-07-6e38ef",
+ "advisor_findings": [
+  {
+   "advisor": "historian",
+   "result": "finding",
+   "summary": "Overwatch shows tests/run_all.sh failing with exit 1: test_run_all_exits_zero needs PORT unset, but .env.dev sets it; serve_safety.sh and no_litter.sh also exit 1. The latest CI run on main failed at 2026-12-06T05:13Z. No open lug mentions run_all, PORT, serve_safety, no_litter or CI. B-099 (no_litter) was marked done on 2026-12-05, so it has regressed or was never green on main. Separately, B-094 and B-098 are both blocked on the owner landing the untracked .wheel scout files in the main checkout; B-110 already covers that fix.",
+   "proposals": [
+    "Make tests/run_all.sh green on main: stop the PORT leak from .env.dev into test_run_all, and fix the serve_safety.sh and no_litter.sh failures (check: bash tests/run_all.sh exits 0 on main; fix: rerun bash tests/run_all.sh and read which check failed)"
+   ],
+   "tokens": 14646,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-094",
+    "B-098",
+    "B-110"
+   ]
+  },
+  {
+   "advisor": "surveyor",
+   "result": "finding",
+   "summary": "Repo is small: working tree 4.7 MB, .git 8.45 MB in 2 packs, 1,329 loose objects (6.78 MiB). Two worktrees (main and wheel/2026-12-07-6e38ef), both clean. The B-110 scout commit 9dc4b37 sits only on branch wheel/2026-12-05-cb3452-B-094 and is not an ancestor of main (checked with git merge-base --is-ancestor), so B-110 is still needed. Three local-model opportunities from the hub inventory are not held by any open lug; proposals below quote the hub's figures.",
+   "proposals": [
+    "Wire route('protocol_check') in shadow mode beside tools/kit/guard.py and log both answers for 40 live actions; count disagreements. Measure first: python3 tools/route.py status must show the tier enabled. Leya is the local tier, gate off at 97.9% vs the 54.2% floor (best 100.0%, needs within 2 points on 40+ items). Gemini is proven at 100.0% on 48 items, 634 ms, about 1,888 Claude tokens saved per judgement, but its guide says never for project code, so use it only if the checked text carries no private content.",
+    "Measure a zero-cost skip rule for advisor runs before any model: skip an advisor when repository head and latest CI result are unchanged since its last run. Count past runs it would have skipped and whether any was a finding. Context: 7 of 32 runs (22%) said nothing and cost 79,932 tokens. Only re-bench Leya afterwards (needs over 77% on 40+ items; current 75.8% on 33 items, gate off).",
+    "Measure health-advisor input: count health runs that returned a request or nothing (2 of 8 recorded, in easyorgs and roxy, because gh run list was denied), then bench a CI-status-to-line extraction on 40 recorded gh outputs against the raw field. A health run costs 7,508 to 14,259 tokens. Propose through the Spotter channel; no lug written."
+   ],
+   "tokens": 14762,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-110"
+   ]
+  },
+  {
+   "advisor": "health",
+   "result": "finding",
+   "summary": "Tests fail on main. The latest CI run (tests, completed 2026-12-06T05:13Z, actions/runs/47611986267) ends with 'FAILED: no_litter.sh (exit 1)' after 'pytest failed in copy'. The overwatch line adds tests/test_run_all.py::test_run_all_exits_zero (run_all.sh exit 1) and serve_safety.sh (exit 1): .env.dev sets PORT and the test needs it unset. The test env is dict(os.environ) at tests/test_run_all.py:19, so a shell or .env.dev PORT leaks in. Not verified: the exact cause of the no_litter.sh failure. Check with `gh run view 47611986267 --log-failed`.",
+   "proposals": [
+    "Fix failing tests on main: unset PORT in test_run_all's subprocess env (tests/test_run_all.py:19) and make no_litter.sh pass after the pytest-in-copy step (cause not yet confirmed); then `bash run_all.sh` and `python3 -B -m pytest -p no:cacheprovider` must exit 0"
+   ],
+   "tokens": 9376,
+   "cadence_doubled": false
+  },
+  {
+   "advisor": "watchman",
+   "result": "finding",
+   "summary": "CI tests are red on main: run 47611986267 failed at 2026-12-06T05:13Z, and the same job failed on the b215 branch (12-05 22:14Z) and on main after the cb3452 wake (12-05 15:07Z); only the B-094/B-110 branch run passed. Local overwatch shows tests/test_run_all.py::test_run_all_exits_zero failing because .env.dev sets PORT while the test expects it unset, plus serve_safety.sh and no_litter.sh exiting 1. No open lug covers these test failures; B-098 and B-110 cover only the untracked secret scout.",
+   "proposals": [
+    "Fix the red tests job on main: make test_run_all_exits_zero pass with .env.dev setting PORT (unset it in the test env or scope the test), and get serve_safety.sh and no_litter.sh exiting 0; add a check on the tests job so a red main is caught before the next wake",
+    "Add a deep scout check for the tests job (latest CI run on main is not failure) with a fix lug template pointing at the failing test"
+   ],
+   "tokens": 9334,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-098",
+    "B-110"
+   ]
+  },
+  {
+   "advisor": "expediter",
+   "result": "finding",
+   "summary": "Overwatch (2026-12-06T15:34Z) and the latest CI run on main (tests failure, run 47611986267) both show tests/test_run_all.py::test_run_all_exits_zero failing: run_all.sh exits 1 because .env.dev sets PORT and the test needs it unset. serve_safety.sh and no_litter.sh also exit 1. No open lug covers these failures; B-098 and B-110 only cover committing the secret scout.",
+   "proposals": [
+    "Fix the main test failures: make tests/test_run_all.py pass with .env.dev setting PORT (the test needs it unset), then get serve_safety.sh and no_litter.sh back to exit 0"
+   ],
+   "tokens": 8237,
+   "cadence_doubled": false
+  }
+ ],
+ "lugs": [],
+ "merge": {
+  "state": "nothing to merge"
+ },
+ "complete": null,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [
+   "sonnet"
+  ],
+  "checker": []
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": []
+ },
+ "notes": [
+  "kit v100 installed in tracks (P-022, P-027, P-028)",
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "inbox: 2 message lug(s) reviewed",
+  "not buildable as written, skipped: B-082 (the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)), B-110 (the check names commands a checker may not run (`git status --porcelain`))",
+  "scouts that broke: claude-harness-tree-present, worktree-no-uncommitted (inbox notices: 1)",
+  "worktree /home/mario/projects/tracks/.worktrees/wheel-2026-12-07-6e38ef removed (nothing new)"
+ ],
+ "error": null,
+ "inbox": [
+  {
+   "id": "m-20261205T150542Z-6ddbe7",
+   "from": "hub",
+   "subject": "Owner answer for B-094: Commit them on main with wheelstate land; trash the duplicate scout di",
+   "asks": [],
+   "lugs": []
+  },
+  {
+   "id": "m-20261206T234111Z-f0552b",
+   "from": "watchman",
+   "subject": "Baseline promise kit is failing: The spoke is on kit v99, 1 behind the hub's v100.",
+   "asks": [
+    "Fix what broke (the hub's watchman fix --spoke tracks runs the safe fixers)"
+   ],
+   "lugs": [
+    "B-111"
+   ]
+  }
+ ],
+ "preflight": {
+  "B-082": "the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)",
+  "B-110": "the check names commands a checker may not run (`git status --porcelain`)"
+ },
+ "dependencies": [],
+ "scouts": {
+  "rerun": 21,
+  "failed": [
+   "claude-harness-tree-present",
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [
+   "m-20261207T070946Z-4c1f0c"
+  ],
+  "cleared": [],
+  "notes": [
+   "scout claude-harness-tree-present broke: notice m-20261207T070946Z-4c1f0c sent to the inbox"
+  ]
+ },
+ "worktree_removed": true,
+ "empty_reason": {
+  "reason": "picked 1 lug(s), none done",
+  "causes": {},
+  "fp": "f408ba22fc05"
+ }
+}
