@@ -137,6 +137,41 @@ def this_project(root):
     return os.path.basename(top)
 
 
+def lug_titles(root):
+    """id -> title for every lug and initiative in this project's store (B-1080: bare ids get a name). Empty when unreadable."""
+    out = {}
+    try:
+        with open(os.path.join(git_top(root), ".wheel", "backlog.jsonl")) as f:
+            for line in f:
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(e, dict) and e.get("id") and isinstance(e.get("title"), str) and e["title"].strip():
+                    out[e["id"]] = e["title"].strip()
+    except OSError:
+        pass
+    return out
+
+
+_BARE_ID = re.compile(r"(?<![\w`/-])([BIW]-\d+)\b(?!\s*(?:\([^)]*\))?:\s*\S)(?![\w`-])")
+
+
+def name_ids(text, titles):
+    """Rule 17: a lug id the owner reads leads a name. Rewrites each bare B-###/I-### this project knows into
+    'B-123: First Six Words Of Its Title'; ids inside backticks, already named, or unknown are left alone."""
+    if not text or not titles:
+        return text
+    spans = [m.span() for m in re.finditer(r"`[^`\n]*`", text)]
+
+    def sub(m):
+        if any(a <= m.start() < b for a, b in spans) or m.group(1) not in titles:
+            return m.group(0)
+        words = titles[m.group(1)].split()[:6]
+        return "%s: %s" % (m.group(1), " ".join(words))
+    return _BARE_ID.sub(sub, text)
+
+
 def make(sender, to, subject, body, asks=None, items=None, reply_to=None, refs=None, responsibility=None):
     need_text(subject, "subject")
     need_text(body, "body")
@@ -614,8 +649,11 @@ def main(argv=None):
                 raise SystemExit("msg.py: each work item's check needs a backticked command (not: %s)" % ", ".join(str(t)[:40] for t in loose))
         if a.sender == "hub" and os.path.realpath(git_top(a.root)) != os.path.realpath(git_top(os.path.expanduser(hub_path() or a.root + "/.no-hub"))):
             raise SystemExit("msg.py: only the hub sends as hub (B-589); send from your own project's name")
+        titles = lug_titles(a.root)
+        subject, body = name_ids(a.subject, titles), name_ids(a.body, titles)
+        asks = [name_ids(x, titles) for x in (a.ask or [])]
         for to in targets:
-            m = make(a.sender or this_project(a.root), to, a.subject, a.body, a.ask, items, a.reply_to, a.ref, "responsible" if a.responsible else None)
+            m = make(a.sender or this_project(a.root), to, subject, body, asks, items, a.reply_to, a.ref, "responsible" if a.responsible else None)
             ok, where = post(a.root, m, d[to], d)
             if ok:
                 print("%s delivered to %s" % (m["id"], where))
