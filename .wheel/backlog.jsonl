@@ -512,3 +512,15 @@
 {"event": "claim", "id": "B-112", "by": "wake-0117aa/builder", "lease": 120.0, "until": "2026-12-07T14:00:09Z", "renew": false, "at": "2026-12-07T12:00:09Z"}
 {"event": "status", "id": "B-112", "status": "doing", "from": "ready", "by": "wake-0117aa/builder", "reason": "spoke wake 0117aa is building it", "at": "2026-12-07T12:00:10Z"}
 {"event": "claim", "id": "B-112", "by": "wake-0117aa/builder", "lease": 120.0, "until": "2026-12-07T14:00:10Z", "renew": true, "at": "2026-12-07T12:00:10Z"}
+{"event": "status", "id": "B-111", "status": "ready", "from": "doing", "by": "wake-1492e0/builder", "reason": "doing since 2026-12-07T07:10 with no live claim: back to ready so a wake can build or prove it (W-178)", "at": "2026-12-08T02:00:31Z"}
+{"event": "status", "id": "B-112", "status": "ready", "from": "doing", "by": "wake-1492e0/builder", "reason": "doing since 2026-12-07T12:00 with no live claim: back to ready so a wake can build or prove it (W-178)", "at": "2026-12-08T02:00:32Z"}
+{"event": "add", "id": "B-113", "title": "Make the baseline promise kit pass again", "goal": "1", "value": 3, "effort": 2, "kind": "autopilot", "source": "message m-20261207T164105Z-5a7614 from watchman", "check": "`python3 /home/mario/projects/wheelwright/wheelwright-hub/tools/watchman.py run --spoke tracks --only baseline:kit` exits 0", "status": "ready", "rank": 74, "placed": "score", "by": "wake-1492e0/builder", "reason": "Baseline promise kit is failing: The spoke is on kit v100, 0 behind the hub's v100.", "initiative": "I-001", "urgency": "whenever", "at": "2026-12-08T02:00:32Z"}
+{"event": "claim", "id": "B-111", "by": "wake-1492e0/builder", "lease": 120.0, "until": "2026-12-08T04:00:33Z", "renew": false, "at": "2026-12-08T02:00:33Z"}
+{"event": "status", "id": "B-111", "status": "doing", "from": "ready", "by": "wake-1492e0/builder", "reason": "spoke wake 1492e0 is building it", "at": "2026-12-08T02:00:34Z"}
+{"event": "claim", "id": "B-111", "by": "wake-1492e0/builder", "lease": 120.0, "until": "2026-12-08T04:00:34Z", "renew": true, "at": "2026-12-08T02:00:34Z"}
+{"event": "claim", "id": "B-112", "by": "wake-1492e0/builder", "lease": 120.0, "until": "2026-12-08T04:00:37Z", "renew": false, "at": "2026-12-08T02:00:37Z"}
+{"event": "status", "id": "B-112", "status": "doing", "from": "ready", "by": "wake-1492e0/builder", "reason": "spoke wake 1492e0 is building it", "at": "2026-12-08T02:00:38Z"}
+{"event": "claim", "id": "B-112", "by": "wake-1492e0/builder", "lease": 120.0, "until": "2026-12-08T04:00:38Z", "renew": true, "at": "2026-12-08T02:00:38Z"}
+{"event": "claim", "id": "B-113", "by": "wake-1492e0/builder", "lease": 120.0, "until": "2026-12-08T04:00:42Z", "renew": false, "at": "2026-12-08T02:00:42Z"}
+{"event": "status", "id": "B-113", "status": "doing", "from": "ready", "by": "wake-1492e0/builder", "reason": "spoke wake 1492e0 is building it", "at": "2026-12-08T02:00:42Z"}
+{"event": "claim", "id": "B-113", "by": "wake-1492e0/builder", "lease": 120.0, "until": "2026-12-08T04:00:42Z", "renew": true, "at": "2026-12-08T02:00:42Z"}
