@@ -1,0 +1,131 @@
+{
+ "spoke": "tracks",
+ "started": "2026-12-09T02:00:29Z",
+ "ended": "2026-12-09T02:01:31Z",
+ "tokens_used": 34960,
+ "lugs_done": [],
+ "lugs_blocked": [],
+ "owner_needs": [],
+ "budget_request": null,
+ "advisors_run": [
+  "health",
+  "watchman",
+  "expediter"
+ ],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20261209T020029Z.json",
+ "live": false,
+ "branch": "wheel/2026-12-09-70cae6",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2026-12-09-70cae6",
+ "advisor_findings": [
+  {
+   "advisor": "health",
+   "result": "finding",
+   "summary": "tests/test_run_all.py::test_run_all_exits_zero fails on main: CI run 47968546450 (2026-12-08T02:09:48Z) ended in 'Run the suite' with exit 1, and overwatch names run_all.sh exit 1 with serve_safety.sh and no_litter.sh also failing. Overwatch's cause is that the untracked .env.dev (main checkout) sets PORT and the test needs it unset; I could not confirm that here because the worktree has no .env.dev and I cannot run run_all.sh. The same workflow has failed on main since at least 2026-12-07.",
+   "proposals": [
+    "Make run_all.sh green on main: unset PORT for the test run (or stop .env.dev from leaking into tests), then fix serve_safety.sh and no_litter.sh so tests/test_run_all.py passes",
+    "Commit a .env.template that documents PORT, and make tests/run_all.sh ignore the developer's .env.* files"
+   ],
+   "tokens": 10662,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-098",
+    "B-110"
+   ]
+  },
+  {
+   "advisor": "watchman",
+   "result": "nothing",
+   "summary": "CI tests failed on all 5 of the latest main-branch runs (2026-12-05 to 2026-12-08), and the worktree is clean. Both are held by open lugs: B-094 (main baseline, blocked) and B-110 (secret scout commit, ready).",
+   "proposals": [],
+   "tokens": 13186,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-094",
+    "B-110"
+   ]
+  },
+  {
+   "advisor": "expediter",
+   "result": "finding",
+   "summary": "Overwatch's last check (2026-12-08T15:33Z) shows tests/test_run_all.py::test_run_all_exits_zero failing because .env.dev sets PORT and the test needs it unset; I found no visible open lug naming this (the list is truncated at 25 more, so it may sit there). Capacity: 2 ready lugs are waiting, B-082 (haiku-level doc link fix) and B-110 (sonnet-level regex and test); the 5-hour window is at 2% and the 7-day at 53%, so Claude sonnet or haiku capacity is free, and no ready lug needs opus or the owner.",
+   "proposals": [
+    "Fix tests/test_run_all.py so it runs with PORT unset (or the test clears PORT itself), so the run_all.sh exit-0 test passes against .env.dev; check: tests/run_all.sh exits 0 and the overwatch test line no longer reads failing"
+   ],
+   "tokens": 11112,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-082",
+    "B-110",
+    "B-098"
+   ]
+  }
+ ],
+ "lugs": [],
+ "merge": {
+  "state": "nothing to merge"
+ },
+ "complete": null,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [
+   "sonnet"
+  ],
+  "checker": []
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": []
+ },
+ "notes": [
+  "kit sync skipped for tracks: the hub's kit has unreleased changes (python3 tools/kit/kitver.py bump)",
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "3 stale lug(s) back to ready: B-111, B-112, B-113",
+  "inbox: 1 message lug(s) reviewed",
+  "not buildable as written, skipped: B-082 (the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)), B-110 (the check names commands a checker may not run (`git status --porcelain`))",
+  "scouts that broke: claude-harness-tree-present, worktree-no-uncommitted",
+  "worktree /home/mario/projects/tracks/.worktrees/wheel-2026-12-09-70cae6 removed (nothing new)"
+ ],
+ "error": null,
+ "reaped": [
+  "B-111",
+  "B-112",
+  "B-113"
+ ],
+ "inbox": [
+  {
+   "id": "m-20261208T034106Z-2960c1",
+   "from": "watchman",
+   "subject": "Baseline promise kit_files is failing: 2 installed kit file(s) differ from the kit's, first: P-019: backlog.py",
+   "asks": [
+    "Fix what broke (the hub's watchman fix --spoke tracks runs the safe fixers)"
+   ],
+   "lugs": [
+    "B-114"
+   ]
+  }
+ ],
+ "preflight": {
+  "B-082": "the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)",
+  "B-110": "the check names commands a checker may not run (`git status --porcelain`)"
+ },
+ "dependencies": [],
+ "scouts": {
+  "rerun": 21,
+  "failed": [
+   "claude-harness-tree-present",
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [],
+  "cleared": [],
+  "notes": []
+ },
+ "worktree_removed": true,
+ "empty_reason": {
+  "reason": "picked 4 lug(s), none done",
+  "causes": {},
+  "fp": "964ac39e13e4"
+ }
+}

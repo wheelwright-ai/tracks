@@ -5,8 +5,8 @@
    "version": 1,
    "cadence_hours": 24,
    "nothing_count": 0,
-   "last_run": "2026-12-07T07:10:49Z",
-   "last_summary": "Overwatch (2026-12-06T15:34Z) and the latest CI run on main (tests failure, run 47611986267) both show tests/test_run_all.py::test_run_all_exits_zero failing: run_all.sh exits 1 because .env.dev sets PORT and the test needs it unset. serve_safety.sh and no_litter.sh also exit 1. No open lug covers these failures; B-098 and B-110 only cover committing the secret scout.",
+   "last_run": "2026-12-09T02:01:12Z",
+   "last_summary": "Overwatch's last check (2026-12-08T15:33Z) shows tests/test_run_all.py::test_run_all_exits_zero failing because .env.dev sets PORT and the test needs it unset; I found no visible open lug naming this (the list is truncated at 25 more, so it may sit there). Capacity: 2 ready lugs are waiting, B-082 (haiku-level doc link fix) and B-110 (sonnet-level regex and test); the 5-hour window is at 2% and the 7-day at 53%, so Claude sonnet or haiku capacity is free, and no ready lug needs opus or the owner",
    "last_result": "finding"
   },
   {
@@ -14,8 +14,8 @@
    "version": 2,
    "cadence_hours": 24,
    "nothing_count": 0,
-   "last_run": "2026-12-07T07:10:30Z",
-   "last_summary": "Tests fail on main. The latest CI run (tests, completed 2026-12-06T05:13Z, actions/runs/47611986267) ends with 'FAILED: no_litter.sh (exit 1)' after 'pytest failed in copy'. The overwatch line adds tests/test_run_all.py::test_run_all_exits_zero (run_all.sh exit 1) and serve_safety.sh (exit 1): .env.dev sets PORT and the test needs it unset. The test env is dict(os.environ) at tests/test_run_all.py:19, so a shell or .env.dev PORT leaks in. Not verified: the exact cause of the no_litter.sh failure",
+   "last_run": "2026-12-09T02:00:47Z",
+   "last_summary": "tests/test_run_all.py::test_run_all_exits_zero fails on main: CI run 47968546450 (2026-12-08T02:09:48Z) ended in 'Run the suite' with exit 1, and overwatch names run_all.sh exit 1 with serve_safety.sh and no_litter.sh also failing. Overwatch's cause is that the untracked .env.dev (main checkout) sets PORT and the test needs it unset; I could not confirm that here because the worktree has no .env.dev and I cannot run run_all.sh. The same workflow has failed on main since at least 2026-12-07.",
    "last_result": "finding"
   },
   {
@@ -49,10 +49,10 @@
    "name": "watchman",
    "version": 1,
    "cadence_hours": 24,
-   "nothing_count": 0,
-   "last_run": "2026-12-07T07:10:40Z",
-   "last_summary": "CI tests are red on main: run 47611986267 failed at 2026-12-06T05:13Z, and the same job failed on the b215 branch (12-05 22:14Z) and on main after the cb3452 wake (12-05 15:07Z); only the B-094/B-110 branch run passed. Local overwatch shows tests/test_run_all.py::test_run_all_exits_zero failing because .env.dev sets PORT while the test expects it unset, plus serve_safety.sh and no_litter.sh exiting 1. No open lug covers these test failures; B-098 and B-110 cover only the untracked secret scout.",
-   "last_result": "finding"
+   "nothing_count": 1,
+   "last_run": "2026-12-09T02:01:00Z",
+   "last_summary": "CI tests failed on all 5 of the latest main-branch runs (2026-12-05 to 2026-12-08), and the worktree is clean. Both are held by open lugs: B-094 (main baseline, blocked) and B-110 (secret scout commit, ready).",
+   "last_result": "nothing"
   }
  ]
 }
