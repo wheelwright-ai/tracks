@@ -16,6 +16,7 @@ Lugs are the work items; initiatives group the lugs that deliver one agreed goal
   lug link ID I-### --by WHO [--reason WHY]                 (each lug belongs to exactly one initiative)
   lug claim ID --by WORKER --lease MINUTES                  lug release ID --by WORKER [--reason WHY]
   lug initiative add TITLE --goal N --outcome .. --why-now .. --scope-in .. --scope-out .. --done-when .. --by WHO
+  (a live project, .wheel/config.json publishes_live, also needs --envelope and --preflight, and a done-when naming a live probe: B-1101)
   lug initiative edit I-### [--title|--goal|--outcome|--why-now|--scope-in|--scope-out|--done-when ..] [--keep-true T --keep-check CMD --keep-every hourly|daily|weekly] --reason WHY --by WHO
   (a keep section says what must stay true, the command that checks it and how often; closing the initiative writes it as scout keep-i-NNN)
   lug initiative signoff I-### --who "the owner (source)" --by WHO      lug initiative close I-### --reason WHY --by WHO
@@ -157,7 +158,13 @@ INIT_FIELDS = ("title", "goal", "outcome", "why_now", "scope_in", "scope_out", "
 INIT_LABELS = {"title": "title", "goal": "goal", "outcome": "outcome", "why_now": "why now", "scope_in": "scope (in)",
                "scope_out": "scope (out)", "done_when": "done when"}
 # the text an owner signs off; changing any of these puts the sign-off back to pending
-SIGNED_FIELDS = ("goal", "outcome", "scope_in", "scope_out", "done_when")
+SIGNED_FIELDS = ("goal", "outcome", "scope_in", "scope_out", "done_when", "envelope", "preflight")
+# B-1101: an initiative on a live project also carries a launch envelope (what may ship without another ask) and a
+# pre-flight ask list (what the owner is asked once, up front); both are signed with the rest
+LIVE_FIELDS = ("envelope", "preflight")
+LIVE_LABELS = {"envelope": "launch envelope", "preflight": "pre-flight ask list"}
+LIVE_MIN_WORDS = {"envelope": 6, "preflight": 3}
+PROBE_RE = re.compile(r"\b(live (probe|smoke|check|url|page|site|endpoint)s?|smoke (check|test|probe)s?|probe[sd]?)\b", re.I)
 EVENTS = ("add", "status", "rank", "edit", "link", "claim", "release",
           "init_add", "init_edit", "init_signoff", "init_close")
 
@@ -280,6 +287,8 @@ def apply(st, ev):
         inits[iid] = {k: ev.get(k) for k in INIT_FIELDS}
         inits[iid]["keep"] = ev.get("keep")
         inits[iid]["code"] = ev.get("code")
+        for k in LIVE_FIELDS:
+            inits[iid][k] = ev.get(k)
         inits[iid].update(id=iid, added=ev.get("at"), updated=ev.get("at"), closed=None, by=ev.get("by"),
                           owner_signoff={"status": "pending"}, history=[ev])
         return
@@ -1339,21 +1348,53 @@ def agreed_goals(root):
     goals, on = {}, False
     if not os.path.exists(p):
         return goals
+    cur = None
     for line in open(p, encoding="utf-8"):
         if line.startswith("## "):
             on = bool(re.match(r"##\s+(owner'?s\s+)?(agreed\s+)?goals\b", line.strip(), re.I))
+            cur = None
+            continue
+        h = re.match(r"\s+Handling:\s*(.+)", line) if on and cur else None   # B-1127: one plain line beneath a goal
+        if h:
+            goals[cur]["handling"] = h.group(1).strip()
             continue
         m = re.match(r"\s*(\d+)\.\s+(.*)", line) if on else None
         if m:
+            cur = m.group(1)
             body = m.group(2).strip()
             b = re.match(r"\*\*(.+?)\*\*\s*(.*)", body)
             label = b.group(1).rstrip(":") if b else body.split(":")[0]
             text = re.sub(r"\s*\*?\(later\)\*?\s*$", "", (b.group(2) if b else body)).strip()
-            goals[m.group(1)] = {"label": label.strip(), "text": text[:1].upper() + text[1:], "later": "(later)" in body}
+            goals[m.group(1)] = {"label": label.strip(), "text": text[:1].upper() + text[1:], "later": "(later)" in body,
+                              "done": bool(re.search(r"\(done\)|\[x\]|\u2713", body, re.I)), "handling": None}
     return goals
 
 
-def init_problems(ini, goals):
+def is_live(root):
+    """B-1101: the project publishes live (.wheel/config.json publishes_live)."""
+    try:
+        return bool((json.load(open(os.path.join(root, ".wheel", "config.json"), encoding="utf-8")) or {}).get("publishes_live"))
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def live_problems(ini):
+    """B-1101: what an initiative on a live project lacks: a launch envelope, a pre-flight ask list, and a done-when that
+    ends in a live probe (the step that proves it on the running product)."""
+    out = []
+    for f in LIVE_FIELDS:
+        s = (ini.get(f) or "").strip()
+        label = LIVE_LABELS[f]
+        if not s:
+            out.append("%s is missing: a live project's initiative needs it so one sign-off covers the launch (--%s)" % (label, f))
+        elif text_problem(f, s) or words(s) < LIVE_MIN_WORDS[f]:
+            out.append("%s is placeholder or too short (at least %d words)" % (label, LIVE_MIN_WORDS[f]))
+    if not PROBE_RE.search(ini.get("done_when") or ""):
+        out.append("done when must name a live probe (a live check, live URL, smoke check or probe that proves it on the running product)")
+    return out
+
+
+def init_problems(ini, goals, live=False):
     out = []
     for f in INIT_FIELDS:
         if f == "goal":
@@ -1372,6 +1413,8 @@ def init_problems(ini, goals):
         p = checkable_problem(ini.get("done_when"))
         if p:
             out.append(p)
+    if live:
+        out += live_problems(ini)
     return out
 
 
@@ -1727,7 +1770,8 @@ INIT_PROMPTS = ("Before sign-off, read it as a fresh reader (W-147 took seven re
 
 def do_init_add(root, a):
     fields = {k: (v.strip() if isinstance(v, str) else v) for k, v in init_args(a).items()}
-    probs = init_problems(fields, agreed_goals(root))
+    extra = {k: (getattr(a, k, None) or "").strip() for k in LIVE_FIELDS}
+    probs = init_problems(dict(fields, **extra), agreed_goals(root), is_live(root))
     need(not probs, "the initiative is not written well enough yet:\n  - " + "\n  - ".join(probs))
     keep = keep_args(a)
     need(keep is None or not keep_problems(keep), "the keep section is not complete:\n  - " + "\n  - ".join(keep_problems(keep)))
@@ -1736,6 +1780,7 @@ def do_init_add(root, a):
         events = read_events(root)
         iid = next_id(events, "I-", ("init_add",))
         ev = dict({"event": "init_add", "id": iid}, **fields)
+        ev.update({k: v for k, v in extra.items() if v})
         if keep:
             ev["keep"] = keep
         if code:
@@ -1751,7 +1796,7 @@ def do_init_edit(root, a):
         st = load(root)
         ini = get_init(st, a.id)
         need(not ini["closed"], "%s is closed" % a.id)
-        ch = {k: v.strip() for k, v in init_args(a).items() if v is not None and v.strip() != (ini.get(k) or "")}
+        ch = {k: v.strip() for k, v in dict(init_args(a), **{f: getattr(a, f, None) for f in LIVE_FIELDS}).items() if v is not None and v.strip() != (ini.get(k) or "")}
         code = code_arg(a)
         if code and code != ini.get("code"):
             ch["code"] = code   # not a signed field: the area code is how lugs are shown, not what was agreed
@@ -1762,7 +1807,7 @@ def do_init_edit(root, a):
             if keep != ini.get("keep"):
                 ch["keep"] = keep
         need(ch, "nothing to change")
-        probs = init_problems(dict(ini, **ch), agreed_goals(root))
+        probs = init_problems(dict(ini, **ch), agreed_goals(root), is_live(root))
         need(not probs, "the initiative would not be written well enough:\n  - " + "\n  - ".join(probs))
         lk.append({"event": "init_edit", "id": a.id, "changes": ch, "by": a.by, "reason": a.reason.strip()})
         moved = []
@@ -1784,7 +1829,7 @@ def do_init_signoff(root, a):
         st = load(root)
         ini = get_init(st, a.id)
         need(ini["owner_signoff"].get("status") != "yes", "%s is already signed off by %s" % (a.id, ini["owner_signoff"].get("who")))
-        probs = init_problems(ini, agreed_goals(root))
+        probs = init_problems(ini, agreed_goals(root), is_live(root))
         need(not probs, "%s cannot be signed off until it is written well enough:\n  - %s" % (a.id, "\n  - ".join(probs)))
         lk.append({"event": "init_signoff", "id": a.id, "who": a.who.strip(), "by": a.by, "reason": (a.reason or "").strip() or "owner said yes"})
         return "%s signed off by %s" % (a.id, a.who.strip())
@@ -1823,7 +1868,7 @@ def _scouts_mod():
 
 
 def init_brief(ini):
-    d = {k: ini.get(k) for k in ("id",) + INIT_FIELDS + ("keep",) + ("owner_signoff", "closed", "status", "done", "counted", "dropped", "open")}
+    d = {k: ini.get(k) for k in ("id",) + INIT_FIELDS + LIVE_FIELDS + ("keep",) + ("owner_signoff", "closed", "status", "done", "counted", "dropped", "open")}
     return d
 
 
@@ -1886,6 +1931,9 @@ def init_block(st, ini, table=True):
            "- **In scope:** " + (ini["scope_in"] or ""),
            "- **Not in scope:** " + (ini["scope_out"] or ""),
            "- **Done when:** " + (ini["done_when"] or "")]
+    for f in LIVE_FIELDS:
+        if ini.get(f):
+            out.append("- **%s:** %s" % (LIVE_LABELS[f].capitalize(), ini[f]))
     if table:
         lugs = lugs_of(st, ini["id"])
         live = sorted([l for l in lugs if l["status"] not in CLOSED], key=lambda l: l["rank"])
@@ -2501,6 +2549,8 @@ def build_parser(prog="backlog.py"):
         for f in ("outcome", "why-now", "scope-in", "scope-out", "done-when"):
             s.add_argument("--" + f, dest=f.replace("-", "_"), required=name == "add")
         s.add_argument("--reason", required=name == "edit")
+        s.add_argument("--envelope", help="live projects: what may launch without another ask (tiers, kinds of change, limits)")
+        s.add_argument("--preflight", help="live projects: the asks put to the owner once, before the work starts")
         s.add_argument("--keep-true", dest="keep_true", help="what must stay true once it is done")
         s.add_argument("--keep-check", dest="keep_check", help="read-only command that exits 0 while it stays true")
         s.add_argument("--keep-every", dest="keep_every", choices=KEEP_EVERY, help="how often to look")

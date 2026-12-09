@@ -508,6 +508,9 @@ def run_check(root, c, ctx=None):
     except OSError as e:
         return False, "could not run (%s)" % str(e)[:60]
     out = r.stdout or ""
+    if c["cmd"][:2] == ["git", "status"] and "--porcelain" in c["cmd"]:   # B-1125: scouts' own run records are not stray work
+        out = "".join(l + "\n" for l in out.splitlines()
+                      if not re.match(r"^.{2} \"?\.wheel/scouts/[^/]+/status\.json\"?$", l))
     if r.returncode != int(exp.get("exit", 0)):
         return False, "exit %d, expected %d" % (r.returncode, int(exp.get("exit", 0)))
     for key, want in (("stdout_contains", True), ("stdout_not_contains", False)):
