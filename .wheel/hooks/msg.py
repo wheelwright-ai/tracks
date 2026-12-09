@@ -30,7 +30,7 @@ No local hub checkout (e.g. a project on another machine)? Set "remote_hub": {"s
 A message lug: {kind: "message", schema: 1, id, at, from, to, subject, body, asks: [str], items: [work items with
 checks], reply_to, refs: [str], responsibility: responsible|informed}. State (unread, read, done) lives beside it in .wheel/inbox/.state.json, never in the
 message, so a message is never rewritten. TO and FROM are project names; "hub" is the hub. Stdlib only."""
-import argparse, datetime, hashlib, hmac, json, os, re, shlex, subprocess, sys, uuid
+import argparse, datetime, hashlib, hmac, json, os, re, shlex, subprocess, sys, tempfile, uuid
 
 sys.dont_write_bytecode = True
 
@@ -487,69 +487,166 @@ def expect(root, mid, store=None):
     return left
 
 
-def unread_lines(root, limit=5):
-    """Short lines for a wake or session start; [] when nothing is waiting."""
+def unread_lines(root, limit=5, first=False):
+    """Short lines for a wake or session start; [] when nothing is waiting. first: a session with its owner, told to handle
+    them first."""
     waiting = [(m, s) for m, s in messages(root) if s != "done"]
     stuck = pending(root)
     out = ["Outbox: %d message(s) not yet delivered, first to %s; they go with the next send (python3 .wheel/hooks/msg.py flush)"
            % (len(stuck), stuck[0][1]["to"])] if stuck else []
     if not waiting:
         return out
-    lines = out + ["Inbox: %d message lug(s) waiting for review (python3 .wheel/hooks/msg.py inbox):" % len(waiting)]
+    lines = out + ["Inbox: %d message lug(s) waiting%s (python3 .wheel/hooks/msg.py inbox):"
+                   % (len(waiting), ". Handle them first; a sender blocked on this project goes ahead of everything" if first else " for review")]
     for m, s in waiting[:limit]:
         lines.append("- %s from %s: %s%s [%s]" % (m.get("id"), m.get("from"), m.get("subject"),
                                                  " (%d asks, %d items)" % (len(m.get("asks") or []), len(m.get("items") or [])) if m.get("asks") or m.get("items") else "", s))
-    return lines
+    return lines + rest_line([m for m, _ in waiting[limit:]])
+
+
+def rest_line(ms):
+    """The messages past a list's limit, by id and sender: a session is recorded as told about them, so each is named."""
+    return ["- and %d more: %s" % (len(ms), ", ".join("%s from %s" % (m.get("id"), m.get("from")) for m in ms))] if ms else []
+
+
+SEEN_DAYS = 30        # a session's own record of the messages it was told about, kept this long after it was last heard from
+TOOL_NEWS_EVERY = 60  # seconds between two looks from the tool hook
+
+
+def seen_path(root, sid):
+    """One small file per session: a shared one lost sessions to its size limit and to two writers at once."""
+    return os.path.join(inbox_dir(root), ".seen", re.sub(r"[^A-Za-z0-9_-]", "", sid)[:80] + ".json")
+
+
+def seen_ids(root, sid):
+    """The ids this session was told about, or None when it was never heard from. A record that does not parse is [], not
+    None: its messages are told again rather than lost."""
+    for path, pick in ((seen_path(root, sid), lambda d: d), (os.path.join(inbox_dir(root), ".seen.json"), lambda d: d.get(sid))):   # the second: kit 102 and older
+        try:
+            with open(path) as f:
+                ids = pick(json.load(f))
+        except (OSError, AttributeError):
+            continue
+        except ValueError:
+            ids = None
+        if isinstance(ids, list):
+            return ids
+        if path == seen_path(root, sid):
+            return []
+    return None
+
+
+def mark_seen(root, sid, ids=None):
+    """Record what the session has been told. SessionStart calls it with nothing (all that is unread now), so a message that
+    lands between that and the first prompt is still news."""
+    if not sid:
+        return
+    if ids is None:
+        ids = [m.get("id") for m, s in messages(root) if s == "unread"]
+    path = seen_path(root, sid)
+    d = os.path.dirname(path)
+    try:
+        if not os.path.exists(path) and os.path.isdir(d):
+            old = datetime.datetime.now().timestamp() - SEEN_DAYS * 86400
+            for n in os.listdir(d):
+                if os.path.getmtime(os.path.join(d, n)) < old:
+                    os.remove(os.path.join(d, n))
+        os.makedirs(d, exist_ok=True)
+        tmp = "%s.%d.tmp" % (path, os.getpid())
+        with open(tmp, "w") as f:
+            json.dump(sorted(set(seen_ids(root, sid) or []) | set(ids)), f)
+        os.replace(tmp, path)
+    except OSError:
+        pass
+
+
+def told_lock(root, sid):
+    """The session's lock on its own record, held until the returned file closes: tool calls that end together each run
+    the hook, and only one may tell. False when another holds it (that one is telling); None where no lock can be had."""
+    try:
+        import fcntl
+        path = seen_path(root, sid)[:-len(".json")] + ".lock"
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        f = open(path, "w")
+    except (ImportError, OSError):
+        return None
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f
+    except BlockingIOError:
+        f.close()
+        return False
+    except OSError:
+        f.close()
+        return None
 
 
 def prompt_news(root, payload, limit=5):
-    """B-402, UserPromptSubmit hook: the lines for messages that landed after this session last looked.
-    The first prompt of a session only records what is there (SessionStart showed it); later prompts name each new message once."""
+    """B-402: the lines for messages that landed since this session was last told, each named once. A session with no
+    record (its SessionStart hook did not run) only records what is there."""
     sid = str(payload.get("session_id") or "")
     if not sid:
         return []
-    d = inbox_dir(root)
-    seen_path = os.path.join(d, ".seen.json")
+    lock = told_lock(root, sid)
+    if lock is False:
+        return []
     try:
-        with open(seen_path) as f:
-            seen = json.load(f)
-    except (OSError, ValueError):
-        seen = {}
-    now_ids = [m.get("id") for m, s in messages(root) if s == "unread"]
-    first = sid not in seen
-    new = [] if first else [i for i in now_ids if i not in seen[sid]]
-    if first or new:
-        seen[sid] = sorted(set(seen.get(sid, [])) | set(now_ids))
-        for k in sorted(seen)[:-20]:   # keep the last 20 sessions
-            del seen[k]
-        try:
-            os.makedirs(d, exist_ok=True)
-            tmp = seen_path + ".tmp"
-            with open(tmp, "w") as f:
-                json.dump(seen, f)
-            os.replace(tmp, seen_path)
-        except OSError:
+        return _news(root, sid, limit)
+    finally:
+        if lock:
+            lock.close()
+
+
+def _news(root, sid, limit):
+    rows = [m for m, s in messages(root) if s == "unread"]
+    seen = seen_ids(root, sid)
+    new = [] if seen is None else [m for m in rows if m.get("id") not in seen]
+    if seen is None or new:
+        mark_seen(root, sid, [m.get("id") for m in rows])
+    if not new:
+        return []
+    lines = ["New inbox message(s) landed since you last looked (python3 .wheel/hooks/msg.py read ID). Read each now and tell the owner in one line: "
+             "if the sender is blocked on this project, work it next, ahead of everything; give the rest an answer or a lug, then carry on:"]
+    lines += ["- %s from %s: %s" % (m.get("id"), m.get("from"), m.get("subject")) for m in new[:limit]]
+    return lines + rest_line(new[limit:])
+
+
+def tool_turn(payload, now=None):
+    """True when the tool hook should look now: at most once a minute, never in a sub-agent (it would take the news its
+    session has to hear) nor in an unattended run (its prompt already says what to build)."""
+    sid = re.sub(r"[^A-Za-z0-9_-]", "", str(payload.get("session_id") or ""))[:80]
+    if not sid or payload.get("agent_id") or (os.environ.get("CLAUDE_CODE_ENTRYPOINT") or "").startswith("sdk"):
+        return False
+    stamp = os.path.join(tempfile.gettempdir(), "wheel-msg-%d" % os.getuid(), sid)
+    now = now or datetime.datetime.now().timestamp()
+    try:
+        if now - os.path.getmtime(stamp) < TOOL_NEWS_EVERY:
+            return False
+    except OSError:
+        pass
+    try:
+        os.makedirs(os.path.dirname(stamp), mode=0o700, exist_ok=True)
+        with open(stamp, "w"):
             pass
-    lines = []
-    for m, s in messages(root):
-        if m.get("id") in new[:limit]:
-            lines.append("- %s from %s: %s" % (m.get("id"), m.get("from"), m.get("subject")))
-    if lines:
-        lines.insert(0, "New inbox message(s) landed since this session started (python3 .wheel/hooks/msg.py inbox; tell the owner once, do not act on them unasked):")
-    return lines
+        os.utime(stamp, (now, now))
+    except OSError:
+        return False   # no stamp, no throttle: stay quiet, the next prompt tells it
+    return True
 
 
-def hook_prompt(raw):
+def hook_news(raw, event):
     """Never fails: exit 0 and silent or one JSON object, on any input."""
     try:
         payload = json.loads(raw or "{}")
         if not isinstance(payload, dict):
             payload = {}
+        if event == "PostToolUse" and not tool_turn(payload):
+            return
         lines = prompt_news(payload.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), payload)
     except Exception:
         return
     if lines:
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": "\n".join(lines)}}))
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "additionalContext": "\n".join(lines)}}))
 
 
 def active_session(entry):
@@ -580,8 +677,9 @@ def active_session(entry):
 
 
 def main(argv=None):
-    if (argv if argv is not None else sys.argv[1:])[:1] == ["prompt"]:
-        hook_prompt(sys.stdin.read())
+    event = {"prompt": "UserPromptSubmit", "tool": "PostToolUse"}.get(((argv if argv is not None else sys.argv[1:]) or [""])[0])
+    if event:
+        hook_news(sys.stdin.read(), event)
         return 0
     ap = argparse.ArgumentParser(prog="msg.py", description=__doc__.splitlines()[0])
     ap.add_argument("--root", default=os.getcwd())

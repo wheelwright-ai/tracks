@@ -6,7 +6,7 @@
 
 A checkpoint holds what a successor needs to carry on: the last few things the user asked, the files touched
 recently, uncommitted work, and (in a wheel) the open cut and its last tick. Never blocks a compaction."""
-import json, os, subprocess, sys, datetime, glob
+import json, os, re, subprocess, sys, datetime, glob
 
 sys.dont_write_bytecode = True
 
@@ -63,8 +63,9 @@ def precompact(hook, root):
     json.dump(cp, open(os.path.join(d, cp["at"].replace(":", "") + ".json"), "w"), indent=1)
 
 
-def inbox_lines(root):
-    """Message lugs waiting in this project's inbox (kit part P-022), [] when none or msg.py is not installed."""
+def inbox_lines(root, sid=None):
+    """Message lugs waiting in this project's inbox (kit part P-022), [] when none or msg.py is not installed. Records them as
+    told to session sid (B-402), so one that lands from here on is news at its next prompt or tool call."""
     try:
         import importlib.util
         p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "msg.py")
@@ -73,6 +74,9 @@ def inbox_lines(root):
         spec = importlib.util.spec_from_file_location("wheel_msg_ss", p)
         m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(m)
+        if hasattr(m, "mark_seen"):   # before the lines are read: one landing in between is told twice, never missed
+            m.mark_seen(root, str(sid or ""))
+            return m.unread_lines(root, first=not (os.environ.get("CLAUDE_CODE_ENTRYPOINT") or "").startswith("sdk"))
         return m.unread_lines(root)
     except Exception:  # noqa: BLE001  (a session start never fails on the inbox)
         return []
@@ -103,11 +107,12 @@ def yesrate_lines(root):
         spec = importlib.util.spec_from_file_location("wheel_asks_ss", p)
         m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(m)
-        kinds = [k for k, _, _ in m.yesrate(m.load_folded())]
+        kinds = [k for k, _, _ in m.yesrate(m.load_folded()) if not re.search(r"resum|releas|autopilot|harness|\bkit\b", k, re.I)]
         if not kinds:
             return []
         return ["Act-and-report kinds (he took the recommendation 9 times in 10 over 5+ asks): %s. Do not ask these: act and list them under "
-                "'done on your say-so'. Push, delete, spend, send and publish are always asked." % ", ".join(kinds)]
+                "'done on your say-so'. Always asked, whatever kind they look like: push, delete, spend, send, publish, resuming or turning on autopilot, "
+                "a release, and landing a change to the harness itself (prompts, hooks, kit)." % ", ".join(kinds)]
     except Exception:  # noqa: BLE001  (a session start never fails on the ask history)
         return []
 
@@ -121,7 +126,7 @@ def rules_line(root):
 
 
 def sessionstart(hook, root):
-    inbox = ([rules_line(root)] if rules_line(root) else []) + group_lines(root) + inbox_lines(root) + yesrate_lines(root)
+    inbox = ([rules_line(root)] if rules_line(root) else []) + group_lines(root) + inbox_lines(root, hook.get("session_id")) + yesrate_lines(root)
     files = sorted(glob.glob(os.path.join(root, ".wheel", "checkpoints", "*.json"))) if hook.get("source") in ("compact", "resume") else []
     if not files:
         if inbox:

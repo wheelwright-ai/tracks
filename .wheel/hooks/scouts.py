@@ -390,7 +390,7 @@ def check_changed_since(root, c):
         return False, "git could not count the commits"
     n = int(n or 0)
     if n > limit:
-        return False, "%d commit(s) changed %s since %s was last written" % (n, pages, since)
+        return False, "design-review-due: %d commit(s) changed %s since %s was last written" % (n, pages, since)
     return True, "ok"
 
 

@@ -98,3 +98,9 @@ __pycache__/
 .env*.bak-*
 
 .env*.tmp-secrets
+
+.env*.save
+
+.env*.migrated-*
+
+.env*.basher.json

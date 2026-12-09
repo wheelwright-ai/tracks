@@ -375,6 +375,19 @@ def main_checkout(cwd, escape="WHEEL_MAIN_OK"):
     return os.path.realpath(top) if gd == cd else None
 
 
+ENV_REASON = ("Blocked by the wheel guard: env files live in the main folder only. A private copy in a worktree goes stale and is lost with the "
+              "worktree. Run `basher secrets render` here (it writes the main folder's file and links the dev ones), or edit the file in the main folder.")
+
+
+def private_env(full):
+    """B-1145: True for a git-ignored env file that would be a real file inside a linked worktree (a link resolves to the main folder)."""
+    name, d = os.path.basename(full), os.path.dirname(full)
+    if not re.match(r"^\.env(\.|$)", name) or re.search(r"template|example|sample", name) or not os.path.isdir(d):
+        return False
+    gd, cd = _git(d, "rev-parse", "--path-format=absolute", "--git-dir"), _git(d, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    return bool(gd and cd and gd != cd and _git(d, "check-ignore", "--", name))
+
+
 def edit_check(ti, cwd):
     p = ti.get("file_path") or ti.get("notebook_path")
     if not isinstance(p, str) or not p:
@@ -382,6 +395,8 @@ def edit_check(ti, cwd):
     full0 = os.path.realpath(p if os.path.isabs(p) else os.path.join(cwd, p))
     if os.environ.get("WHEEL_KIT_OK") != "1" and PROTECTED.search(full0.replace(os.sep, "/")):
         return PROTECT_REASON
+    if private_env(full0):
+        return ENV_REASON
     top = main_checkout(cwd)
     if not top:
         return None

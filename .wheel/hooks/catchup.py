@@ -513,8 +513,8 @@ def as_json(c):
             "inbox_unread": len(c["inbox"])}
 
 
-LEAD = ("Catch-up (level-set first): the owner is starting a session after time away. Before anything else, brief them "
-        "from this in at most six plain lines: goal movement first (say which is checked and which only claimed), then what was done since they were last here (value first), then what waits on "
+LEAD = ("Catch-up (level-set first): the owner is starting a session after time away. Brief them "
+        "from this in at most six plain lines, after the open messages and any fault (one line if the session opened with a work order): goal movement first (say which is checked and which only claimed), then what was done since they were last here (value first), then what waits on "
         "them, open questions first, each with your recommendation. Then take their ask, or the top lug if there is none. "
         "Run python3 .wheel/hooks/catchup.py for it again any time they ask to be caught up.")
 
