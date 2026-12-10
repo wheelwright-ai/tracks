@@ -19,7 +19,12 @@ Lugs are the work items; initiatives group the lugs that deliver one agreed goal
   (a live project, .wheel/config.json publishes_live, also needs --envelope and --preflight, and a done-when naming a live probe: B-1101)
   lug initiative edit I-### [--title|--goal|--outcome|--why-now|--scope-in|--scope-out|--done-when ..] [--keep-true T --keep-check CMD --keep-every hourly|daily|weekly] --reason WHY --by WHO
   (a keep section says what must stay true, the command that checks it and how often; closing the initiative writes it as scout keep-i-NNN)
-  lug initiative signoff I-### --who "the owner (source)" --by WHO      lug initiative close I-### --reason WHY --by WHO
+  (a measure says how it is judged, and sign-off needs one: --measure-question Q --measure-cmd CMD --measure-target N --measure-by YYYY-MM-DD
+   [--measure-uses N --measure-uses-cmd CMD]; CMD prints one number, is read-only and runs in the main folder)
+  lug initiative measure --by WHO                           (read every due measure; the hub's watchman runs it)
+  lug initiative verdict I-### keep|tune|retire --reason WHY [--followup TITLE --followup-check C --next-by DATE] [--who OWNER] --by WHO
+  lug initiative signoff I-### --who "the owner (source)" --by WHO
+  lug initiative close I-### --reason WHY [--unmeasured WHY-NO-METER] --by WHO
   lug initiative show [I-###] [--json]
   lug show [--all] [--json]   lug top [--kind K] [--class build|maintain] [--pickable|--needs-check] [-n N] [--split] [--json]   lug history ID
   lug roadmap [--json]        lug render     lug lint [--json]     lug verify     lug test
@@ -166,7 +171,7 @@ LIVE_LABELS = {"envelope": "launch envelope", "preflight": "pre-flight ask list"
 LIVE_MIN_WORDS = {"envelope": 6, "preflight": 3}
 PROBE_RE = re.compile(r"\b(live (probe|smoke|check|url|page|site|endpoint)s?|smoke (check|test|probe)s?|probe[sd]?)\b", re.I)
 EVENTS = ("add", "status", "rank", "edit", "link", "claim", "release",
-          "init_add", "init_edit", "init_signoff", "init_close")
+          "init_add", "init_edit", "init_signoff", "init_close", "init_reading", "init_verdict")
 
 
 class Refused(Exception):
@@ -287,26 +292,43 @@ def apply(st, ev):
         inits[iid] = {k: ev.get(k) for k in INIT_FIELDS}
         inits[iid]["keep"] = ev.get("keep")
         inits[iid]["code"] = ev.get("code")
+        inits[iid].update(measure=ev.get("measure"), readings=[], analysis=None, result=None, unmeasured=None)
         for k in LIVE_FIELDS:
             inits[iid][k] = ev.get(k)
         inits[iid].update(id=iid, added=ev.get("at"), updated=ev.get("at"), closed=None, by=ev.get("by"),
                           owner_signoff={"status": "pending"}, history=[ev])
         return
-    if kind in ("init_edit", "init_signoff", "init_close"):
+    if kind in ("init_edit", "init_signoff", "init_close", "init_reading", "init_verdict"):
         ini = inits.get(iid)
         if ini is None:
             return
         ini["history"].append(ev)
         ini["updated"] = ev.get("at")
-        if kind == "init_edit":
+        if kind == "init_reading":   # B-1149: one reading of the initiative's own meter
+            ini["readings"].append({k: ev.get(k) for k in ("value", "outcome", "at", "trigger", "note", "analysis")})
+            if ev.get("outcome") == "met":
+                ini["result"] = {"kind": "kept", "how": "target met", "at": ev.get("at")}
+            elif ev.get("analysis"):
+                ini["analysis"] = ev["analysis"]
+        elif kind == "init_verdict":
+            v = ev.get("verdict")
+            ini["analysis"] = None
+            ini["result"] = None if v == "tune" else {"kind": "kept" if v == "keep" else "retired", "how": "verdict " + str(v), "at": ev.get("at"),
+                                                      "reason": ev.get("reason"), "owner_decision": ev.get("who") or ("pending" if v == "retire" else None)}
+            if v == "tune":
+                ini["measure"] = dict(ini["measure"] or {}, **(ev.get("measure") or {}))
+                ini["tuned"] = (ini.get("tuned") or 0) + 1
+        elif kind == "init_edit":
             ch = ev.get("changes") or {}
             for k, v in ch.items():
                 ini[k] = v
+            if "unmeasured" in ch:
+                ini["result"] = {"kind": "unmeasured", "how": "no meter: " + str(ch["unmeasured"]), "at": ev.get("at")}
             if any(k in SIGNED_FIELDS for k in ch) and ini["owner_signoff"].get("status") == "yes":
                 ini["owner_signoff"] = {"status": "pending", "reset": ev.get("at"), "was": ini["owner_signoff"]}
         elif kind == "init_signoff":
             ini["owner_signoff"] = {"status": "yes", "who": ev.get("who"), "at": ev.get("at"), "by": ev.get("by")}
-        else:
+        elif kind == "init_close":
             ini["closed"] = ev.get("at")
             ini["close_reason"] = ev.get("reason")
         return
@@ -1472,7 +1494,7 @@ def lint(root, st):
         ini = st["inits"][iid]
         for p in init_problems(ini, goals):
             errors.append((iid, p))
-        if ini["closed"] and ini["open"]:
+        if ini["closed"] and ini["open"] and not (ini.get("measure") and not ini.get("result")):   # an analysis or tune follow-up may outlive the close
             errors.append((iid, "closed with %d open lug(s)" % ini["open"]))
         if not ini["closed"] and ini["lugs"] == 0:
             errors.append((iid, "holds no lugs: link the lugs that deliver it, or close it"))
@@ -1584,6 +1606,8 @@ REQUIRED = {
     "init_edit": ("id", "changes", "reason"),
     "init_signoff": ("id", "who"),
     "init_close": ("id", "reason"),
+    "init_reading": ("id", "outcome"),
+    "init_verdict": ("id", "verdict", "reason"),
 }
 
 
@@ -1638,7 +1662,7 @@ def verify(root):
                 continue
             if kind == "init_close" and progress(st, iid)["open"]:
                 problems.append((n, "%s closed while %d lug(s) were open" % (iid, progress(st, iid)["open"])))
-            if ini["closed"] and kind != "init_signoff":
+            if ini["closed"] and kind not in ("init_signoff", "init_reading", "init_verdict"):
                 problems.append((n, "%s on %s after it was closed" % (kind, iid)))
         else:
             it = st["items"].get(iid)
@@ -1762,6 +1786,282 @@ def retier(root):
     return "; priorities recomputed" if r.returncode == 0 else "; priorities not recomputed"
 
 
+# ---------- B-1149: an initiative measures itself ----------
+# measure = {question, cmd (prints one number), baseline (that command's own reading when the section was written),
+# target, by (YYYY-MM-DD), uses_cmd + uses (optional: due after N more uses, or by the date, whichever comes first)}
+MEASURE_VERDICTS = ("keep", "tune", "retire")
+MEASURE_DAYS = 14   # the default wait after a tune before the next reading
+
+
+def measure_args(a):
+    m = {"question": getattr(a, "measure_question", None), "cmd": getattr(a, "measure_cmd", None),
+         "target": getattr(a, "measure_target", None), "by": getattr(a, "measure_by", None),
+         "uses_cmd": getattr(a, "measure_uses_cmd", None), "uses": getattr(a, "measure_uses", None)}
+    m = {k: (v.strip() if isinstance(v, str) else v) for k, v in m.items() if v not in (None, "")}
+    return m or None
+
+
+METER_TIMEOUT = 30   # seconds: a meter reads files, it does not build or test
+
+
+def meter_problem(cmd):
+    """Why a meter may not run unattended in the project's main folder, or None (kit 104 review). It is a command a scout may
+    run (read-only, no test runner), or python3, node or bun on a script file of this project, which is trusted, not checked:
+    never a shell, inline code or a module."""
+    try:
+        argv = shlex.split(cmd or "")
+    except ValueError:
+        argv = []
+    if not argv:
+        return "no command"
+    sc = _scouts_mod()
+    p = sc.command_problem(argv)
+    if any(tuple(argv[:len(r)]) == r for r in sc.RUNNERS):
+        return "a meter reads, it does not run tests"
+    if p is None:
+        return None
+    if argv[0] in ("python3", "node", "bun"):
+        rest = [a for a in argv[1:] if a not in ("-B", "-I")] if argv[0] == "python3" else argv[1:]
+        if not rest or not re.match(r"^[A-Za-z0-9_.][A-Za-z0-9_./-]*\.(py|mjs|js|ts)$", rest[0]):
+            return "%s runs a script file of this project here (tools/NAME.py), not inline code, a module or a flag" % argv[0]
+        bad = next((a for a in rest if sc.BAD_CHARS.search(a) or sc.SECRETISH.search(a)), None)
+        return "argument %r is not allowed (absolute path, .., shell characters or an env/key file)" % bad[:40] if bad else None
+    return p
+
+
+def read_number(cmd, timeout=METER_TIMEOUT, cwd=None):
+    """Run a command (no shell) that prints one number; returns (number, None) or (None, why)."""
+    import subprocess
+    p = meter_problem(cmd)
+    if p:
+        return None, p
+    try:
+        argv = shlex.split(cmd or "")
+    except ValueError:
+        argv = []
+    if not argv:
+        return None, "no command"
+    try:
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, cwd=cwd, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+    except Exception as e:
+        return None, "could not run: %s" % str(e)[:80]
+    if r.returncode != 0:
+        return None, "exit %d" % r.returncode
+    lines = [l.strip() for l in r.stdout.splitlines() if l.strip()]
+    try:
+        return float(lines[-1].rstrip("%")), None
+    except (IndexError, ValueError):
+        return None, "printed no number"
+
+
+def measure_problems(m):
+    if not isinstance(m, dict):
+        return ["measure section is missing: the question, a command that prints the number, a target and a trigger (--measure-question, --measure-cmd, --measure-target, --measure-by)"]
+    out = []
+    if len(str(m.get("question") or "").split()) < 4:
+        out.append("measure (question) must say in a few words what is being measured")
+    try:
+        if not shlex.split(m.get("cmd") or ""):
+            raise ValueError
+    except ValueError:
+        out.append("measure (cmd) must be a command that prints the number")
+    for k in ("baseline", "target"):
+        if not isinstance(m.get(k), (int, float)):
+            out.append("measure (%s) must be a number%s" % (k, " (the tool reads it by running the command)" if k == "baseline" else ""))
+    if isinstance(m.get("baseline"), (int, float)) and m.get("target") == m.get("baseline"):
+        out.append("measure (target) equals the baseline: say what number counts as better")
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(m.get("by") or "")):
+        out.append("measure (by) must be a date, YYYY-MM-DD: the latest day the reading happens")
+    if m.get("uses") is not None and not (isinstance(m.get("uses"), int) and m["uses"] > 0 and m.get("uses_cmd") and isinstance(m.get("uses_base"), (int, float))):
+        out.append("measure (uses) needs a whole number above 0 and --measure-uses-cmd, a command that prints the running count of uses")
+    return out
+
+
+def build_measure(a, current=None, root=None):
+    """The measure section from the --measure-* flags over the current one; the baseline is read by running the command,
+    never typed in, in the project's main folder, where every later reading runs. Refused when the command does not print a
+    number. Called before the lock: a slow meter must not hold up every other lug write."""
+    m = measure_args(a)
+    if not m:
+        return None
+    m = dict(current or {}, **m)
+    if "target" in m:
+        try:
+            m["target"] = float(m["target"])
+        except (TypeError, ValueError):
+            raise Refused("measure (target) must be a number")
+    if m.get("uses") is not None:
+        try:
+            m["uses"] = int(m["uses"])
+        except (TypeError, ValueError):
+            raise Refused("measure (uses) must be a whole number")
+    if m.get("cmd") and (not current or m["cmd"] != current.get("cmd") or "baseline" not in m):
+        v, why = read_number(m["cmd"], cwd=root)
+        need(v is not None, "the measure command did not print a number (%s): %s. It runs in %s, so a script it needs is landed there first" % (why, m["cmd"], root or "this folder"))
+        m["baseline"] = v
+    if m.get("uses_cmd") and (not current or m["uses_cmd"] != current.get("uses_cmd") or "uses_base" not in m):
+        v, why = read_number(m["uses_cmd"], cwd=root)
+        need(v is not None, "the uses command did not print a number (%s): %s" % (why, m["uses_cmd"]))
+        m["uses_base"] = v
+    need(not measure_problems(m), "the measure section is not complete:\n  - " + "\n  - ".join(measure_problems(m)))
+    return m
+
+
+def measure_met(m, value):
+    up = m["target"] > m["baseline"]
+    return value >= m["target"] if up else value <= m["target"]
+
+
+def measure_due(ini, today, uses_now=None):
+    """Why this initiative's check is due (the date came, or the uses did), or None."""
+    m = ini.get("measure")
+    if not m or ini["owner_signoff"].get("status") != "yes" or ini.get("result") or ini.get("analysis"):
+        return None
+    if str(m.get("by") or "9999") <= today:
+        return "date %s came" % m["by"]
+    if m.get("uses") and uses_now is not None and uses_now - m["uses_base"] >= m["uses"]:
+        return "%d uses reached" % m["uses"]
+    return None
+
+
+def add_lug_event(lk, st, title, ini, check, by, source, value=4, effort=2, klass="maintain"):
+    """File one ready autopilot lug in an initiative from inside a locked write (the initiative may already be closed)."""
+    events = read_events(lk.root)
+    lid = next_id(events)
+    lk.append({"event": "add", "id": lid, "title": title, "goal": ini["goal"], "value": value, "effort": effort, "kind": "autopilot",
+               "source": source, "check": check, "status": "ready", "rank": len(st["order"]) + 1, "placed": "score", "by": by,
+               "reason": "measure of %s" % ini["id"], "initiative": ini["id"], "class": klass, "urgency": "whenever"})
+    return lid
+
+
+def do_measure_run(root, a):
+    """The scheduled script (no model): run each due check once and record its reading. Met: kept, nobody told. A miss, or
+    a second inconclusive reading in a row: one analysis lug that ends in keep, tune or retire."""
+    today = now()[:10]
+    out = []
+
+    def due(ini, uses_now):
+        last = (ini["readings"] or [{}])[-1]
+        if last.get("at") and secs(last["at"]) is not None and secs(now()) - secs(last["at"]) < 20 * 3600:
+            return None   # once per day, however often the script runs
+        return measure_due(ini, today, uses_now)
+    read = []   # every command runs before the lock is taken: no other lug write waits on a meter
+    st = load(root)
+    for iid in sorted(st["inits"]):
+        ini = st["inits"][iid]
+        m = ini.get("measure")
+        if not m or ini.get("result") or ini.get("analysis"):
+            continue
+        uses_now = read_number(m["uses_cmd"], cwd=root)[0] if m.get("uses_cmd") and m.get("uses") else None
+        if due(ini, uses_now):
+            read.append((iid, m, uses_now) + read_number(m["cmd"], cwd=root))
+    if not read:
+        return "no measure is due"
+    with Locked(root) as lk:
+        st = load(root)
+        for iid, m, uses_now, v, err in read:
+            ini = st["inits"].get(iid)
+            why = ini and ini.get("measure") == m and due(ini, uses_now)
+            if not why:
+                continue   # another session read it, or changed the meter, meanwhile
+            ev = {"event": "init_reading", "id": iid, "by": a.by, "trigger": why}
+            if v is None:
+                prev_bad = bool(ini["readings"]) and ini["readings"][-1]["outcome"] == "inconclusive"
+                ev.update(outcome="inconclusive", note=err)
+                if prev_bad:
+                    lid = add_lug_event(lk, st, "Analyze %s Meter Unreadable" % iid, ini,
+                                        "`python3 .wheel/hooks/lug.py initiative show %s --json` shows a verdict (keep, tune or retire)" % iid,
+                                        a.by, "two readings of %s's measure were inconclusive: %s" % (iid, err))
+                    ev["analysis"] = lid
+                out.append("%s: reading inconclusive (%s)%s" % (iid, err, "; analysis " + ev.get("analysis", "") if ev.get("analysis") else "; tries again tomorrow"))
+            else:
+                met = measure_met(m, v)
+                ev.update(value=v, outcome="met" if met else "missed")
+                if met:
+                    out.append("%s: %s = %g, target %g met: kept" % (iid, m["question"], v, m["target"]))
+                else:
+                    lid = add_lug_event(lk, st, "Analyze %s Measure Miss" % iid, ini,
+                                        "`python3 .wheel/hooks/lug.py initiative show %s --json` shows a verdict (keep, tune or retire)" % iid,
+                                        a.by, "%s read %g against target %g (baseline %g)" % (iid, v, m["target"], m["baseline"]))
+                    ev["analysis"] = lid
+                    out.append("%s: %s = %g, target %g missed: analysis %s" % (iid, m["question"], v, m["target"], lid))
+            lk.append(ev)
+            st = load(root)
+    return "\n".join(out) or "no measure is due"
+
+
+def do_init_verdict(root, a):
+    need(a.verdict in MEASURE_VERDICTS, "verdict must be one of %s" % ", ".join(MEASURE_VERDICTS))
+    need(a.reason and a.reason.strip(), "a verdict needs --reason: what the analysis found")
+    uses_base = None
+    if a.verdict == "tune":   # before the lock, as every meter
+        m = get_init(load(root), a.id).get("measure") or {}
+        uses_base = read_number(m["uses_cmd"], cwd=root)[0] if m.get("uses_cmd") else None
+    with Locked(root) as lk:
+        st = load(root)
+        ini = get_init(st, a.id)
+        asked = (ini.get("result") or {}).get("owner_decision") == "pending"
+        if asked:   # a retire waits for the owner: his yes retires it, his no is a keep or a tune
+            need((a.who or "").strip(), "%s waits for the owner's word on its retire verdict: record it with --who (retire for his yes, keep or tune for his no)" % a.id)
+        need(asked or ini.get("analysis"), "%s has no analysis waiting for a verdict (analysis starts when a reading misses or two are inconclusive)" % a.id)
+        ev = {"event": "init_verdict", "id": a.id, "verdict": a.verdict, "reason": a.reason.strip(), "by": a.by}
+        msg = "%s measure: %s" % (a.id, a.verdict)
+        if a.verdict == "tune":
+            need(a.followup and a.followup.strip() and a.followup_check and "`" in a.followup_check,
+                 "tune files one follow-up lug: give --followup TITLE and --followup-check (a backticked command that proves it)")
+            by_date = (a.next_by or "").strip() or time.strftime("%Y-%m-%d", time.gmtime(secs(now()) + MEASURE_DAYS * 86400))
+            need(re.match(r"^\d{4}-\d{2}-\d{2}$", by_date), "--next-by must be a date, YYYY-MM-DD")
+            lid = add_lug_event(lk, st, a.followup.strip(), ini, a.followup_check.strip(), a.by, "tune verdict on %s: %s" % (a.id, a.reason.strip()), klass="build")
+            nm = {"by": by_date}
+            if uses_base is not None:
+                nm["uses_base"] = uses_base
+            ev.update(measure=nm, followup=lid)
+            msg += "; follow-up %s filed, next reading by %s" % (lid, by_date)
+        elif a.verdict == "retire" and not (a.who or "").strip():
+            msg += "; waits for the owner's yes (it reaches the attention list)"
+        if (a.who or "").strip():
+            ev["who"] = a.who.strip()
+        lk.append(ev)
+        return msg
+
+
+def measure_line(ini):
+    m = ini.get("measure")
+    if not m:
+        r = ini.get("result")
+        return "no measure" + (" (%s)" % r["how"] if r else "")
+    last = (ini.get("readings") or [None])[-1]
+    s = "%s: baseline %g, target %g, by %s" % (m["question"], m["baseline"], m["target"], m["by"])
+    if m.get("uses"):
+        s += " or %d uses" % m["uses"]
+    if last:
+        s += "; last reading %s%s (%s)" % ("" if last.get("value") is None else "%g " % last["value"], last["outcome"], (last.get("at") or "")[:10])
+    r = ini.get("result")
+    if r:
+        s += "; result: %s%s" % (r["kind"], " (owner yes pending)" if r.get("owner_decision") == "pending" else "")
+    elif ini.get("analysis"):
+        s += "; analysis %s waits for a verdict" % ini["analysis"]
+    return s
+
+
+def measure_report(root, days=7, today=None):
+    """B-1149: every reading and verdict of the last days, for the weekly review; plain lines, empty when none."""
+    st = load(root)
+    cut = secs(today or now()) - days * 86400
+    out = []
+    for iid in sorted(st["inits"]):
+        ini = st["inits"][iid]
+        recent = [r for r in ini.get("readings") or [] if secs(r.get("at")) and secs(r["at"]) >= cut]
+        if recent:
+            out.append("%s %s: %s" % (iid, ini["title"], measure_line(ini)))
+    return out
+
+
+def retire_asks(st):
+    """The decisions only the owner can make: a retire verdict waiting for his yes."""
+    return [i for i in st["inits"].values() if (i.get("result") or {}).get("owner_decision") == "pending"]
+
+
 INIT_PROMPTS = ("Before sign-off, read it as a fresh reader (W-147 took seven review passes):\n"
                 "  1. Is each claim in the outcome proven by the done-when?\n"
                 "  2. Is everything in scope-in covered by a lug?\n"
@@ -1775,12 +2075,15 @@ def do_init_add(root, a):
     need(not probs, "the initiative is not written well enough yet:\n  - " + "\n  - ".join(probs))
     keep = keep_args(a)
     need(keep is None or not keep_problems(keep), "the keep section is not complete:\n  - " + "\n  - ".join(keep_problems(keep)))
+    measure = build_measure(a, root=root)
     code = code_arg(a)
     with Locked(root) as lk:
         events = read_events(root)
         iid = next_id(events, "I-", ("init_add",))
         ev = dict({"event": "init_add", "id": iid}, **fields)
         ev.update({k: v for k, v in extra.items() if v})
+        if measure:
+            ev["measure"] = measure
         if keep:
             ev["keep"] = keep
         if code:
@@ -1792,10 +2095,13 @@ def do_init_add(root, a):
 
 def do_init_edit(root, a):
     need(a.reason and a.reason.strip(), "every edit needs --reason")
+    old = get_init(load(root), a.id).get("measure") if measure_args(a) else None
+    measure = build_measure(a, old, root)
     with Locked(root) as lk:
         st = load(root)
         ini = get_init(st, a.id)
         need(not ini["closed"], "%s is closed" % a.id)
+        need(not measure or ini.get("measure") == old, "%s's measure changed while its command ran: look again, then edit" % a.id)
         ch = {k: v.strip() for k, v in dict(init_args(a), **{f: getattr(a, f, None) for f in LIVE_FIELDS}).items() if v is not None and v.strip() != (ini.get(k) or "")}
         code = code_arg(a)
         if code and code != ini.get("code"):
@@ -1806,6 +2112,8 @@ def do_init_edit(root, a):
             need(not keep_problems(keep), "the keep section is not complete:\n  - " + "\n  - ".join(keep_problems(keep)))
             if keep != ini.get("keep"):
                 ch["keep"] = keep
+        if measure and measure != ini.get("measure"):
+            ch["measure"] = measure   # not a signed field: the meter is how it is judged, not what was agreed
         need(ch, "nothing to change")
         probs = init_problems(dict(ini, **ch), agreed_goals(root), is_live(root))
         need(not probs, "the initiative would not be written well enough:\n  - " + "\n  - ".join(probs))
@@ -1831,6 +2139,8 @@ def do_init_signoff(root, a):
         need(ini["owner_signoff"].get("status") != "yes", "%s is already signed off by %s" % (a.id, ini["owner_signoff"].get("who")))
         probs = init_problems(ini, agreed_goals(root), is_live(root))
         need(not probs, "%s cannot be signed off until it is written well enough:\n  - %s" % (a.id, "\n  - ".join(probs)))
+        mp = measure_problems(ini.get("measure"))
+        need(not mp, "%s cannot be signed off without a way to judge it afterwards:\n  - %s" % (a.id, "\n  - ".join(mp)))
         lk.append({"event": "init_signoff", "id": a.id, "who": a.who.strip(), "by": a.by, "reason": (a.reason or "").strip() or "owner said yes"})
         return "%s signed off by %s" % (a.id, a.who.strip())
 
@@ -1843,12 +2153,21 @@ def do_init_close(root, a):
         need(not ini["closed"], "%s is already closed" % a.id)
         open_ids = [l["id"] for l in lugs_of(st, a.id) if l["status"] not in CLOSED]
         need(not open_ids, "%s cannot close while lugs are open: %s" % (a.id, ", ".join(open_ids)))
+        need((ini.get("result") or {}).get("owner_decision") != "pending", "%s waits for the owner's word on its retire verdict: record it with lug initiative verdict %s retire --who" % (a.id, a.id))
+        um = ""
+        if not ini.get("result"):
+            um = (getattr(a, "unmeasured", None) or "").strip()
+            need(not ini.get("measure") or ini.get("analysis") is None, "%s has an analysis (%s) waiting for a verdict: record it with lug initiative verdict" % (a.id, ini.get("analysis")))
+            need(not ini.get("measure"), "%s cannot close without a recorded result: its measure (%s) has not read yet, due by %s" % (a.id, (ini.get("measure") or {}).get("question"), (ini.get("measure") or {}).get("by")))
+            need(um, "%s cannot close without a recorded result: it has no measure; add one (--measure-*) or close with --unmeasured WHY there is no meter" % a.id)
         spec = None
         if ini.get("keep"):
             need(not keep_problems(ini["keep"]), "%s keep section is not complete: %s" % (a.id, "; ".join(keep_problems(ini["keep"]))))
             spec = keep_scout(ini)
             clean, sp = _scouts_mod().validate(spec)
             need(clean is not None, "%s keep check cannot run as a scout: %s" % (a.id, "; ".join(sp)))
+        if um:
+            lk.append({"event": "init_edit", "id": a.id, "changes": {"unmeasured": um}, "by": a.by, "reason": "closing without a meter: " + um})
         lk.append({"event": "init_close", "id": a.id, "by": a.by, "reason": a.reason.strip(), "done": ini["done"], "counted": ini["counted"]})
         msg = "%s closed: %d of %d lugs done" % (a.id, ini["done"], ini["counted"])
         if spec:
@@ -1869,6 +2188,7 @@ def _scouts_mod():
 
 def init_brief(ini):
     d = {k: ini.get(k) for k in ("id",) + INIT_FIELDS + LIVE_FIELDS + ("keep",) + ("owner_signoff", "closed", "status", "done", "counted", "dropped", "open")}
+    d.update(measure=ini.get("measure"), readings=ini.get("readings"), analysis=ini.get("analysis"), result=ini.get("result"))
     return d
 
 
@@ -1930,7 +2250,8 @@ def init_block(st, ini, table=True):
            "- **Why now:** " + (ini["why_now"] or ""),
            "- **In scope:** " + (ini["scope_in"] or ""),
            "- **Not in scope:** " + (ini["scope_out"] or ""),
-           "- **Done when:** " + (ini["done_when"] or "")]
+           "- **Done when:** " + (ini["done_when"] or ""),
+           "- **Measure:** " + measure_line(ini)]
     for f in LIVE_FIELDS:
         if ini.get(f):
             out.append("- **%s:** %s" % (LIVE_LABELS[f].capitalize(), ini[f]))
@@ -2554,6 +2875,12 @@ def build_parser(prog="backlog.py"):
         s.add_argument("--keep-true", dest="keep_true", help="what must stay true once it is done")
         s.add_argument("--keep-check", dest="keep_check", help="read-only command that exits 0 while it stays true")
         s.add_argument("--keep-every", dest="keep_every", choices=KEEP_EVERY, help="how often to look")
+        s.add_argument("--measure-question", dest="measure_question", help="what is measured after it ships, in a few words")
+        s.add_argument("--measure-cmd", dest="measure_cmd", help="command that prints the number (its first reading is the baseline)")
+        s.add_argument("--measure-target", dest="measure_target", help="the number that counts as better")
+        s.add_argument("--measure-by", dest="measure_by", help="latest day to read it, YYYY-MM-DD")
+        s.add_argument("--measure-uses-cmd", dest="measure_uses_cmd", help="optional: command that prints the running count of uses")
+        s.add_argument("--measure-uses", dest="measure_uses", help="optional: read after this many more uses, or the date, whichever comes first")
         s.add_argument("--code", help="the area code its lugs show before their id, 2-5 capitals (e.g. MND); default the project's")
     s = by(isub.add_parser("signoff"))
     s.add_argument("id")
@@ -2562,6 +2889,16 @@ def build_parser(prog="backlog.py"):
     s = by(isub.add_parser("close"))
     s.add_argument("id")
     s.add_argument("--reason", required=True)
+    s.add_argument("--unmeasured", help="close an initiative that has no measure: why there is no meter")
+    s = by(isub.add_parser("measure"))   # B-1149: the scheduled script, no model
+    s = by(isub.add_parser("verdict"))
+    s.add_argument("id")
+    s.add_argument("verdict", choices=MEASURE_VERDICTS)
+    s.add_argument("--reason", required=True)
+    s.add_argument("--followup", help="tune: the one follow-up lug's title")
+    s.add_argument("--followup-check", dest="followup_check", help="tune: backticked command that proves the follow-up")
+    s.add_argument("--next-by", dest="next_by", help="tune: date of the next reading (default %d days)" % MEASURE_DAYS)
+    s.add_argument("--who", help="the owner's yes, in his words (a retire stays an ask until it is given)")
     s = isub.add_parser("show")
     s.add_argument("id", nargs="?")
     s.add_argument("--json", action="store_true")
@@ -2651,7 +2988,8 @@ def main(argv=None, prog=None):
         elif a.cmd == "release":
             out = do_release(root, a)
         elif a.cmd == "initiative":
-            out = {"add": do_init_add, "edit": do_init_edit, "signoff": do_init_signoff, "close": do_init_close, "show": do_init_show}[a.icmd](root, a)
+            out = {"add": do_init_add, "edit": do_init_edit, "signoff": do_init_signoff, "close": do_init_close, "show": do_init_show,
+                   "measure": do_measure_run, "verdict": do_init_verdict}[a.icmd](root, a)
         elif a.cmd == "show":
             out = do_show(root, a)
         elif a.cmd == "top":

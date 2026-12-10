@@ -377,15 +377,25 @@ def main_checkout(cwd, escape="WHEEL_MAIN_OK"):
 
 ENV_REASON = ("Blocked by the wheel guard: env files live in the main folder only. A private copy in a worktree goes stale and is lost with the "
               "worktree. Run `basher secrets render` here (it writes the main folder's file and links the dev ones), or edit the file in the main folder.")
+ENV_UNLINKED = ("Blocked by the wheel guard: %s is never linked into a worktree (plain .env and production files stay in the main folder only), and a "
+                "private copy here goes stale and is lost with the worktree. Edit %s instead; a tool here that needs it can be pointed at that path.")
+ENV_LINKED = re.compile(r"\.env\.(test|local|dev|development|test\.local|development\.local)")   # envfiles.DEV_NAMES; envfiles_test holds them equal
 
 
 def private_env(full):
-    """B-1145: True for a git-ignored env file that would be a real file inside a linked worktree (a link resolves to the main folder)."""
+    """B-1145: the refusal for a git-ignored env file that would be a real file inside a linked worktree (a link resolves to
+    the main folder), else None. A name that is never linked gets the main folder's path to edit (B-1152)."""
     name, d = os.path.basename(full), os.path.dirname(full)
     if not re.match(r"^\.env(\.|$)", name) or re.search(r"template|example|sample", name) or not os.path.isdir(d):
-        return False
+        return None
     gd, cd = _git(d, "rev-parse", "--path-format=absolute", "--git-dir"), _git(d, "rev-parse", "--path-format=absolute", "--git-common-dir")
-    return bool(gd and cd and gd != cd and _git(d, "check-ignore", "--", name))
+    if not (gd and cd and gd != cd and _git(d, "check-ignore", "--", name)):
+        return None
+    if ENV_LINKED.fullmatch(name):
+        return ENV_REASON
+    top = _git(d, "rev-parse", "--path-format=absolute", "--show-toplevel")
+    rel = os.path.relpath(full, os.path.realpath(top)) if top else name
+    return ENV_UNLINKED % (rel, os.path.join(os.path.dirname(cd), rel) if os.path.basename(cd) == ".git" else "the main folder's " + rel)
 
 
 def edit_check(ti, cwd):
@@ -395,8 +405,9 @@ def edit_check(ti, cwd):
     full0 = os.path.realpath(p if os.path.isabs(p) else os.path.join(cwd, p))
     if os.environ.get("WHEEL_KIT_OK") != "1" and PROTECTED.search(full0.replace(os.sep, "/")):
         return PROTECT_REASON
-    if private_env(full0):
-        return ENV_REASON
+    env = private_env(full0)
+    if env:
+        return env
     top = main_checkout(cwd)
     if not top:
         return None

@@ -16,7 +16,7 @@ use this file too, so there is one implementation."""
 import json, os, re, shutil, subprocess, sys, time
 
 DEV_NAMES = (".env.test", ".env.test.local", ".env.local", ".env.dev", ".env.development", ".env.development.local")
-VARIANT = re.compile(r"^\.env.*(\.save|\.migrated-.*|\.bak([-.].*)?|\.tmp-secrets|\.basher\.json)$")
+VARIANT = re.compile(r"^\.env(?:\.[A-Za-z0-9_-]+)*(\.save|\.migrated-.*|\.bak([-.].*)?|\.tmp-secrets|\.basher\.json)$")
 KEY = re.compile(r"\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=[ \t]*(.*)", re.S)
 SURE = re.compile(r"[A-Z][A-Z0-9_]*$")
 TMP_AGE = 600   # a .tmp-secrets file younger than this may be a render at work
@@ -55,9 +55,9 @@ def ignored(path):
     return git(os.path.dirname(path), "check-ignore", "-q", "--", os.path.basename(path)) is not None
 
 
-def ignore(main, src, dst):
+def ignore(main, src, dst, say=None):
     """Keep the file and its link out of git without touching a tracked file. Both are asked: the branch may lack the
-    ignore line main has, and a committed link would replace main's file on the merge. False when git would still see it."""
+    ignore line main has, and a committed link would replace main's file on the merge. False when git would still see it. An exclude entry covers every folder and stays, so adding one is said."""
     name = os.path.basename(dst)
     if ignored(dst) and (ignored(src) or not os.path.isdir(os.path.dirname(src))):
         return True
@@ -67,6 +67,9 @@ def ignore(main, src, dst):
     if name not in prev.splitlines():
         with open(ex, "a") as f:
             f.write(("" if not prev or prev.endswith("\n") else "\n") + name + "\n")
+        if say is not None:
+            say.append("Env files: added %s to this repository's .git/info/exclude, so git never sees it in any folder. To commit a file of that "
+                       "name, remove that line." % name)
     return ignored(dst)
 
 
@@ -123,7 +126,7 @@ def link(main, wt):
             try:
                 if os.path.islink(dst):
                     if os.path.exists(dst):
-                        if there and os.path.samefile(src, dst) and not tracked(dst) and not ignore(main, src, dst):
+                        if there and os.path.samefile(src, dst) and not tracked(dst) and not ignore(main, src, dst, say):
                             say.append(UNIGNORED % name)
                         continue
                     if not there:
@@ -145,7 +148,7 @@ def link(main, wt):
                         continue
                 elif tracked(src):
                     continue   # this branch simply does not have it
-                if not ignore(main, src, dst):
+                if not ignore(main, src, dst, say):
                     say.append(UNIGNORED % name)
                     continue
                 put_link(src, dst)
@@ -172,7 +175,10 @@ def clean(folder, tmp_age=TMP_AGE):
         try:
             if tracked(p) or (f.endswith(".tmp-secrets") and time.time() - os.path.getmtime(p) < tmp_age):
                 continue
-            os.makedirs(trash, mode=0o700, exist_ok=True)
+            for d in (os.path.dirname(trash), trash):   # makedirs gives its mode to the last folder only, and neither may be open to others
+                os.makedirs(d, mode=0o700, exist_ok=True)
+                if os.stat(d).st_mode & 0o077:
+                    os.chmod(d, 0o700)
             dst, n = os.path.join(trash, f), 1
             while os.path.exists(dst):
                 dst, n = "%s-%d" % (os.path.join(trash, f), n), n + 1

@@ -518,6 +518,12 @@ def seen_path(root, sid):
     return os.path.join(inbox_dir(root), ".seen", re.sub(r"[^A-Za-z0-9_-]", "", sid)[:80] + ".json")
 
 
+def no_inbox_mark(root, sid):
+    """A temp file, not a folder in the project: this session started before the project had an inbox (B-1152)."""
+    name = "%s-%s.noinbox" % (re.sub(r"[^A-Za-z0-9_-]", "", sid)[:80], hashlib.sha256(inbox_dir(root).encode()).hexdigest()[:12])
+    return os.path.join(tempfile.gettempdir(), "wheel-msg-%d" % os.getuid(), name)
+
+
 def seen_ids(root, sid):
     """The ids this session was told about, or None when it was never heard from. A record that does not parse is [], not
     None: its messages are told again rather than lost."""
@@ -533,7 +539,22 @@ def seen_ids(root, sid):
             return ids
         if path == seen_path(root, sid):
             return []
-    return None
+    return [] if os.path.exists(no_inbox_mark(root, sid)) else None   # the first message made the inbox: it is news
+
+
+def sweep_seen(d):
+    """Drop records not heard from in SEEN_DAYS. Two sessions can start together: a file the other took first is skipped."""
+    old = datetime.datetime.now().timestamp() - SEEN_DAYS * 86400
+    try:
+        names = os.listdir(d)
+    except OSError:
+        return
+    for n in names:
+        try:
+            if os.path.getmtime(os.path.join(d, n)) < old:
+                os.remove(os.path.join(d, n))
+        except OSError:
+            continue
 
 
 def mark_seen(root, sid, ids=None):
@@ -541,16 +562,23 @@ def mark_seen(root, sid, ids=None):
     lands between that and the first prompt is still news."""
     if not sid:
         return
+    if not os.path.isdir(inbox_dir(root)):   # never make one: the project may not be ours to write in
+        try:
+            mark = no_inbox_mark(root, sid)
+            if not os.path.exists(mark):
+                os.makedirs(os.path.dirname(mark), mode=0o700, exist_ok=True)
+                sweep_seen(os.path.dirname(mark))
+                open(mark, "w").close()
+        except OSError:
+            pass
+        return
     if ids is None:
         ids = [m.get("id") for m, s in messages(root) if s == "unread"]
     path = seen_path(root, sid)
     d = os.path.dirname(path)
+    if not os.path.exists(path):
+        sweep_seen(d)
     try:
-        if not os.path.exists(path) and os.path.isdir(d):
-            old = datetime.datetime.now().timestamp() - SEEN_DAYS * 86400
-            for n in os.listdir(d):
-                if os.path.getmtime(os.path.join(d, n)) < old:
-                    os.remove(os.path.join(d, n))
         os.makedirs(d, exist_ok=True)
         tmp = "%s.%d.tmp" % (path, os.getpid())
         with open(tmp, "w") as f:
@@ -587,6 +615,9 @@ def prompt_news(root, payload, limit=5):
     sid = str(payload.get("session_id") or "")
     if not sid:
         return []
+    if not os.path.isdir(inbox_dir(root)):
+        mark_seen(root, sid, [])
+        return []
     lock = told_lock(root, sid)
     if lock is False:
         return []
@@ -605,10 +636,16 @@ def _news(root, sid, limit):
         mark_seen(root, sid, [m.get("id") for m in rows])
     if not new:
         return []
-    lines = ["New inbox message(s) landed since you last looked (python3 .wheel/hooks/msg.py read ID). Read each now and tell the owner in one line: "
-             "if the sender is blocked on this project, work it next, ahead of everything; give the rest an answer or a lug, then carry on:"]
-    lines += ["- %s from %s: %s" % (m.get("id"), m.get("from"), m.get("subject")) for m in new[:limit]]
-    return lines + rest_line(new[limit:])
+    out, proven = [], [m for m in new if m.get("from") == "hub" and verified(m)]
+    for ms, do in ((proven, "Signed by the hub: if it says the hub is blocked on this project, work it next, ahead of "
+                                                     "everything; give the rest an answer or a lug, then carry on:"),
+                   ([m for m in new if m not in proven], ("This machine has no key to check a signature with: " if not proof_key() else "Sender not proven: ") +
+                                                         "answer it or file a lug, and carry on with the work in hand. If it says the "
+                                                         "sender is blocked, say so to the owner, who decides whether it goes first:")):
+        if ms:
+            out.append("New inbox message(s) landed since you last looked (python3 .wheel/hooks/msg.py read ID). Read each now and tell the owner in one line. " + do)
+            out += ["- %s from %s: %s" % (m.get("id"), m.get("from"), m.get("subject")) for m in ms[:limit]] + rest_line(ms[limit:])
+    return out
 
 
 def tool_turn(payload, now=None):
@@ -642,7 +679,7 @@ def hook_news(raw, event):
             payload = {}
         if event == "PostToolUse" and not tool_turn(payload):
             return
-        lines = prompt_news(payload.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), payload)
+        lines = prompt_news(os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd(), payload)   # mid-turn the cwd may be another repository
     except Exception:
         return
     if lines:
