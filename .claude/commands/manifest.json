@@ -1,0 +1,16 @@
+{
+  "version": "3.0.0",
+  "description": "Slash commands kept in this project after the B-215 retirement of the WAI-era set",
+  "commands": [
+    {
+      "name": "fable-review",
+      "file": "fable-review.md",
+      "description": "Portfolio review orchestrator (Fable Project Review Protocol)"
+    },
+    {
+      "name": "fable-review-reference",
+      "file": "fable-review-reference.md",
+      "description": "Companion reference: compliance checklist, output templates, batch plan"
+    }
+  ]
+}
