@@ -1,0 +1,105 @@
+{
+ "spoke": "tracks",
+ "started": "2026-12-10T21:30:32Z",
+ "ended": "2026-12-10T21:30:36Z",
+ "tokens_used": 0,
+ "lugs_done": [],
+ "lugs_blocked": [],
+ "owner_needs": [],
+ "budget_request": null,
+ "advisors_run": [],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20261210T213032Z.json",
+ "live": false,
+ "branch": "wheel/2026-12-10-a9ea36",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2026-12-10-a9ea36",
+ "advisor_findings": [],
+ "lugs": [],
+ "merge": {
+  "state": "nothing to merge"
+ },
+ "complete": null,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [],
+  "checker": []
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": []
+ },
+ "notes": [
+  "kit v105 held for tracks: version 105 passed its canary in daycade and is waiting for its kit review",
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "1 stale checking lug(s) closed from a kept pass verdict: B-112 (B-414)",
+  "inbox: 4 message lug(s) reviewed",
+  "not buildable as written, skipped: B-082 (the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)), B-110 (the check names commands a checker may not run (`git status --porcelain`))",
+  "test/dev env files linked (read in place): .env.dev",
+  "scouts that broke: worktree-no-uncommitted",
+  "worktree /home/mario/projects/tracks/.worktrees/wheel-2026-12-10-a9ea36 removed (nothing new)"
+ ],
+ "error": null,
+ "inbox": [
+  {
+   "id": "m-20261210T140122Z-f7fd44",
+   "from": "watchman",
+   "subject": "Baseline promise kit is failing: The spoke is on kit v104, 1 behind the hub's v105.",
+   "asks": [
+    "Fix what broke (the hub's watchman fix --spoke tracks runs the safe fixers)"
+   ],
+   "lugs": [
+    "B-118"
+   ]
+  },
+  {
+   "id": "m-20261210T140521Z-58c7cc",
+   "from": "hub",
+   "subject": "Owner answer for B-111: Let the wake or hub kit pass run the sync on main",
+   "asks": [],
+   "lugs": []
+  },
+  {
+   "id": "m-20261210T180151Z-0500cd",
+   "from": "hub",
+   "subject": "Shift plan 2026-12-10: 4 lug(s)",
+   "asks": [],
+   "lugs": [
+    "B-119",
+    "B-120",
+    "B-121",
+    "B-122"
+   ]
+  },
+  {
+   "id": "m-20261210T184105Z-f6f2b0",
+   "from": "watchman",
+   "subject": "Scout claude-harness-tree-present passes again",
+   "asks": [],
+   "lugs": []
+  }
+ ],
+ "preflight": {
+  "B-082": "the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)",
+  "B-110": "the check names commands a checker may not run (`git status --porcelain`)"
+ },
+ "dependencies": [],
+ "scouts": {
+  "rerun": 21,
+  "failed": [
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [],
+  "cleared": [],
+  "notes": []
+ },
+ "worktree_removed": true,
+ "empty_reason": {
+  "reason": "no pickable lug: 1 in checking",
+  "causes": {
+   "in checking": 1
+  },
+  "fp": "e2bdafb5209c"
+ }
+}
