@@ -2,11 +2,15 @@
 
 What reached this project, newest on top: one line per change (kind · initiative · lug). The details, proof and commits live on the lug: `lug history B-NNN`. JSON for other tools: `lug changelog --json`. Generated from the lugs; do not edit by hand.
 
-## The latest week at a glance (7 days to 2026-12-05)
+## The latest week at a glance (7 days to 2026-12-10)
 
-- 10 changes: 3 new, 5 fixes, 2 upkeep
-- I-001 Start here: the current prompt, a sample track and a way to check your own: 6
-- I-004 Keep tracks healthy and current: 4
+- 7 changes: 4 new, 2 fixes, 1 upkeep
+- I-001 Start here: the current prompt, a sample track and a way to check your own: 5
+- I-004 Keep tracks healthy and current: 2
+
+## 2026-12-10
+
+- **The Claude harness settings file and the command manifest are both present in the project tree** · New · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-112
 
 ## 2026-12-05
 
