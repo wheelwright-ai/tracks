@@ -8,13 +8,14 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 ### I-001 Start here: the current prompt, a sample track and a way to check your own
 
-*8 of 21 lugs done · active · owner sign-off: signed off by owner on 2026-11-08*
+*8 of 23 lugs done · active · owner sign-off: signed off by owner on 2026-11-08*
 
 - **Outcome:** Someone new opens the Tracks README, copies the current recommended prompt, sees a sample track, and checks their own track file in a few steps.
 - **Why now:** Anyone can use it is the product goal, but the lab's v4.0.0 prompt written on 10-28 is still not in the library and there is no single place to start.
 - **In scope:** A start section at the top of the README with the recommended prompt, a sample track and how to validate a file; v4.0.0 published as the library's current variant with its sample.
 - **Not in scope:** The claude.ai connector, a hosted service, or new prompt research.
 - **Done when:** The README opens with the start section; the prompt file matches the lab's v4.0.0 text and the variants table lists it as latest (provisional until the lab's bench names a winner); validate_track.py passes on every sample track, including the new one.
+- **Measure:** no measure
 
 | rank | lug | kind | status |
 |---:|---|---|---|
@@ -24,13 +25,15 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 63 | B-094 Make the baseline promise main pass again | you | blocked |
 | 64 | B-101 Add a favicon to your web pages (kit rule 15) | autopilot | proposed |
 | 71 | B-108 Drop the junk 'Add a scout for:' lugs | autopilot | proposed |
-| 72 | B-111 Make the baseline promise kit pass again | autopilot | doing (claimed by wake-70cae6/builder) |
-| 73 | B-112 Make scout claude-harness-tree-present pass again | autopilot | doing (claimed by wake-70cae6/builder) |
-| 74 | B-113 Make the baseline promise kit pass again | autopilot | doing (claimed by wake-70cae6/builder) |
-| 75 | B-114 Make the baseline promise kit_files pass again | autopilot | doing (claimed by wake-70cae6/builder) |
-| 79 | B-032 Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
-| 81 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
-| 84 | B-019 Remove the GitNexus block (<!-- gitnexus:start --> to <!-- gitnexus:end -->) from CLAUDE.md and AGENTS.md | autopilot | blocked |
+| 72 | B-111 Make the baseline promise kit pass again | you | blocked |
+| 73 | B-112 Make scout claude-harness-tree-present pass again | autopilot | checking |
+| 74 | B-113 Make the baseline promise kit pass again | you | blocked |
+| 75 | B-114 Make the baseline promise kit_files pass again | you | blocked |
+| 76 | B-116 Make the baseline promise kit_files pass again | autopilot | blocked |
+| 80 | B-032 Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
+| 82 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
+| 85 | B-019 Remove the GitNexus block (<!-- gitnexus:start --> to <!-- gitnexus:end -->) from CLAUDE.md and AGENTS.md | autopilot | blocked |
+| 86 | B-115 Env Template Says Where Keys Live | autopilot | ready |
 - Done: B-001 Start here: one page with the recommended prompt, a sample track and how to check your own file, 2026-11-09 (wake-f95d17/checker)
 - Done: B-002 Publish v4.0.0 to the library as the latest prompt, marked provisional until track-prompt-lab's bench names a winner, 2026-11-09 (wake-f95d17/checker)
 - Done: B-083 Start-here walkthrough test: every relative link in README.md and prompts/README.md resolves and the Start here commands run, wired into the runner, 2026-11-29 (wake-5273c9/checker)
@@ -49,10 +52,11 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 - **In scope:** A test mapping each spec rule to a validator check; a broken fixture per rule; the viewer opening a dropped track file as a static page.
 - **Not in scope:** Changing the format itself, editing tracks in the viewer, or hosting the viewer.
 - **Done when:** A test maps each spec rule to a validator check, all samples pass and a broken fixture fails with its rule named; a browser test drops a sample track on the static viewer and sees its turns, decisions and open items with no server running.
+- **Measure:** no measure
 
 | rank | lug | kind | status |
 |---:|---|---|---|
-| 77 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | proposed |
+| 78 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | proposed |
 - Done: B-004 The viewer opens any track file dropped on it, as a static page, 2026-11-08 (wake-4e0064/checker)
 - Done: B-003 Format spec and validator agree: every rule in the spec is checked, every sample passes, 2026-11-09 (wake-f95d17/checker)
 
@@ -65,6 +69,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 - **In scope:** The Spotter's proposed fixes for this project from its first round, approved by the owner: CI, tests, security fixes, stale files, and the bun directive.
 - **Not in scope:** New features, redesigns, and anything that changes production data or deploys without the owner.
 - **Done when:** Every lug in this initiative is done: CI or the project's tests pass on a clean checkout, the named security fixes have tests, and no file named in the findings stays uncommitted for more than a day.
+- **Measure:** no measure
 
 | rank | lug | kind | status |
 |---:|---|---|---|
@@ -72,11 +77,11 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 6 | B-098 Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs | you | blocked |
 | 7 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
 | 11 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
-| 76 | B-033 Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
-| 80 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
-| 82 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
-| 83 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
-| 85 | B-021 Land ac69187 on main: untrack and gitignore scout status.json files | autopilot | blocked |
+| 77 | B-033 Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
+| 81 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
+| 83 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
+| 84 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
+| 87 | B-021 Land ac69187 on main: untrack and gitignore scout status.json files | autopilot | blocked |
 - Done: B-007 Add a small validator test run that checks every sample against the spec, 2026-11-09 (wake-f95d17/checker)
 - Done: B-010 Decide the fate of .claude/.deploy-quarantine/hooks (9 hook files, not gitignored), 2026-11-12 (wake-3e8b53/checker)
 - Done: B-008 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files, 2026-11-12 (wake-3e8b53/checker)
@@ -108,10 +113,11 @@ The wheel's own sessions and wake-ups run on Tracks.
 - **In scope:** A session-start step that prints the last track's open items and decisions; a read-only script that lists open ideas in old tracks with their track and line.
 - **Not in scope:** Writing lugs automatically, changing the hub's wake-up beyond reading the last track, or other people's projects.
 - **Done when:** In a test project a session start prints the last track's open items and decisions, covered by a fixture test; a script over sample tracks lists open ideas with their track and line and writes nothing.
+- **Measure:** no measure
 
 | rank | lug | kind | status |
 |---:|---|---|---|
-| 78 | B-031 Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | proposed |
+| 79 | B-031 Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | proposed |
 - Done: B-005 A new session in a project opens from the last session's track, 2026-11-09 (wake-f95d17/checker)
 - Done: B-006 Find stranded ideas in old tracks and offer them as backlog candidates, 2026-11-09 (wake-8f6ad2/checker)
 
