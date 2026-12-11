@@ -30,7 +30,7 @@ env_file = Path(__file__).parent / ".env.dev"
 env_vars = load_env_file(env_file)
 
 # Get configuration
-port = int(env_vars.get("PORT", os.getenv("PORT", "4020")))
+port = int(os.getenv("PORT") or env_vars.get("PORT") or "4020")
 hostname = os.getenv("HOSTNAME", "tracks.local")
 viewer_dir = Path(__file__).parent / "viewer"
 

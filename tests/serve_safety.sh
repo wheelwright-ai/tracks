@@ -3,7 +3,6 @@
 set -u
 cd "$(dirname "$0")/.." || exit 2
 export PYTHONDONTWRITEBYTECODE=1
-if [ -f .env.dev ] && grep -q '^PORT' .env.dev; then echo "FAIL: .env.dev sets PORT; test needs it unset" >&2; exit 1; fi
 port=$(python3 -B -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')
 PORT=$port timeout 60 python3 -B serve.py >/dev/null 2>&1 &
 pid=$!
