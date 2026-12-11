@@ -30,10 +30,32 @@ def text(s, error=False):
     return {"content": [{"type": "text", "text": s}], "isError": error}
 
 
+MAX_BYTES = 1_000_000  # B-120: size cap for any file the tools will open
+
+
+def refuse(path):
+    """Return an error result unless path is a regular .jsonl file under the cap.
+
+    The message never echoes the path (B-120)."""
+    if not isinstance(path, str) or not path.lower().endswith(".jsonl"):
+        return text("refused: not a .jsonl track file", True)
+    try:
+        if not os.path.isfile(path):
+            return text("refused: not a regular file", True)
+        if os.path.getsize(path) > MAX_BYTES:
+            return text(f"refused: file larger than {MAX_BYTES} bytes", True)
+    except OSError:
+        return text("refused: file not readable", True)
+    return None
+
+
 def call(name, args):
+    if name not in ("validate_track", "read_track"):
+        return None
     path = args.get("path")
-    if not isinstance(path, str) or not os.path.isfile(path):
-        return text(f"file not found: {path!r}", True)
+    bad = refuse(path)
+    if bad:
+        return bad
     if name == "validate_track":
         problems = validate_track.validate(path)
         return text("\n".join(problems) if problems else f"OK  {path}", bool(problems))
@@ -42,7 +64,7 @@ def call(name, args):
             with open(path, encoding="utf-8") as f:
                 lines = [json.loads(l) for l in f if l.strip()]
         except (OSError, ValueError) as e:
-            return text(f"cannot read: {e}", True)
+            return text(f"cannot read: {type(e).__name__}", True)
         return text(json.dumps(lines))
     return None
 
