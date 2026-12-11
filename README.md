@@ -211,11 +211,34 @@ compose across projects. But the technique belongs to everyone.
 
 ---
 
-## Coming Soon — MCP Integration
+## MCP server
 
-A Tracks MCP server is on the roadmap. Once installed, any MCP-compatible LLM
-will understand the Track format, generate Tracks automatically, and surface them
-without any user prompting. Star this repo to follow progress.
+Tracks ships a read-only MCP server (stdio, Python standard library only). Run it from the repo root:
+
+```
+python3 tools/mcp_server.py
+```
+
+It reads newline-delimited JSON-RPC on stdin and answers on stdout. Two tools:
+
+- `validate_track` — takes `path` to a `.jsonl` Track and checks it against `spec/track-format.md`.
+- `read_track` — takes `path` and returns the parsed lines of the Track.
+
+Client config (for example Claude Desktop's `mcpServers`); use absolute paths, and `cwd` so relative track paths resolve:
+
+```json
+{
+  "mcpServers": {
+    "tracks": {
+      "command": "python3",
+      "args": ["/path/to/tracks/tools/mcp_server.py"],
+      "cwd": "/path/to/tracks"
+    }
+  }
+}
+```
+
+Check it works: `bash tests/mcp_server.sh`.
 
 ---
 
