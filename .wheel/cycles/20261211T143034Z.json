@@ -1,0 +1,181 @@
+{
+ "spoke": "tracks",
+ "started": "2026-12-11T14:30:34Z",
+ "ended": "2026-12-11T14:32:51Z",
+ "tokens_used": 62382,
+ "lugs_done": [],
+ "lugs_blocked": [],
+ "owner_needs": [
+  "branch wheel/2026-12-11-297a17 in tracks was not merged and holds the wake's work (B-115): spoke tests fail (exit 1) on wheel/2026-12-11-297a17; not merged"
+ ],
+ "budget_request": null,
+ "advisors_run": [
+  "security",
+  "health",
+  "watchman",
+  "expediter"
+ ],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20261211T143034Z.json",
+ "live": false,
+ "branch": "wheel/2026-12-11-297a17",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2026-12-11-297a17",
+ "advisor_findings": [
+  {
+   "advisor": "security",
+   "result": "nothing",
+   "summary": "I found no key-shaped strings in the worktree. The only env file tracked in git is .env.template, and no .pem, .key or credentials files showed up in the Glob/Grep checks. The scan covered the worktree files, not git history. The Bash scan of tracked files was denied, so I used Grep instead. The secret-shape scout (B-110) is still untracked and is already covered. I did not run a package audit.",
+   "proposals": [],
+   "tokens": 9777,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-110",
+    "B-115"
+   ]
+  },
+  {
+   "advisor": "health",
+   "result": "finding",
+   "summary": "Latest CI run 48734390880 (main tests, 2026-12-11T07:12Z) fails at tests/no_litter.sh: 'pytest failed in copy / No module named pytest' (FAILED: no_litter.sh exit 1, then SOME CHECKS FAILED). The other checks in that run pass, including run_all's PASS lines and readme_start. The CI install step does not install pytest, so no_litter.sh cannot run there. Seen via: gh run view 48734390880 --log-failed. The local overwatch failure (test_run_all PORT from .env.dev) is not in this CI run. B-118 (blocked, 'make the baseline promise kit pass again') is broad and does not name this cause.",
+   "proposals": [
+    "Install pytest in the CI workflow before the suite runs (or make no_litter.sh skip cleanly without it), so main's tests job goes green again"
+   ],
+   "tokens": 17520,
+   "cadence_doubled": false
+  },
+  {
+   "advisor": "watchman",
+   "result": "nothing",
+   "summary": "The working tree is clean here, and the overwatch findings (failing run_all/serve_safety/no_litter tests, the untracked no-secret-shapes-in-tree scout, and the red CI on main) are already held by open lugs. The scout listing shows no new repeated failure without a lug. Still open: B-110 and B-123 for the untracked secret-shape scout, B-124 for worktree-no-uncommitted, and B-118 for the failing baseline kit.",
+   "proposals": [],
+   "tokens": 9116,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-110",
+    "B-123",
+    "B-124",
+    "B-118",
+    "B-093"
+   ]
+  },
+  {
+   "advisor": "expediter",
+   "result": "nothing",
+   "summary": "nothing new: still open as B-082, B-115, B-110, B-118, B-123, B-124, B-089, B-093. Routing demand: 3 ready lugs (B-082 README prompt link, B-115 env template, B-110 secret-shape scout) fit sonnet- or haiku-level capacity. None needs opus or the owner. Capacity is free: five-hour window 2.0% used, seven-day 51.0% used (resets 2026-12-16). B-118 is blocked; its red checks are already tracked by B-123 and B-124. No new check or gap beyond the open lugs.",
+   "proposals": [],
+   "tokens": 8732,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-082",
+    "B-115",
+    "B-110",
+    "B-118",
+    "B-123",
+    "B-124",
+    "B-089",
+    "B-093"
+   ]
+  }
+ ],
+ "lugs": [
+  {
+   "id": "B-115",
+   "title": "Env Template Says Where Keys Live",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "summary": "Applied the standard env-template header to .env.template; the NO_HEADER count is now 0 (commit 239341d).",
+     "build_tokens": 9519,
+     "builder_model": "claude-sonnet-5-5",
+     "check": "pass",
+     "evidence": "I ran `python3 -B .../hub_secrets.py check .` in the worktree, without the pipe, since pipes are refused. The exit was clean and it printed only `./.env.template: clean`, so there are no NO_HEADER lines and the count is 0. I read the tool's code (hub_secrets.py lines 266-269): NO_HEADER is emitted only when the template has no standard header, so the clean result means the header is there. I did not read .env.template itself (the head command was denied). None of the listed traps appear to be broken. I did not run the other checks (tests, precommit, ledger rows).",
+     "ran": [
+      {
+       "cmd": "python3 -B /home/mario/projects/wheelwright/wheelwright-hub/tools/hub_secrets.py check . </dev/null",
+       "exit": 0
+      },
+      {
+       "cmd": "head -8 .env.template",
+       "exit": "denied-shape"
+      }
+     ],
+     "check_tokens": 7718,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-115-20261211T143205Z-3088998.verdict.json",
+     "checker_model": "sonnet",
+     "tests_note": "tests already fail at the base commit; this change did not make them pass",
+     "tests": "fail"
+    }
+   ],
+   "result": "check-passed-not-closed",
+   "reason": "the merge of wheel/2026-12-11-297a17 did not land (left)",
+   "kept_branch": "wheel/2026-12-11-297a17"
+  }
+ ],
+ "merge": {
+  "state": "left",
+  "text": "spoke tests fail (exit 1) on wheel/2026-12-11-297a17; not merged",
+  "tail": "ixtures each name their rule id and a fix: hint\n  LITTER in tree:\n  ./__pycache__\n  LITTER after run:\n  /tmp/tmp.302sx1YbXz/__pycache__\n  FAILED: no_litter.sh (exit 1)\n  SOME CHECKS FAILED\n  \nassert 1 == 0\n +  where 1 = CompletedProcess(args=('bash', 'tests/run_all.sh'), returncode=1, stdout=\"== validate_rules.sh\\nPASS: 19 spec rules ea.../__pycache__\\nLITTER after run:\\n/tmp/tmp.302sx1YbXz/__pycache__\\nFAILED: no_litter.sh (exit 1)\\nSOME CHECKS FAILED\\n').returncode\n1 failed, 6 passed in 13.59s"
+ },
+ "complete": null,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [
+   "claude-sonnet-5-5"
+  ],
+  "checker": [
+   "sonnet"
+  ]
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": []
+ },
+ "notes": [
+  "kit v105 installed in tracks (rules)",
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "inbox: 1 message lug(s) reviewed",
+  "not buildable as written, skipped: B-082 (the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)), B-110 (the check names commands a checker may not run (`git status --porcelain`))",
+  "test/dev env files linked (read in place): .env.dev",
+  "scouts that broke: worktree-no-uncommitted",
+  "worktree kept at /home/mario/projects/tracks/.worktrees/wheel-2026-12-11-297a17: branch wheel/2026-12-11-297a17 is 1 commit(s) ahead of main"
+ ],
+ "error": null,
+ "inbox": [
+  {
+   "id": "m-20261211T064114Z-f5e0f3",
+   "from": "hub-notes",
+   "subject": "The hub's watch: 2 finding(s) for tracks",
+   "asks": [],
+   "lugs": [
+    "B-123",
+    "B-124"
+   ]
+  }
+ ],
+ "preflight": {
+  "B-082": "the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)",
+  "B-110": "the check names commands a checker may not run (`git status --porcelain`)"
+ },
+ "dependencies": [],
+ "scouts": {
+  "rerun": 21,
+  "failed": [
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [],
+  "cleared": [],
+  "notes": []
+ },
+ "checked_unmerged": [
+  "B-115"
+ ],
+ "worktree_removed": false,
+ "empty_reason": {
+  "reason": "picked 1 lug(s), none done",
+  "causes": {},
+  "fp": "70e0bfa74727"
+ }
+}

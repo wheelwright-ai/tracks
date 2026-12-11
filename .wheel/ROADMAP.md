@@ -21,19 +21,19 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 |---:|---|---|---|
 | 3 | B-082 README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready |
 | 4 | B-118 Make the baseline promise kit pass again | you | blocked |
-| 5 | B-115 Env Template Says Where Keys Live | autopilot | ready |
-| 9 | B-092 Unstick I-001 Start here: the current prompt, a sample track and a way to check your own: no lug has moved in 5 days | autopilot | proposed |
-| 10 | B-032 Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
-| 11 | B-093 Your tests/readme_start.sh calls itself forever: fix before it lands | autopilot | proposed |
-| 12 | B-101 Add a favicon to your web pages (kit rule 15) | autopilot | proposed |
-| 13 | B-108 Drop the junk 'Add a scout for:' lugs | autopilot | proposed |
-| 76 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
-| 79 | B-094 Make the baseline promise main pass again | you | blocked |
-| 80 | B-111 Make the baseline promise kit pass again | you | blocked |
-| 81 | B-113 Make the baseline promise kit pass again | you | blocked |
-| 82 | B-114 Make the baseline promise kit_files pass again | you | blocked |
-| 83 | B-116 Make the baseline promise kit_files pass again | autopilot | blocked |
-| 84 | B-019 Remove the GitNexus block (<!-- gitnexus:start --> to <!-- gitnexus:end -->) from CLAUDE.md and AGENTS.md | autopilot | blocked |
+| 7 | B-115 Env Template Says Where Keys Live | autopilot | checking |
+| 11 | B-092 Unstick I-001 Start here: the current prompt, a sample track and a way to check your own: no lug has moved in 5 days | autopilot | proposed |
+| 12 | B-032 Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
+| 13 | B-093 Your tests/readme_start.sh calls itself forever: fix before it lands | autopilot | proposed |
+| 14 | B-101 Add a favicon to your web pages (kit rule 15) | autopilot | proposed |
+| 15 | B-108 Drop the junk 'Add a scout for:' lugs | autopilot | proposed |
+| 78 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
+| 81 | B-094 Make the baseline promise main pass again | you | blocked |
+| 82 | B-111 Make the baseline promise kit pass again | you | blocked |
+| 83 | B-113 Make the baseline promise kit pass again | you | blocked |
+| 84 | B-114 Make the baseline promise kit_files pass again | you | blocked |
+| 85 | B-116 Make the baseline promise kit_files pass again | autopilot | blocked |
+| 86 | B-019 Remove the GitNexus block (<!-- gitnexus:start --> to <!-- gitnexus:end -->) from CLAUDE.md and AGENTS.md | autopilot | blocked |
 - Done: B-001 Start here: one page with the recommended prompt, a sample track and how to check your own file, 2026-11-09 (wake-f95d17/checker)
 - Done: B-002 Publish v4.0.0 to the library as the latest prompt, marked provisional until track-prompt-lab's bench names a winner, 2026-11-09 (wake-f95d17/checker)
 - Done: B-083 Start-here walkthrough test: every relative link in README.md and prompts/README.md resolves and the Start here commands run, wired into the runner, 2026-11-29 (wake-5273c9/checker)
@@ -59,7 +59,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 | rank | lug | kind | status |
 |---:|---|---|---|
-| 7 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | proposed |
+| 9 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | proposed |
 - Done: B-004 The viewer opens any track file dropped on it, as a static page, 2026-11-08 (wake-4e0064/checker)
 - Done: B-003 Format spec and validator agree: every rule in the spec is checked, every sample passes, 2026-11-09 (wake-f95d17/checker)
 
@@ -77,15 +77,15 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | rank | lug | kind | status |
 |---:|---|---|---|
 | 1 | B-089 Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking |
-| 6 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
-| 17 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
-| 18 | B-117 Unstick I-004 Keep tracks healthy and current: no lug has moved in 5 days | autopilot | proposed |
-| 75 | B-033 Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
-| 78 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
-| 85 | B-098 Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs | you | blocked |
-| 86 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
-| 87 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
-| 88 | B-021 Land ac69187 on main: untrack and gitignore scout status.json files | autopilot | blocked |
+| 8 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
+| 19 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
+| 20 | B-117 Unstick I-004 Keep tracks healthy and current: no lug has moved in 5 days | autopilot | proposed |
+| 77 | B-033 Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
+| 80 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
+| 87 | B-098 Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs | you | blocked |
+| 88 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
+| 89 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
+| 90 | B-021 Land ac69187 on main: untrack and gitignore scout status.json files | autopilot | blocked |
 - Done: B-007 Add a small validator test run that checks every sample against the spec, 2026-11-09 (wake-f95d17/checker)
 - Done: B-010 Decide the fate of .claude/.deploy-quarantine/hooks (9 hook files, not gitignored), 2026-11-12 (wake-3e8b53/checker)
 - Done: B-008 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files, 2026-11-12 (wake-3e8b53/checker)
@@ -123,7 +123,7 @@ The wheel's own sessions and wake-ups run on Tracks.
 
 | rank | lug | kind | status |
 |---:|---|---|---|
-| 8 | B-031 Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | proposed |
+| 10 | B-031 Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | proposed |
 - Done: B-005 A new session in a project opens from the last session's track, 2026-11-09 (wake-f95d17/checker)
 - Done: B-006 Find stranded ideas in old tracks and offer them as backlog candidates, 2026-11-09 (wake-8f6ad2/checker)
 
@@ -144,66 +144,68 @@ No initiative yet.
 | rank | lug | kind | status | goal |
 |---:|---|---|---|---|
 | 2 | B-015 Tracks MCP server (stdio, Python stdlib only) with a validate_track tool | autopilot | proposed | - |
-| 14 | B-025 Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | proposed | - |
-| 15 | B-016 MCP server serves the format itself: get_spec, get_prompt and track_open_items tools | autopilot | proposed | - |
-| 16 | B-027 README: replace 'Coming Soon — MCP Integration' with real setup steps that a test follows | autopilot | proposed | - |
-| 19 | B-026 MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | proposed | - |
-| 20 | B-036 Add a scout for: security tests | autopilot | proposed | - |
-| 21 | B-037 Add a scout for: last session | autopilot | proposed | - |
-| 22 | B-038 Add a scout for: back free give goal | autopilot | proposed | - |
-| 23 | B-039 Add a scout for: bash tool | autopilot | proposed | - |
-| 24 | B-040 Add a scout for: tests tool | autopilot | proposed | - |
-| 25 | B-041 Add a scout for: accepted attempts beyond blocked | autopilot | proposed | - |
-| 26 | B-042 Add a scout for: advisor available best model | autopilot | proposed | - |
-| 27 | B-043 Add a scout for: database shared | autopilot | proposed | - |
-| 28 | B-044 Add a scout for: owner production worktree | autopilot | proposed | - |
-| 29 | B-045 Add a scout for: anyone conversation model neutral | autopilot | proposed | - |
-| 30 | B-046 Add a scout for: claude connector | autopilot | proposed | - |
-| 31 | B-047 Add a scout for: each session | autopilot | proposed | - |
-| 32 | B-048 Add a scout for: fewer lugs many over | autopilot | proposed | - |
-| 33 | B-049 Add a scout for: check test | autopilot | proposed | - |
-| 34 | B-050 Add a scout for: last track | autopilot | proposed | - |
-| 35 | B-051 Add a scout for: owner without | autopilot | proposed | - |
-| 36 | B-052 Add a scout for: harness lessons seen | autopilot | proposed | - |
-| 37 | B-053 Add a scout for: prompt track | autopilot | proposed | - |
-| 38 | B-054 Add a scout for: automatic collection coming listed | autopilot | proposed | - |
-| 39 | B-055 Add a scout for: spec validator | autopilot | proposed | - |
-| 40 | B-056 Add a scout for: against counts dropped lugs | autopilot | proposed | - |
-| 41 | B-057 Add a scout for: agents claude | autopilot | proposed | - |
-| 42 | B-058 Add a scout for: finished goal initiatives lugs | autopilot | proposed | - |
-| 43 | B-059 Add a scout for: tool wheel | autopilot | proposed | - |
-| 44 | B-060 Add a scout for: lugs open recent | autopilot | proposed | - |
-| 45 | B-061 Add a scout for: next owner work | autopilot | proposed | - |
-| 46 | B-062 Add a scout for: bugfix critical ingestion readiness | autopilot | proposed | - |
-| 47 | B-063 Add a scout for: harness lugs | autopilot | proposed | - |
-| 48 | B-064 Add a scout for: checker wake | autopilot | proposed | - |
-| 49 | B-065 Add a scout for: closed wheel | autopilot | proposed | - |
-| 50 | B-066 Add a scout for: lugs owner | autopilot | proposed | - |
-| 51 | B-067 Add a scout for: checker separate | autopilot | proposed | - |
-| 52 | B-068 Add a scout for: goal product | autopilot | proposed | - |
-| 53 | B-069 Add a scout for: last shift since wakes | autopilot | proposed | - |
-| 54 | B-070 Add a scout for: matches track | autopilot | proposed | - |
-| 55 | B-071 Add a scout for: files local | autopilot | proposed | - |
-| 56 | B-072 Add a scout for: already exists repeat | autopilot | proposed | - |
-| 57 | B-073 Add a scout for: needs viewer | autopilot | proposed | - |
-| 58 | B-074 Add a scout for: goal ourselves | autopilot | proposed | - |
-| 59 | B-075 Add a scout for: drop repo | autopilot | proposed | - |
-| 60 | B-076 Add a scout for: blocked needs owner tokens | autopilot | proposed | - |
-| 61 | B-077 Add a scout for: commands repo | autopilot | proposed | - |
-| 62 | B-078 Add a scout for: check checker | autopilot | proposed | - |
-| 63 | B-079 Add a scout for: critical deterministic over paths | autopilot | proposed | - |
-| 64 | B-080 Add a scout for: backlog jsonl wheel | autopilot | proposed | - |
-| 65 | B-081 Add a scout for: autopilot check initiative | autopilot | proposed | - |
-| 66 | B-086 Add a scout for: glob tool | autopilot | proposed | - |
-| 67 | B-087 Add a scout for: claude connector hosted | autopilot | proposed | - |
-| 68 | B-088 Add a scout for: autopilot claude | autopilot | proposed | - |
-| 69 | B-102 Add a scout for: commands name | autopilot | proposed | - |
-| 70 | B-103 Add a scout for: build worktree | autopilot | proposed | - |
-| 71 | B-104 Add a scout for: autopilot lugs | autopilot | proposed | - |
-| 72 | B-105 Add a scout for: check each repo | autopilot | proposed | - |
-| 73 | B-106 Add a scout for: accounts anything cannot dashboards | autopilot | proposed | - |
-| 74 | B-107 Add a scout for: command project test | autopilot | proposed | - |
-| 77 | B-018 Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | - |
+| 5 | B-123 Red check baseline:main: failed: 2 harness file(s) have sat uncommitted in main over a day, first: .wheel/scouts/no-secret-shapes-in-tree/README. | autopilot | proposed | - |
+| 6 | B-124 Red check scout:worktree-no-uncommitted: failed: c1: 1 line(s), more than 0 | autopilot | proposed | - |
+| 16 | B-025 Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | proposed | - |
+| 17 | B-016 MCP server serves the format itself: get_spec, get_prompt and track_open_items tools | autopilot | proposed | - |
+| 18 | B-027 README: replace 'Coming Soon — MCP Integration' with real setup steps that a test follows | autopilot | proposed | - |
+| 21 | B-026 MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | proposed | - |
+| 22 | B-036 Add a scout for: security tests | autopilot | proposed | - |
+| 23 | B-037 Add a scout for: last session | autopilot | proposed | - |
+| 24 | B-038 Add a scout for: back free give goal | autopilot | proposed | - |
+| 25 | B-039 Add a scout for: bash tool | autopilot | proposed | - |
+| 26 | B-040 Add a scout for: tests tool | autopilot | proposed | - |
+| 27 | B-041 Add a scout for: accepted attempts beyond blocked | autopilot | proposed | - |
+| 28 | B-042 Add a scout for: advisor available best model | autopilot | proposed | - |
+| 29 | B-043 Add a scout for: database shared | autopilot | proposed | - |
+| 30 | B-044 Add a scout for: owner production worktree | autopilot | proposed | - |
+| 31 | B-045 Add a scout for: anyone conversation model neutral | autopilot | proposed | - |
+| 32 | B-046 Add a scout for: claude connector | autopilot | proposed | - |
+| 33 | B-047 Add a scout for: each session | autopilot | proposed | - |
+| 34 | B-048 Add a scout for: fewer lugs many over | autopilot | proposed | - |
+| 35 | B-049 Add a scout for: check test | autopilot | proposed | - |
+| 36 | B-050 Add a scout for: last track | autopilot | proposed | - |
+| 37 | B-051 Add a scout for: owner without | autopilot | proposed | - |
+| 38 | B-052 Add a scout for: harness lessons seen | autopilot | proposed | - |
+| 39 | B-053 Add a scout for: prompt track | autopilot | proposed | - |
+| 40 | B-054 Add a scout for: automatic collection coming listed | autopilot | proposed | - |
+| 41 | B-055 Add a scout for: spec validator | autopilot | proposed | - |
+| 42 | B-056 Add a scout for: against counts dropped lugs | autopilot | proposed | - |
+| 43 | B-057 Add a scout for: agents claude | autopilot | proposed | - |
+| 44 | B-058 Add a scout for: finished goal initiatives lugs | autopilot | proposed | - |
+| 45 | B-059 Add a scout for: tool wheel | autopilot | proposed | - |
+| 46 | B-060 Add a scout for: lugs open recent | autopilot | proposed | - |
+| 47 | B-061 Add a scout for: next owner work | autopilot | proposed | - |
+| 48 | B-062 Add a scout for: bugfix critical ingestion readiness | autopilot | proposed | - |
+| 49 | B-063 Add a scout for: harness lugs | autopilot | proposed | - |
+| 50 | B-064 Add a scout for: checker wake | autopilot | proposed | - |
+| 51 | B-065 Add a scout for: closed wheel | autopilot | proposed | - |
+| 52 | B-066 Add a scout for: lugs owner | autopilot | proposed | - |
+| 53 | B-067 Add a scout for: checker separate | autopilot | proposed | - |
+| 54 | B-068 Add a scout for: goal product | autopilot | proposed | - |
+| 55 | B-069 Add a scout for: last shift since wakes | autopilot | proposed | - |
+| 56 | B-070 Add a scout for: matches track | autopilot | proposed | - |
+| 57 | B-071 Add a scout for: files local | autopilot | proposed | - |
+| 58 | B-072 Add a scout for: already exists repeat | autopilot | proposed | - |
+| 59 | B-073 Add a scout for: needs viewer | autopilot | proposed | - |
+| 60 | B-074 Add a scout for: goal ourselves | autopilot | proposed | - |
+| 61 | B-075 Add a scout for: drop repo | autopilot | proposed | - |
+| 62 | B-076 Add a scout for: blocked needs owner tokens | autopilot | proposed | - |
+| 63 | B-077 Add a scout for: commands repo | autopilot | proposed | - |
+| 64 | B-078 Add a scout for: check checker | autopilot | proposed | - |
+| 65 | B-079 Add a scout for: critical deterministic over paths | autopilot | proposed | - |
+| 66 | B-080 Add a scout for: backlog jsonl wheel | autopilot | proposed | - |
+| 67 | B-081 Add a scout for: autopilot check initiative | autopilot | proposed | - |
+| 68 | B-086 Add a scout for: glob tool | autopilot | proposed | - |
+| 69 | B-087 Add a scout for: claude connector hosted | autopilot | proposed | - |
+| 70 | B-088 Add a scout for: autopilot claude | autopilot | proposed | - |
+| 71 | B-102 Add a scout for: commands name | autopilot | proposed | - |
+| 72 | B-103 Add a scout for: build worktree | autopilot | proposed | - |
+| 73 | B-104 Add a scout for: autopilot lugs | autopilot | proposed | - |
+| 74 | B-105 Add a scout for: check each repo | autopilot | proposed | - |
+| 75 | B-106 Add a scout for: accounts anything cannot dashboards | autopilot | proposed | - |
+| 76 | B-107 Add a scout for: command project test | autopilot | proposed | - |
+| 79 | B-018 Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | - |
 
 ## Completed history
 

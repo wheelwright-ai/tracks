@@ -4,18 +4,18 @@
    "name": "expediter",
    "version": 1,
    "cadence_hours": 24,
-   "nothing_count": 0,
-   "last_run": "2026-12-10T14:01:17Z",
-   "last_summary": "CI on main has failed for the last three kit pushes (runs 48453919542 at 2026-12-10T02:07Z, 48416704668, 48249300695; 'tests' job, all failures). The overwatch failure is test_run_all.py::test_run_all_exits_zero, where .env.dev sets PORT and the test needs it unset. No open lug names either the CI red or the PORT leak. Separately, B-114 is still 'doing' although its claim lease expired at 2026-12-09T04:01Z.",
-   "last_result": "finding"
+   "nothing_count": 1,
+   "last_run": "2026-12-11T14:31:25Z",
+   "last_summary": "nothing new: still open as B-082, B-115, B-110, B-118, B-123, B-124, B-089, B-093. Routing demand: 3 ready lugs (B-082 README prompt link, B-115 env template, B-110 secret-shape scout) fit sonnet- or haiku-level capacity. None needs opus or the owner. Capacity is free: five-hour window 2.0% used, seven-day 51.0% used (resets 2026-12-16). B-118 is blocked; its red checks are already tracked by B-123 and B-124. No new check or gap beyond the open lugs.",
+   "last_result": "nothing"
   },
   {
    "name": "health",
    "version": 2,
    "cadence_hours": 24,
    "nothing_count": 0,
-   "last_run": "2026-12-10T14:00:52Z",
-   "last_summary": "CI run 48453919542 on head 96d4996 failed at the 'Run the suite' step (job 'suite', 2026-12-10T02:07Z). The overwatch line names tests/test_run_all.py::test_run_all_exits_zero (run_all.sh exit 1) and says .env.dev sets PORT while the test needs it unset. My grep found no PORT in tests/test_run_all.py, so the PORT cause is taken from overwatch and not confirmed in the file. The hub notes say this failure blocks B-094.",
+   "last_run": "2026-12-11T14:31:07Z",
+   "last_summary": "Latest CI run 48734390880 (main tests, 2026-12-11T07:12Z) fails at tests/no_litter.sh: 'pytest failed in copy / No module named pytest' (FAILED: no_litter.sh exit 1, then SOME CHECKS FAILED). The other checks in that run pass, including run_all's PASS lines and readme_start. The CI install step does not install pytest, so no_litter.sh cannot run there. Seen via: gh run view 48734390880 --log-failed. The local overwatch failure (test_run_all PORT from .env.dev) is not in this CI run. B-118 (block",
    "last_result": "finding"
   },
   {
@@ -31,9 +31,9 @@
    "name": "security",
    "version": 1,
    "cadence_hours": 144,
-   "nothing_count": 1,
-   "last_run": "2026-12-05T11:30:37Z",
-   "last_summary": "Nothing new to report. A pattern scan of tracked files for key-shaped strings (sk-, AKIA, [github-token], AIza, private-key headers) found no matches. The only env-style tracked file is .env.template, and there are no package manifests to audit. In .claude/settings.json the allow list is empty and the force-push deny entries are present (lines 111-115). Any remaining settings work is already held by B-089 and B-097, and the untracked secret scout by B-098.",
+   "nothing_count": 2,
+   "last_run": "2026-12-11T14:30:48Z",
+   "last_summary": "I found no key-shaped strings in the worktree. The only env file tracked in git is .env.template, and no .pem, .key or credentials files showed up in the Glob/Grep checks. The scan covered the worktree files, not git history. The Bash scan of tracked files was denied, so I used Grep instead. The secret-shape scout (B-110) is still untracked and is already covered. I did not run a package audit.",
    "last_result": "nothing"
   },
   {
@@ -49,10 +49,10 @@
    "name": "watchman",
    "version": 1,
    "cadence_hours": 24,
-   "nothing_count": 0,
-   "last_run": "2026-12-10T14:01:03Z",
-   "last_summary": "Main CI run 48453919542 failed at 2026-12-10T02:07Z, and overwatch (2026-12-09) shows tests/test_run_all.py::test_run_all_exits_zero failing because .env.dev sets PORT and the test needs it unset; serve_safety.sh and no_litter.sh also exit 1. Grep of .wheel/backlog.jsonl finds no open lug for this. B-110 and B-098 cover only the uncommitted secret scout, and B-089 and B-091 cover the settings allow list.",
-   "last_result": "finding"
+   "nothing_count": 1,
+   "last_run": "2026-12-11T14:31:14Z",
+   "last_summary": "The working tree is clean here, and the overwatch findings (failing run_all/serve_safety/no_litter tests, the untracked no-secret-shapes-in-tree scout, and the red CI on main) are already held by open lugs. The scout listing shows no new repeated failure without a lug. Still open: B-110 and B-123 for the untracked secret-shape scout, B-124 for worktree-no-uncommitted, and B-118 for the failing baseline kit.",
+   "last_result": "nothing"
   }
  ]
 }
