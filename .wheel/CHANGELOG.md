@@ -11,9 +11,9 @@ What reached this project, newest on top: one line per change (kind · initiativ
 ## 2026-12-10
 
 - **The MCP server now offers tools to fetch the latest prompt and list the sample tracks, with tests passing** · New · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-122
-- **Running the test suite now leaves no cache folders or other leftover files in the project** · Fix · I-004 Keep tracks healthy and current · lug B-119
 - **The MCP server now refuses to read unsafe files such as .env.template, and its tests run with the rest of the suite** · Fix · I-004 Keep tracks healthy and current · lug B-120
 - **The README now shows how to run the MCP server, and the old 'Coming Soon' MCP placeholder is gone** · New · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-121
+- **Running the test suite now leaves no cache folders or other leftover files in the project** · Fix · I-004 Keep tracks healthy and current · lug B-119
 - **The Claude harness settings file and the command manifest are both present in the project tree** · New · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-112
 
 ## 2026-12-05
