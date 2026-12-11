@@ -1,0 +1,107 @@
+{
+ "spoke": "tracks",
+ "started": "2026-12-11T20:00:32Z",
+ "ended": "2026-12-11T20:01:15Z",
+ "tokens_used": 7604,
+ "lugs_done": [
+  "B-115"
+ ],
+ "lugs_blocked": [],
+ "owner_needs": [],
+ "budget_request": null,
+ "advisors_run": [],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20261211T200032Z.json",
+ "live": false,
+ "branch": "wheel/2026-12-11-dd3c35",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2026-12-11-dd3c35",
+ "advisor_findings": [],
+ "lugs": [
+  {
+   "id": "B-115",
+   "title": "Env Template Says Where Keys Live",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "build_tokens": 0,
+     "summary": "built work is on main; checked there",
+     "builder_model": "none (work already on main)",
+     "check": "pass",
+     "evidence": "I ran `python3 -B .../tools/hub_secrets.py check .` in the worktree. I couldn't use the pipe to `grep -c`, so I ran the check on its own and read the output. It printed only `./.env.template: clean`, with no NO_HEADER line, so the count would be 0. I read check_path in hub_secrets.py (line 268-269). It emits NO_HEADER only when has_header(text) is false, and it didn't. I didn't check the header's wording or any other project. I hit none of the known traps: nothing was modified, and the tool was read before I ran it with stdin closed.",
+     "ran": [
+      {
+       "cmd": "python3 -B /home/mario/projects/wheelwright/wheelwright-hub/tools/hub_secrets.py check . </dev/null",
+       "exit": 0
+      }
+     ],
+     "check_tokens": 7604,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-115-20261211T200043Z-736670.verdict.json",
+     "checker_model": "sonnet",
+     "tests_note": "tests already fail at the base commit; this change did not make them pass",
+     "tests": "fail"
+    }
+   ],
+   "result": "done",
+   "reason": null
+  }
+ ],
+ "merge": {
+  "state": "nothing to merge"
+ },
+ "complete": null,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [],
+  "checker": [
+   "sonnet"
+  ]
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": []
+ },
+ "notes": [
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "inbox: 2 message lug(s) reviewed",
+  "not buildable as written, skipped: B-082 (the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)), B-110 (the check names commands a checker may not run (`git status --porcelain`))",
+  "test/dev env files linked (read in place): .env.dev",
+  "scouts that broke: worktree-no-uncommitted",
+  "aligned reply sent to sender: m-20261211T200115Z-ac4fd8",
+  "worktree /home/mario/projects/tracks/.worktrees/wheel-2026-12-11-dd3c35 removed (nothing new)"
+ ],
+ "error": null,
+ "inbox": [
+  {
+   "id": "m-20261211T144104Z-1e2ac7",
+   "from": "watchman",
+   "subject": "Baseline promise kit passes again",
+   "asks": [],
+   "lugs": []
+  },
+  {
+   "id": "m-20261211T144104Z-3f2657",
+   "from": "watchman",
+   "subject": "Baseline promise kit_files passes again",
+   "asks": [],
+   "lugs": []
+  }
+ ],
+ "preflight": {
+  "B-082": "the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)",
+  "B-110": "the check names commands a checker may not run (`git status --porcelain`)"
+ },
+ "dependencies": [],
+ "scouts": {
+  "rerun": 21,
+  "failed": [
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [],
+  "cleared": [],
+  "notes": []
+ },
+ "worktree_removed": true
+}

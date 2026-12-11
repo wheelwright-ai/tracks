@@ -2,11 +2,15 @@
 
 What reached this project, newest on top: one line per change (kind · initiative · lug). The details, proof and commits live on the lug: `lug history B-NNN`. JSON for other tools: `lug changelog --json`. Generated from the lugs; do not edit by hand.
 
-## The latest week at a glance (7 days to 2026-12-10)
+## The latest week at a glance (7 days to 2026-12-11)
 
-- 11 changes: 6 new, 4 fixes, 1 upkeep
-- I-001 Start here: the current prompt, a sample track and a way to check your own: 7
+- 12 changes: 7 new, 4 fixes, 1 upkeep
+- I-001 Start here: the current prompt, a sample track and a way to check your own: 8
 - I-004 Keep tracks healthy and current: 4
+
+## 2026-12-11
+
+- **The environment template now opens with a header saying where the keys live** · New · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-115
 
 ## 2026-12-10
 
