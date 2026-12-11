@@ -20,7 +20,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | rank | lug | kind | status |
 |---:|---|---|---|
 | 4 | B-082 README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready |
-| 5 | B-121 README tells the truth about MCP: replace the 'Coming Soon — MCP Integration' section with how to run the shipped tools/mcp_server.py (the command, the two tools, a client config snippet), and extend | autopilot | ready |
+| 5 | B-121 README tells the truth about MCP: replace the 'Coming Soon — MCP Integration' section with how to run the shipped tools/mcp_server.py (the command, the two tools, a client config snippet), and extend | autopilot | checking (claimed by wake-482958/builder) |
 | 7 | B-122 MCP second slice: a get_prompt tool that returns the latest prompt text (the row marked latest in prompts/README.md, today v4.0.0) and a list_samples tool that names the sample tracks, both driven ove | autopilot | ready |
 | 8 | B-118 Make the baseline promise kit pass again | autopilot | ready |
 | 9 | B-115 Env Template Says Where Keys Live | autopilot | ready |
