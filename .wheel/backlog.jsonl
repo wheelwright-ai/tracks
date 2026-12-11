@@ -689,3 +689,11 @@
 {"event": "status", "id": "B-120", "status": "doing", "from": "ready", "by": "flint@diakon (trial, r-003496)", "reason": "Flint on diakon is building it (flint_build)", "at": "2026-12-11T02:05:34Z"}
 {"event": "status", "id": "B-120", "status": "ready", "from": "doing", "by": "flint@diakon (trial, r-003496)", "reason": "Flint trial did not land it: Flint's answer did not pass: flint call failed: the forge refused the job: no availability on the Flint lane right now: leave it out of rotation (health.json endpoint available=false)", "at": "2026-12-11T02:05:35Z"}
 {"event": "release", "id": "B-120", "by": "flint@diakon (trial, r-003496)", "reason": "not landed", "at": "2026-12-11T02:05:35Z"}
+{"event": "claim", "id": "B-120", "by": "wake-482958/builder", "lease": 120.0, "until": "2026-12-11T04:05:36Z", "renew": false, "at": "2026-12-11T02:05:36Z"}
+{"event": "status", "id": "B-120", "status": "doing", "from": "ready", "by": "wake-482958/builder", "reason": "spoke wake 482958 is building it", "at": "2026-12-11T02:05:36Z"}
+{"event": "claim", "id": "B-120", "by": "wake-482958/builder", "lease": 120.0, "until": "2026-12-11T04:05:37Z", "renew": true, "at": "2026-12-11T02:05:37Z"}
+{"event": "status", "id": "B-120", "status": "checking", "from": "doing", "by": "wake-482958/builder", "reason": "built on wheel/2026-12-11-482958; the checker runs next", "branch": "wheel/2026-12-11-482958", "at": "2026-12-11T02:06:35Z"}
+{"event": "claim", "id": "B-122", "by": "flint@diakon (trial, r-003496)", "lease": 240.0, "until": "2026-12-11T06:07:01Z", "renew": false, "at": "2026-12-11T02:07:01Z"}
+{"event": "status", "id": "B-122", "status": "doing", "from": "ready", "by": "flint@diakon (trial, r-003496)", "reason": "Flint on diakon is building it (flint_build)", "at": "2026-12-11T02:07:01Z"}
+{"event": "status", "id": "B-122", "status": "ready", "from": "doing", "by": "flint@diakon (trial, r-003496)", "reason": "Flint trial did not land it: Flint's answer did not pass: flint call failed: the forge refused the job: no availability on the Flint lane right now: leave it out of rotation (health.json endpoint available=false)", "at": "2026-12-11T02:07:02Z"}
+{"event": "release", "id": "B-122", "by": "flint@diakon (trial, r-003496)", "reason": "not landed", "at": "2026-12-11T02:07:03Z"}

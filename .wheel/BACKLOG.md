@@ -9,7 +9,7 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 3 | B-015 | TRAX | Tracks MCP server (stdio, Python stdlib only) with a validate_track tool | autopilot | proposed | 5/3 | - |
 | 4 | B-082 | TRAX | README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready | 4/1 | I-001 |
 | 5 | B-121 | TRAX | README tells the truth about MCP: replace the 'Coming Soon — MCP Integration' section with how to run the shipped tools/mcp_server.py (the command, the two tools, a client config snippet), and extend | autopilot | checking | 4/1 | I-001 |
-| 6 | B-120 | TRAX | MCP server path safety: read_track and validate_track refuse anything that is not a regular .jsonl file under a size cap, with tests/mcp_safety.sh proving a non-track file (for example .env.template o | autopilot | ready | 4/2 | I-004 |
+| 6 | B-120 | TRAX | MCP server path safety: read_track and validate_track refuse anything that is not a regular .jsonl file under a size cap, with tests/mcp_safety.sh proving a non-track file (for example .env.template o | autopilot | checking | 4/2 | I-004 |
 | 7 | B-122 | TRAX | MCP second slice: a get_prompt tool that returns the latest prompt text (the row marked latest in prompts/README.md, today v4.0.0) and a list_samples tool that names the sample tracks, both driven ove | autopilot | ready | 4/2 | I-001 |
 | 8 | B-118 | TRAX | Make the baseline promise kit pass again | autopilot | ready | 3/2 | I-001 |
 | 9 | B-115 | TRAX | Env Template Says Where Keys Live | autopilot | ready | 2/1 | I-001 |
