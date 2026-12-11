@@ -25,3 +25,11 @@ t = json.loads(r[4]["result"]["content"][0]["text"]); assert t[0]["event"] == "s
 assert r[5]["result"]["isError"] is True
 print("mcp_server: OK")
 ' || { echo "mcp_server: FAILED" >&2; exit 1; }
+
+# B-121: the README must tell the truth about the shipped server.
+# Falsifier: remove the run command or a tool name from README.md, or bring back the roadmap wording.
+grep -q 'python3 tools/mcp_server.py' README.md || { echo "README.md lacks the run command" >&2; exit 1; }
+for t in validate_track read_track; do
+  grep -q "\`$t\`" README.md || { echo "README.md does not name $t" >&2; exit 1; }
+done
+! grep -q 'Coming Soon — MCP' README.md || { echo "README.md still says MCP is coming soon" >&2; exit 1; }
