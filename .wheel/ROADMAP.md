@@ -20,7 +20,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | rank | lug | kind | status |
 |---:|---|---|---|
 | 4 | B-082 README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready |
-| 5 | B-121 README tells the truth about MCP: replace the 'Coming Soon — MCP Integration' section with how to run the shipped tools/mcp_server.py (the command, the two tools, a client config snippet), and extend | autopilot | ready |
+| 5 | B-121 README tells the truth about MCP: replace the 'Coming Soon — MCP Integration' section with how to run the shipped tools/mcp_server.py (the command, the two tools, a client config snippet), and extend | autopilot | checking (claimed by wake-482958/builder) |
 | 7 | B-122 MCP second slice: a get_prompt tool that returns the latest prompt text (the row marked latest in prompts/README.md, today v4.0.0) and a list_samples tool that names the sample tracks, both driven ove | autopilot | ready |
 | 8 | B-118 Make the baseline promise kit pass again | autopilot | ready |
 | 9 | B-115 Env Template Says Where Keys Live | autopilot | ready |
@@ -77,8 +77,8 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | rank | lug | kind | status |
 |---:|---|---|---|
 | 1 | B-089 Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking |
-| 2 | B-119 Bare pytest leaves no litter: add repo pytest config so a plain pytest run writes no __pycache__ or .pytest_cache, remove the tests/__pycache__ that came back, and make the suite green again | autopilot | ready |
-| 6 | B-120 MCP server path safety: read_track and validate_track refuse anything that is not a regular .jsonl file under a size cap, with tests/mcp_safety.sh proving a non-track file (for example .env.template o | autopilot | ready |
+| 2 | B-119 Bare pytest leaves no litter: add repo pytest config so a plain pytest run writes no __pycache__ or .pytest_cache, remove the tests/__pycache__ that came back, and make the suite green again | autopilot | checking (claimed by wake-482958/builder) |
+| 6 | B-120 MCP server path safety: read_track and validate_track refuse anything that is not a regular .jsonl file under a size cap, with tests/mcp_safety.sh proving a non-track file (for example .env.template o | autopilot | checking (claimed by wake-482958/builder) |
 | 10 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
 | 21 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
 | 22 | B-117 Unstick I-004 Keep tracks healthy and current: no lug has moved in 5 days | autopilot | proposed |
