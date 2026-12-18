@@ -274,7 +274,7 @@ def ledger_paths(paths, lines):
             for ln, t in lines.get("ledger.jsonl") or [] if LEDGER_ABS_RE.search(t)]
 
 
-LUG_LOG_FILES = (".wheel/backlog.jsonl", ".wheel/BACKLOG.md", ".wheel/ROADMAP.md")
+LUG_LOG_FILES = (".wheel/backlog.jsonl", ".wheel/BACKLOG.md", ".wheel/ROADMAP.md", ".wheel/backlog-archive.jsonl")
 
 
 def in_linked_worktree(top):

@@ -141,12 +141,23 @@ def lug_titles(root):
     """id -> title for every lug and initiative in this project's store (B-1080: bare ids get a name). Empty when unreadable."""
     out = {}
     try:
-        with open(os.path.join(git_top(root), ".wheel", "backlog.jsonl")) as f:
-            for line in f:
-                try:
-                    e = json.loads(line)
-                except ValueError:
-                    continue
+        top = git_top(root)
+        try:   # B-1238: through the kit's backlog reader, so archived lugs keep their titles
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("msg_backlog", os.path.join(os.path.dirname(os.path.abspath(__file__)), "backlog.py"))
+            bl = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(bl)
+            evs = bl.read_events(top, problems=[])
+        except (ImportError, AttributeError, FileNotFoundError, SyntaxError):
+            # An older kit with no backlog.py reader also has no archive, so the live log is the whole store there.
+            evs = []
+            with open(os.path.join(top, ".wheel", "backlog.jsonl")) as f:
+                for line in f:
+                    try:
+                        evs.append(json.loads(line))
+                    except ValueError:
+                        continue
+        for e in evs:
                 if isinstance(e, dict) and e.get("id") and isinstance(e.get("title"), str) and e["title"].strip():
                     out[e["id"]] = e["title"].strip()
     except OSError:

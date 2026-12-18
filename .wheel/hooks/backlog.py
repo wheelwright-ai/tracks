@@ -28,6 +28,7 @@ Lugs are the work items; initiatives group the lugs that deliver one agreed goal
   lug initiative show [I-###] [--json]
   lug show [--all] [--json]   lug top [--kind K] [--class build|maintain] [--pickable|--needs-check] [-n N] [--split] [--json]   lug history ID
   lug roadmap [--json]        lug render     lug lint [--json]     lug verify     lug test
+  lug archive [--days 14] [--write --by WHO]   (B-1232: closed lugs move to .wheel/backlog-archive.jsonl; every command reads both)
   lug statement ID TEXT --by WHO   lug changelog [--json] [--since YYYY-MM-DD]   (status ... done --statement TEXT)
 ("lug" is lug.py or backlog.py; the same program.)
 
@@ -388,8 +389,98 @@ def apply(st, ev):
         it["claim"] = None
 
 
+def archive_path(root):
+    """B-1232: closed lugs' events, moved out of the live log by `lug archive`. Each row keeps "_after": how many live-log
+    events came before it, so reading both files rebuilds the original order exactly."""
+    return os.path.join(root, ".wheel", "backlog-archive.jsonl")
+
+
+def _canon(ev):
+    return json.dumps({k: v for k, v in ev.items() if not k.startswith("_")}, sort_keys=True, ensure_ascii=False)
+
+
+def read_archive(root, problems=None):
+    """The archived events, each with its "_after" anchor (an int) and "_line" naming the archive line."""
+    p, out = archive_path(root), []
+    if not os.path.exists(p):
+        return out
+    for n, line in enumerate(open(p, encoding="utf-8"), 1):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            ev = json.loads(line)
+            if not isinstance(ev, dict) or not isinstance(ev.get("_after"), int):
+                raise ValueError("not an archived event")
+        except ValueError:
+            if problems is not None:
+                problems.append(("%d of backlog-archive.jsonl" % n, "not a valid archived event"))
+            else:
+                sys.stderr.write("lug: skipped unreadable line %d of %s\n" % (n, p))
+            continue
+        ev["_line"] = "%d of backlog-archive.jsonl" % n
+        out.append(ev)
+    return out
+
+
+def _key(ev):
+    """B-1247: a short fingerprint of an event's content, the anchor an archived row names as the live event before it."""
+    return hashlib.sha1(_canon(ev).encode("utf-8")).hexdigest()[:16]
+
+
+def merge_archive(live, archived):
+    """Put archived events back between the live ones (stable), dropping any archived event that is still in the live log
+    word for word (an archive interrupted between its two file writes). B-1247: a row names the live event it followed by
+    content ("_prev", "" for the start), so it finds its place after a merge reshuffled the live log; "_after" (how many
+    readable live events came before it) is the fallback, for rows written by kit 106 or whose event is gone. An event
+    archived twice (two clones each archived, and the union merge kept both rows) is put back once, at its earliest place.
+    With an archive present, a live event written twice word for word (the same union merge) is read once, at its last
+    copy: the lines only one side kept are older (closed lugs' events), so the copy after them sits where it first stood."""
+    if not archived:
+        return live
+    seen, once = set(), []
+    for e in reversed(live):
+        c = _canon(e)
+        if c not in seen:
+            seen.add(c)
+            once.append(e)
+    live = once[::-1]
+    pos = {_key(e): n + 1 for n, e in enumerate(live)}
+    pos[""] = 0
+
+    def place(ev):
+        k = pos.get(ev.get("_prev")) if isinstance(ev.get("_prev"), str) else None
+        return ev["_after"] if k is None else k
+
+    first = {}
+    for ev in archived:
+        c = _canon(ev)
+        if c not in seen and (c not in first or place(ev) < place(first[c])):
+            first[c] = ev
+    at = {}
+    for ev in archived:
+        if first.get(_canon(ev)) is ev:
+            at.setdefault(place(ev), []).append(ev)
+    out = []
+    for k, ev in enumerate(live):
+        out.extend(at.pop(k, ()))
+        out.append(ev)
+    for k in sorted(at):
+        out.extend(at[k])
+    for ev in out:
+        ev.pop("_after", None)
+        ev.pop("_prev", None)
+    return out
+
+
 def read_events(root, problems=None):
-    """The events in log order. Unreadable lines are skipped (and reported in problems with their line number)."""
+    """The events in log order, the archive (B-1232) merged back in. Unreadable lines are skipped (and reported in problems
+    with their line number)."""
+    return merge_archive(read_live_events(root, problems), read_archive(root, problems))
+
+
+def read_live_events(root, problems=None):
+    """The live log's events alone, in file order."""
     p = log_path(root)
     evs = []
     if os.path.exists(p):
@@ -577,6 +668,13 @@ GAIN_HINT = ("on the hub a build lug names the product gain it predicts: --gain 
              "work that keeps things running is --class maintain")
 
 
+def name_line(it):
+    """B-1334: a second output line naming the lug as the owner reads it ('B-###: Title'), so a reply copies the name with
+    the id. The first line keeps the bare id as its first word: callers take it with split()[0]."""
+    t = " ".join(str((it or {}).get("title") or "").split())
+    return "\n%s: %s" % (it["id"], t) if t and (it or {}).get("id") else ""
+
+
 def do_add(root, a):
     need(a.title and a.title.strip(), "a title is required")
     intrange(a.value, "value")
@@ -642,7 +740,7 @@ def do_add(root, a):
         if not ev["reason"]:
             ev["reason"] = describe(st2, iid)
         lk.append(ev)
-        return "%s rank %d of %d: %s" % (iid, ev["rank"], len(st2["order"]), ev["reason"])
+        return "%s rank %d of %d: %s%s" % (iid, ev["rank"], len(st2["order"]), ev["reason"], name_line(st2["items"][iid]))
 
 
 # ---------- proof tokens (W-175): only tools/verify.py makes one, on a pass backed by a command that ran ----------
@@ -930,7 +1028,7 @@ def do_status(root, a):
         stm = " ".join((getattr(a, "statement", None) or "").split())
         if a.status == "done" and stm:
             lk.append({"event": "edit", "id": a.id, "changes": {"statement": stm[:200]}, "by": a.by, "reason": "changelog statement"})
-        return "%s %s -> %s" % (a.id, cur, a.status)
+        return "%s %s -> %s%s" % (a.id, cur, a.status, name_line(it))
 
 
 def do_rank(root, a, target=None):
@@ -1143,8 +1241,8 @@ def plan_order(st, built=(), weights=None, focus=None, keep=KEEP_TOP, stakes=Non
     value / effort x goal weight x lifts (spoke reach, wanted before the next session, a fix, the focus goal);
     unapproved and blocked work sinks. Outside the promised top (which holds as promised, its waits named in the reason),
     a lug never ranks above an open lug it waits for; a wait on an owner-pinned lug counts as met. Owner pins hold their place.
-    With `stakes` (B-819, the owner's goal order) the rest ranks by the initiative's Stake, then the tier weight, then
-    work that reaches the spokes, then lower effort; work in an initiative with no Stake sinks. The filer's value no longer counts."""
+    With `stakes` (B-819, the owner's goal order) the rest ranks by the shared return (B-884: Stake x Share / effort,
+    lifted by reach, step and loss); work in an initiative with no Stake sinks. The filer's value no longer counts."""
     weights = weights or {}
     stakes = stakes or {}
     order = [i for i in st["order"] if i in st["items"]]
@@ -1261,6 +1359,88 @@ def do_reorder(root, a):
     return "\n".join(rows)
 
 
+def do_archive(root, a):
+    """B-1232: move every event of the lugs closed (done or dropped) more than --days ago from the live log to
+    .wheel/backlog-archive.jsonl. Every lug.py command reads both files, so state, history and the views do not change;
+    the live log stays a complete record of every open lug for tools that read it raw. Dry run unless --write."""
+    need(os.path.isfile(log_path(root)), "%s holds no backlog (.wheel/backlog.jsonl): nothing to archive" % root)
+    need(a.days >= 1, "--days must be 1 or more")
+    cutoff = iso(secs(now()) - a.days * 86400)
+    with (Locked(root) if a.write else _NoLock()):
+        raw = [l for l in open(log_path(root), encoding="utf-8").read().splitlines() if l.strip()]
+        live, bad = [], []   # B-1247: unreadable lines stay out of the merge (they would all read as one event) and go
+        for n, line in enumerate(raw, 1):   # back into the live log word for word, after the same readable events
+            try:
+                ev = json.loads(line)
+                if not isinstance(ev, dict):
+                    raise ValueError
+            except ValueError:
+                bad.append((len(live), line))
+                continue
+            ev["_raw"] = line
+            live.append(ev)
+        whole = merge_archive(live, read_archive(root))
+        st = fold(whole)
+        move = {iid for iid, it in st["items"].items() if it["status"] in CLOSED and (it.get("updated") or "") < cutoff}
+        keep, arch, moved, good, prev, seen, moved_ids = [], [], 0, 0, "", 0, set()
+        for ev in whole:
+            if "_raw" in ev:
+                while bad and bad[0][0] <= seen:
+                    keep.append(bad.pop(0)[1])
+                seen += 1
+            if "_raw" in ev and not (ev.get("event") and ev.get("id") in move):
+                keep.append(ev["_raw"])
+                good += 1   # anchors count readable live events only, as read_live_events does
+                prev = _key(ev)
+                continue
+            row = {k: v for k, v in ev.items() if not k.startswith("_")}
+            row["_after"], row["_prev"] = good, prev
+            arch.append(json.dumps(row, ensure_ascii=False))
+            if "_raw" in ev:
+                moved += 1
+                moved_ids.add(ev.get("id"))
+        keep.extend(line for _, line in bad)
+        before = os.path.getsize(log_path(root))
+        after = sum(len(l.encode("utf-8")) + 1 for l in keep)
+        if a.write and moved:
+            saved = {p: (open(p, "rb").read() if os.path.exists(p) else None) for p in (archive_path(root), log_path(root))}
+            for path, lines in ((archive_path(root), arch), (log_path(root), keep)):   # archive first: a crash leaves duplicates, which merge_archive drops
+                tmp = path + ".tmp"
+                with open(tmp, "w", encoding="utf-8") as f:
+                    f.write("".join(l + "\n" for l in lines))
+                os.replace(tmp, path)
+            again = fold(read_events(root))
+            if _state_dump(again) != _state_dump(st):   # B-1247: the whole folded state, not just the order and the ids
+                for path in (log_path(root), archive_path(root)):   # put both files back as they were, live log first
+                    if saved[path] is None:
+                        os.remove(path)
+                    else:
+                        with open(path + ".tmp", "wb") as f:
+                            f.write(saved[path])
+                        os.replace(path + ".tmp", path)
+                need(False, "the archive would have changed the folded state, so both files were put back; report this (B-1232)")
+    gone = sorted(i for i in move)
+    if a.write and moved:
+        a.commit_subject = "Lug archive: %d lug%s moved" % (len(moved_ids), "" if len(moved_ids) == 1 else "s")
+    return "archive: %d lug(s) closed before %s, %d event(s); live log %d -> %d bytes%s%s" % (
+        len(gone), cutoff[:10], moved, before, after if moved else before,
+        "" if a.write else " (dry run; --write --by WHO moves them)",
+        ("\n  " + ", ".join(gone[:20]) + (" and %d more" % (len(gone) - 20) if len(gone) > 20 else "")) if gone and moved else "")
+
+
+def _state_dump(st):
+    """The folded state as text without the line numbers (`_line`, which an archive changes by design)."""
+    def strip(x):
+        if isinstance(x, dict):
+            return {k: strip(v) for k, v in x.items() if not str(k).startswith("_")}
+        if isinstance(x, (list, tuple)):
+            return [strip(v) for v in x]
+        if isinstance(x, set):
+            return sorted(strip(v) for v in x)
+        return x
+    return json.dumps(strip(st), sort_keys=True, default=str)
+
+
 class _NoLock:
     def __enter__(self):
         return self
@@ -1304,7 +1484,7 @@ def do_claim(root, a):
         t = now()
         until = iso(secs(t) + int(round(a.lease * 60)))
         lk.append({"event": "claim", "id": a.id, "by": a.by, "lease": a.lease, "until": until, "renew": bool(c)})
-        return "%s %s by %s until %s" % (a.id, "renewed" if c else "claimed", a.by, until)
+        return "%s %s by %s until %s%s" % (a.id, "renewed" if c else "claimed", a.by, until, name_line(it))
 
 
 def do_release(root, a):
@@ -1714,7 +1894,7 @@ def verify(root):
 
 def do_verify(root):
     problems, n = verify(root)
-    out = ["line %d: %s" % (ln, msg) if ln else "state: %s" % msg for ln, msg in problems]
+    out = ["line %s: %s" % (ln, msg) if ln else "state: %s" % msg for ln, msg in problems]
     out.append("verify: %d event(s) replayed, %s" % (n, "%d problem(s)" % len(problems) if problems else "clean"))
     return "\n".join(out), (1 if problems else 0)
 
@@ -2611,7 +2791,7 @@ def do_changelog(root, a):
     return changelog_md(root, st)
 
 
-LUG_FILES = (".wheel/backlog.jsonl", ".wheel/BACKLOG.md", ".wheel/ROADMAP.md", ".wheel/CHANGELOG.md")
+LUG_FILES = (".wheel/backlog.jsonl", ".wheel/BACKLOG.md", ".wheel/ROADMAP.md", ".wheel/CHANGELOG.md", ".wheel/backlog-archive.jsonl")
 
 
 def _git(root, *args):
@@ -2628,7 +2808,7 @@ def row_line(ev):
     return "%s %s (by %s)%s" % (ev.get("id", "?"), what, ev.get("by", "?"), ": " + words_ if words_ else "")
 
 
-def commit_lug_rows(root):
+def commit_lug_rows(root, subject=None):
     """B-297: commit the work-item log and its views on the live checkout's main branch, alone, so the rows never ride in
     someone else's commit. Returns None when committed or nothing to do, else one line saying why the rows stay uncommitted
     (the next lug write, or the turn save, carries them). Call it holding the backlog lock."""
@@ -2663,7 +2843,7 @@ def commit_lug_rows(root):
             except ValueError:
                 pass
     ids = list(dict.fromkeys(str(r.get("id", "?")) for r in rows))
-    subject = "Lug rows: " + (", ".join(ids[:4]) + (" and %d more" % (len(ids) - 4) if len(ids) > 4 else "") if ids else "views re-rendered")
+    subject = subject or "Lug rows: " + (", ".join(ids[:4]) + (" and %d more" % (len(ids) - 4) if len(ids) > 4 else "") if ids else "views re-rendered")
     body = "\n".join("- " + row_line(r) for r in rows[:40]) + ("\n- ... %d more rows" % (len(rows) - 40) if len(rows) > 40 else "")
     msg = subject + "\n\nCommitted by lug.py on its own (B-297), touching only the work-item log and its views.\n" + (("\n" + body + "\n") if body else "")
     for attempt in range(6):
@@ -2930,6 +3110,10 @@ def build_parser(prog="backlog.py"):
     s = sub.add_parser("unlanded", help="report done lugs whose proven commit is not on main after --days (B-227)")
     s.add_argument("--days", type=float, default=1)
     s.add_argument("--json", action="store_true")
+    s = sub.add_parser("archive", help="move lugs closed over --days ago to .wheel/backlog-archive.jsonl (dry run unless --write)")
+    s.add_argument("--days", type=float, default=14)
+    s.add_argument("--write", action="store_true", help="move them")
+    s.add_argument("--by", help="who is doing this (required with --write)")
     s = sub.add_parser("history")
     s.add_argument("id")
     sub.add_parser("test")
@@ -2981,6 +3165,9 @@ def main(argv=None, prog=None):
         elif a.cmd == "reorder":
             need(not a.write or (a.by and a.by.strip()), "reorder --write needs --by")
             out = do_reorder(root, a)
+        elif a.cmd == "archive":
+            need(not a.write or (a.by and a.by.strip()), "archive --write needs --by")
+            out = do_archive(root, a)
         elif a.cmd == "release-deps":
             out = do_release_deps(root, a)
         elif a.cmd == "claim":
@@ -3009,11 +3196,11 @@ def main(argv=None, prog=None):
     except Refused as e:
         sys.stderr.write("lug: refused: %s\n" % e)
         return 1
-    if (a.cmd in WRITES or (a.cmd == "reorder" and a.write and os.path.isfile(log_path(root)))) and not (a.cmd == "initiative" and a.icmd == "show"):
+    if (a.cmd in WRITES or (a.cmd in ("reorder", "archive") and a.write and os.path.isfile(log_path(root)))) and not (a.cmd == "initiative" and a.icmd == "show"):
         try:
             with Locked(root):
                 write_views(root)
-                why = None if a.root else commit_lug_rows(root)
+                why = None if a.root else commit_lug_rows(root, getattr(a, "commit_subject", None))
             if why:
                 sys.stderr.write("lug: the rows are written but not committed on main (%s); the next lug write or the turn save carries them\n" % why)
         except OSError:

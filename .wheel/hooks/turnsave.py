@@ -241,7 +241,7 @@ def works_in_main(root):
         return False
 
 
-LUG_LOG_FILES = (".wheel/backlog.jsonl", ".wheel/BACKLOG.md", ".wheel/ROADMAP.md")
+LUG_LOG_FILES = (".wheel/backlog.jsonl", ".wheel/BACKLOG.md", ".wheel/ROADMAP.md", ".wheel/backlog-archive.jsonl")
 
 
 def files_subject(files):
