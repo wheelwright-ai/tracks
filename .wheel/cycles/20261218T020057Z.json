@@ -1,0 +1,210 @@
+{
+ "spoke": "tracks",
+ "started": "2026-12-18T02:00:57Z",
+ "ended": "2026-12-18T02:02:15Z",
+ "tokens_used": 68677,
+ "lugs_done": [],
+ "lugs_blocked": [],
+ "owner_needs": [],
+ "budget_request": null,
+ "advisors_run": [
+  "historian",
+  "surveyor",
+  "security",
+  "health",
+  "watchman",
+  "expediter"
+ ],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20261218T020057Z.json",
+ "live": false,
+ "branch": "wheel/2026-12-18-f9499e",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2026-12-18-f9499e",
+ "advisor_findings": [
+  {
+   "advisor": "historian",
+   "result": "finding",
+   "summary": "Five of the last five CI 'tests' runs on main and the spoke branch failed, the earliest at 2026-12-11T03:07Z and the latest at 20:07Z (runs 48703413069, 48810532903, 48865440562). B-119 was marked done with the litter fix, but overwatch still shows no_litter.sh exit 1, so a done lug's check is still red. No open lug names the CI run itself; B-125 covers only the kit promise.",
+   "proposals": [
+    "Make the CI tests run on main green: five consecutive push runs failed from 2026-12-11 03:07Z to 20:07Z. Check: gh run list shows a success on the latest main run. Fix first: run tests/run_all.sh locally and read the first failing check.",
+    "Re-check B-119 (litter): it is marked done, but no_litter.sh still exits 1 in the overwatch line. Check: tests/no_litter.sh exits 0 on a clean tree after a plain pytest run."
+   ],
+   "tokens": 14065,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-125",
+    "B-118",
+    "B-128",
+    "B-089",
+    "B-110",
+    "B-123",
+    "B-082"
+   ]
+  },
+  {
+   "advisor": "surveyor",
+   "result": "finding",
+   "summary": "Repo is small: .git is 8.49 MiB (1546 loose objects, 2 packs) and the tree excluding .git is 4.9 MB. Only one extra worktree (wheel/2026-12-18-f9499e, same commit as main), so nothing stale. Hub local-model rows #1, #3 and #7 have no open lug. Leya is down, so nothing routes off Claude today. Gemini is proven for protocol_check (100.0% on 48 items vs 54.2% floor, +6.2 vs rules, 634 ms, saves about 1,888 Claude tokens per judgement), but its guide bars project code, so it must not see guard.py actions.",
+   "proposals": [
+    "Shadow-wire route('protocol_check') beside tools/kit/guard.py: log both answers for 40 live actions, count disagreements, confirm with `python3 tools/route.py status` that the tier is enabled. Leya must stay within 2 points of its best (97.9% vs 100.0% on the bench) on 40+ items before any switch. Gemini only if the action text holds no project code.",
+    "Measure the health advisor's CI input: count health runs that returned a request or nothing (2 of 8 in easyorgs and roxy, 7,508 to 14,259 tokens a run), then bench a CI-status-to-line extraction on 40 recorded gh outputs against the raw field. Propose only, no lug written.",
+    "Measure the advisor input split: record prompt tokens and tool-read tokens separately for 10 advisor runs (32 runs, 12,369 tokens average). If tool reads exceed 30%, bench a Leya digest of commits since the last run on 20 runs. Also measure a zero-cost rule (skip when repo head and CI are unchanged since last run) against past runs before any model is considered."
+   ],
+   "tokens": 13697,
+   "cadence_doubled": false
+  },
+  {
+   "advisor": "security",
+   "result": "nothing",
+   "summary": "I found no key-shaped strings in the files I could search, using patterns for common API key, access token and private-key formats. The only env file is .env.template, and it has no filled-in values. The repo has no requirements or package.json file, so there were no packages to audit. Bash was denied in this run, so I could only use the Grep and Glob tools. I did not check git history, settings.json, or the no-secret-shapes-in-tree scout. The scout is still uncommitted and is covered by B-110. The settings pre-approvals are covered by B-089.",
+   "proposals": [],
+   "tokens": 11054,
+   "cadence_doubled": true,
+   "covered_by": [
+    "B-110",
+    "B-089"
+   ]
+  },
+  {
+   "advisor": "health",
+   "result": "nothing",
+   "summary": "Main's failing CI run (2026-12-11, 48865440562) shows 'pytest failed in copy' and 'FAILED: no_litter.sh (exit 1)', matching the overwatch test failure. Those are already held by open lugs B-125 (ready) and B-118 (blocked). The uncommitted scout and backlog files are held by B-123 and B-128. No new finding; the lugs are still open.",
+   "proposals": [],
+   "tokens": 9086,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-125",
+    "B-118",
+    "B-123",
+    "B-128"
+   ]
+  },
+  {
+   "advisor": "watchman",
+   "result": "finding",
+   "summary": "The overwatch line shows tests/test_run_all.py::test_run_all_exits_zero failing (run_all.sh exit 1) and no_litter.sh exiting 1, and the latest CI run on main failed on 2026-12-11. No open lug names these test failures; B-118 and B-125 cover the kit baseline, not run_all or no_litter. The worktree scout is green now (git status is clean), so the uncommitted-file red checks are already covered.",
+   "proposals": [
+    "Fix the failing run_all and no_litter checks: tests/test_run_all.py::test_run_all_exits_zero (run_all.sh exit 1) and no_litter.sh (exit 1), and the CI tests failure on main since 2026-12-11; add a scout check on the test run so it is seen daily"
+   ],
+   "tokens": 11542,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-125",
+    "B-118",
+    "B-123",
+    "B-124",
+    "B-126",
+    "B-127",
+    "B-128",
+    "B-129",
+    "B-110"
+   ]
+  },
+  {
+   "advisor": "expediter",
+   "result": "nothing",
+   "summary": "nothing new: still open as B-082, B-110, B-125, B-118, B-123, B-124, B-128, B-129. Capacity fit for ready lugs: B-082 (README link edit) fits haiku; B-110 (regex rewrite plus test) and B-125 (kit baseline) fit sonnet. The 5-hour allowance is at 2% and the 7-day at 32%, so sonnet capacity is free now. No ready lug needs the owner. Duplicates: B-123 and B-128 both report uncommitted harness files in baseline:main, B-124 and B-129 both report worktree-no-uncommitted c1, and B-118 (blocked) and B-12",
+   "proposals": [],
+   "tokens": 9233,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-082",
+    "B-110",
+    "B-125",
+    "B-118",
+    "B-123",
+    "B-124",
+    "B-128",
+    "B-129"
+   ]
+  }
+ ],
+ "lugs": [],
+ "merge": {
+  "state": "nothing to merge"
+ },
+ "complete": null,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [],
+  "checker": []
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": []
+ },
+ "notes": [
+  "kit v109 installed in tracks (turn save, lugs, commit gate, P-022, P-023, P-027, P-028)",
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "1 stale checking lug(s) closed from a kept pass verdict: B-089 (B-414)",
+  "inbox: 3 message lug(s) reviewed",
+  "not buildable as written, skipped: B-082 (the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)), B-110 (the check names commands a checker may not run (`git status --porcelain`)), B-125 (its kit check passes now: nothing to build until it fails again)",
+  "test/dev env files linked (read in place): .env.dev",
+  "scouts that broke: worktree-no-uncommitted",
+  "worktree /home/mario/projects/tracks/.worktrees/wheel-2026-12-18-f9499e removed (nothing new)"
+ ],
+ "error": null,
+ "inbox": [
+  {
+   "id": "m-20261212T094124Z-503244",
+   "from": "watchman",
+   "subject": "Baseline promise kit is failing: The spoke is on kit v105, 2 behind the hub's v107.",
+   "asks": [
+    "Fix what broke (the hub's watchman fix --spoke tracks runs the safe fixers)"
+   ],
+   "lugs": [
+    "B-125"
+   ]
+  },
+  {
+   "id": "m-20261212T144119Z-b93aec",
+   "from": "hub-notes",
+   "subject": "The hub's watch: 4 finding(s) for tracks",
+   "asks": [],
+   "lugs": [
+    "B-126",
+    "B-127",
+    "B-128",
+    "B-129"
+   ]
+  },
+  {
+   "id": "m-20261212T153421Z-a7426e",
+   "from": "kirby",
+   "subject": "Kirby: 5 new ideas that may help tracks",
+   "asks": [],
+   "lugs": [
+    "B-130",
+    "B-131",
+    "B-132",
+    "B-133",
+    "B-134"
+   ]
+  }
+ ],
+ "preflight": {
+  "B-082": "the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)",
+  "B-110": "the check names commands a checker may not run (`git status --porcelain`)",
+  "B-125": "its kit check passes now: nothing to build until it fails again"
+ },
+ "dependencies": [],
+ "scouts": {
+  "rerun": 21,
+  "failed": [
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [],
+  "cleared": [],
+  "notes": []
+ },
+ "worktree_removed": true,
+ "empty_reason": {
+  "reason": "no pickable lug: 1 in checking",
+  "causes": {
+   "in checking": 1
+  },
+  "fp": "301dc32781a3"
+ }
+}

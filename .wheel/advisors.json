@@ -4,36 +4,36 @@
    "name": "expediter",
    "version": 1,
    "cadence_hours": 24,
-   "nothing_count": 1,
-   "last_run": "2026-12-11T14:31:25Z",
-   "last_summary": "nothing new: still open as B-082, B-115, B-110, B-118, B-123, B-124, B-089, B-093. Routing demand: 3 ready lugs (B-082 README prompt link, B-115 env template, B-110 secret-shape scout) fit sonnet- or haiku-level capacity. None needs opus or the owner. Capacity is free: five-hour window 2.0% used, seven-day 51.0% used (resets 2026-12-16). B-118 is blocked; its red checks are already tracked by B-123 and B-124. No new check or gap beyond the open lugs.",
+   "nothing_count": 2,
+   "last_run": "2026-12-18T02:02:15Z",
+   "last_summary": "nothing new: still open as B-082, B-110, B-125, B-118, B-123, B-124, B-128, B-129. Capacity fit for ready lugs: B-082 (README link edit) fits haiku; B-110 (regex rewrite plus test) and B-125 (kit baseline) fit sonnet. The 5-hour allowance is at 2% and the 7-day at 32%, so sonnet capacity is free now. No ready lug needs the owner. Duplicates: B-123 and B-128 both report uncommitted harness files in baseline:main, B-124 and B-129 both report worktree-no-uncommitted c1, and B-118 (blocked) and B-12",
    "last_result": "nothing"
   },
   {
    "name": "health",
    "version": 2,
    "cadence_hours": 24,
-   "nothing_count": 0,
-   "last_run": "2026-12-11T14:31:07Z",
-   "last_summary": "Latest CI run 48734390880 (main tests, 2026-12-11T07:12Z) fails at tests/no_litter.sh: 'pytest failed in copy / No module named pytest' (FAILED: no_litter.sh exit 1, then SOME CHECKS FAILED). The other checks in that run pass, including run_all's PASS lines and readme_start. The CI install step does not install pytest, so no_litter.sh cannot run there. Seen via: gh run view 48734390880 --log-failed. The local overwatch failure (test_run_all PORT from .env.dev) is not in this CI run. B-118 (block",
-   "last_result": "finding"
+   "nothing_count": 1,
+   "last_run": "2026-12-18T02:01:51Z",
+   "last_summary": "Main's failing CI run (2026-12-11, 48865440562) shows 'pytest failed in copy' and 'FAILED: no_litter.sh (exit 1)', matching the overwatch test failure. Those are already held by open lugs B-125 (ready) and B-118 (blocked). The uncommitted scout and backlog files are held by B-123 and B-128. No new finding; the lugs are still open.",
+   "last_result": "nothing"
   },
   {
    "name": "historian",
    "version": 1,
    "cadence_hours": 168,
    "nothing_count": 0,
-   "last_run": "2026-12-07T07:10:01Z",
-   "last_summary": "Overwatch shows tests/run_all.sh failing with exit 1: test_run_all_exits_zero needs PORT unset, but .env.dev sets it; serve_safety.sh and no_litter.sh also exit 1. The latest CI run on main failed at 2026-12-06T05:13Z. No open lug mentions run_all, PORT, serve_safety, no_litter or CI. B-099 (no_litter) was marked done on 2026-12-05, so it has regressed or was never green on main. Separately, B-094 and B-098 are both blocked on the owner landing the untracked .wheel scout files in the main checko",
+   "last_run": "2026-12-18T02:01:18Z",
+   "last_summary": "Five of the last five CI 'tests' runs on main and the spoke branch failed, the earliest at 2026-12-11T03:07Z and the latest at 20:07Z (runs 48703413069, 48810532903, 48865440562). B-119 was marked done with the litter fix, but overwatch still shows no_litter.sh exit 1, so a done lug's check is still red. No open lug names the CI run itself; B-125 covers only the kit promise.",
    "last_result": "finding"
   },
   {
    "name": "security",
    "version": 1,
-   "cadence_hours": 144,
-   "nothing_count": 2,
-   "last_run": "2026-12-11T14:30:48Z",
-   "last_summary": "I found no key-shaped strings in the worktree. The only env file tracked in git is .env.template, and no .pem, .key or credentials files showed up in the Glob/Grep checks. The scan covered the worktree files, not git history. The Bash scan of tracked files was denied, so I used Grep instead. The secret-shape scout (B-110) is still untracked and is already covered. I did not run a package audit.",
+   "cadence_hours": 288,
+   "nothing_count": 0,
+   "last_run": "2026-12-18T02:01:43Z",
+   "last_summary": "I found no key-shaped strings in the files I could search, using patterns for common API key, access token and private-key formats. The only env file is .env.template, and it has no filled-in values. The repo has no requirements or package.json file, so there were no packages to audit. Bash was denied in this run, so I could only use the Grep and Glob tools. I did not check git history, settings.json, or the no-secret-shapes-in-tree scout. The scout is still uncommitted and is covered by B-110. ",
    "last_result": "nothing"
   },
   {
@@ -41,18 +41,18 @@
    "version": 3,
    "cadence_hours": 168,
    "nothing_count": 0,
-   "last_run": "2026-12-07T07:10:19Z",
-   "last_summary": "Repo is small: working tree 4.7 MB, .git 8.45 MB in 2 packs, 1,329 loose objects (6.78 MiB). Two worktrees (main and wheel/2026-12-07-6e38ef), both clean. The B-110 scout commit 9dc4b37 sits only on branch wheel/2026-12-05-cb3452-B-094 and is not an ancestor of main (checked with git merge-base --is-ancestor), so B-110 is still needed. Three local-model opportunities from the hub inventory are not held by any open lug; proposals below quote the hub's figures.",
+   "last_run": "2026-12-18T02:01:29Z",
+   "last_summary": "Repo is small: .git is 8.49 MiB (1546 loose objects, 2 packs) and the tree excluding .git is 4.9 MB. Only one extra worktree (wheel/2026-12-18-f9499e, same commit as main), so nothing stale. Hub local-model rows #1, #3 and #7 have no open lug. Leya is down, so nothing routes off Claude today. Gemini is proven for protocol_check (100.0% on 48 items vs 54.2% floor, +6.2 vs rules, 634 ms, saves about 1,888 Claude tokens per judgement), but its guide bars project code, so it must not see guard.py ac",
    "last_result": "finding"
   },
   {
    "name": "watchman",
    "version": 1,
    "cadence_hours": 24,
-   "nothing_count": 1,
-   "last_run": "2026-12-11T14:31:14Z",
-   "last_summary": "The working tree is clean here, and the overwatch findings (failing run_all/serve_safety/no_litter tests, the untracked no-secret-shapes-in-tree scout, and the red CI on main) are already held by open lugs. The scout listing shows no new repeated failure without a lug. Still open: B-110 and B-123 for the untracked secret-shape scout, B-124 for worktree-no-uncommitted, and B-118 for the failing baseline kit.",
-   "last_result": "nothing"
+   "nothing_count": 0,
+   "last_run": "2026-12-18T02:02:02Z",
+   "last_summary": "The overwatch line shows tests/test_run_all.py::test_run_all_exits_zero failing (run_all.sh exit 1) and no_litter.sh exiting 1, and the latest CI run on main failed on 2026-12-11. No open lug names these test failures; B-118 and B-125 cover the kit baseline, not run_all or no_litter. The worktree scout is green now (git status is clean), so the uncommitted-file red checks are already covered.",
+   "last_result": "finding"
   }
  ]
 }
