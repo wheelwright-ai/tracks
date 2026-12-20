@@ -766,8 +766,9 @@ def do_add(root, a):
         if not ev["reason"]:
             ev["reason"] = describe(st2, iid)
         lk.append(ev)
-        hint = "" if tier_of(st2["items"][iid]) else "\nnote: no model tier set; lug edit %s --tier haiku|sonnet (haiku for small, file-named, checkable work)" % iid
-        return "%s rank %d of %d: %s%s%s" % (iid, ev["rank"], len(st2["order"]), ev["reason"], name_line(st2["items"][iid]), hint)
+        if not tier_of(st2["items"][iid]):   # stderr: callers read the last stdout line (kit review B-1426)
+            sys.stderr.write("note: no model tier set; lug edit %s --tier haiku|sonnet (haiku for small, file-named, checkable work)\n" % iid)
+        return "%s rank %d of %d: %s%s" % (iid, ev["rank"], len(st2["order"]), ev["reason"], name_line(st2["items"][iid]))
 
 
 # ---------- proof tokens (W-175): only tools/verify.py makes one, on a pass backed by a command that ran ----------
