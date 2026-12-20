@@ -1799,7 +1799,7 @@ def warnings_of(st):
 
 def tier_report(root):
     """B-1368: per-tier pass rate from the wake cycle files (.wheel/cycles/*.json): lugs built, passed on the first
-    attempt, passed after escalating, and failed. A lug's tier is the one its cycle record names (else the store's)."""
+    attempt, passed after a retry (same or higher tier), and failed. A lug's tier is the one its cycle record names (else the store's)."""
     import glob
     try:
         tiers = {i: tier_of(v) for i, v in load(root)["items"].items()}
@@ -1811,7 +1811,11 @@ def tier_report(root):
             cyc = json.load(open(f, encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        for l in cyc.get("lugs") or []:
+        if not isinstance(cyc, dict) or not isinstance(cyc.get("lugs"), list):
+            continue   # valid JSON that is not a cycle record (kit review of v117)
+        for l in cyc["lugs"]:
+            if not isinstance(l, dict):
+                continue
             at = [x for x in (l.get("attempts") or []) if isinstance(x, dict) and x.get("check")]
             if not at:
                 continue
@@ -1835,7 +1839,7 @@ def do_tiers(root, a):
         return json.dumps(rows, indent=1)
     if not rows:
         return "no tiered builds recorded yet"
-    return "\n".join("%-7s %d lug(s): %d first try, %d after escalating, %d failed (pass rate %s)" % (t, r["lugs"], r["first_pass"], r["escalated_pass"], r["failed"], r["pass_rate"]) for t, r in sorted(rows.items()))
+    return "\n".join("%-7s %d lug(s): %d first try, %d after a retry, %d failed (pass rate %s)" % (t, r["lugs"], r["first_pass"], r["escalated_pass"], r["failed"], r["pass_rate"]) for t, r in sorted(rows.items()))
 
 
 def base_lint_errors(root, ref):
