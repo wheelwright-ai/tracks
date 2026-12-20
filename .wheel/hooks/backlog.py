@@ -80,6 +80,25 @@ KINDS = ("owner", "autopilot")
 URGENCIES = ("next_session", "whenever")
 DEFAULT_URGENCY = "whenever"
 CLASSES = ("build", "maintain")
+TIERS = ("haiku", "sonnet")   # B-1368: the model tier a plan marks to build a lug (unset = the wake's default, sonnet; no opus: rule 24, owner 2026-12-20)
+FILE_RE = re.compile(r"(?<![\w./-])[\w./-]*[\w-]\.(?:py|sh|js|ts|tsx|json|jsonl|md|html|css|toml|yml|yaml|txt|bash|rs|go|rb|java|kt|swift|sql|c|h|cpp|php)\b|(?<![\w./-])(?!\d+/)(?:[\w-]+/){2,}[\w.-]+")
+
+
+def tier_of(it):
+    """B-1368: the model tier marked on a lug, or None."""
+    return it.get("tier") if it.get("tier") in TIERS else None
+
+
+def tier_problem(it):
+    """B-1368: a haiku-tier lug must name the files it touches (in its title, goal or check) and carry a runnable check."""
+    if tier_of(it) != "haiku":
+        return None
+    if not check_command(it.get("check")):
+        return "haiku-tier lug needs a runnable check: a backticked command a checker can run and fail"
+    text = " ".join(str(it.get(k) or "") for k in ("title", "goal", "check"))
+    if not FILE_RE.search(text):
+        return "haiku-tier lug must name the files it touches (a path such as tools/x.py in its title or check)"
+    return None
 KEEP_RE = re.compile(r"^\s*keep\b.*\b(healthy|current)\b", re.I)   # the project's standing "Keep X healthy and current" initiative
 CODE_RE = re.compile(r"^[A-Z][A-Z0-9]{1,4}$")   # B-714: an area code, 2-5 capitals or digits ("MND", "KIT", "EO")
 
@@ -338,6 +357,7 @@ def apply(st, ev):
             return
         items[iid] = {k: ev.get(k) for k in ("id", "title", "goal", "value", "effort", "kind", "source", "check", "reason", "gain")}
         items[iid]["urgency"] = ev.get("urgency") or DEFAULT_URGENCY
+        items[iid]["tier"] = ev.get("tier") if ev.get("tier") in TIERS else None
         items[iid]["class"] = ev.get("class") if ev.get("class") in CLASSES else None
         items[iid]["urgency_set"] = bool(ev.get("urgency"))  # lint wants an explicit tag on every open lug
         items[iid].update(status=ev.get("status", "proposed"), added=ev.get("at"), updated=ev.get("at"), closed=None,
@@ -378,6 +398,8 @@ def apply(st, ev):
         it["reason"] = ev.get("reason", it["reason"])
     elif kind == "edit":
         for k, v in (ev.get("changes") or {}).items():
+            if k == "tier" and v not in TIERS:
+                v = None   # B-1368: a stored tier outside haiku/sonnet (say an old opus) reads as unset on edit events too
             it[k] = v
             if k == "urgency":
                 it["urgency_set"] = True
@@ -682,6 +704,8 @@ def do_add(root, a):
     need(a.kind in KINDS, "kind must be owner or autopilot")
     need(getattr(a, "urgency", None) is None or getattr(a, "urgency", None) in URGENCIES, "urgency must be next_session or whenever")
     need(getattr(a, "klass", None) is None or getattr(a, "klass", None) in CLASSES, "class must be build or maintain")
+    need(getattr(a, "tier", None) is None or getattr(a, "tier", None) in TIERS, "tier must be haiku or sonnet")
+    need(getattr(a, "tier", None) != "haiku" or not tier_problem({"tier": "haiku", "title": a.title, "check": a.check}), "%s" % tier_problem({"tier": "haiku", "title": a.title, "check": a.check}))
     need(a.source and a.source.strip(), "source is required (who or what created this lug)")
     need(a.kind != "autopilot" or (a.check and a.check.strip()), "an autopilot lug needs --check: how done will be proven")
     need(not (a.above and a.below), "use --above or --below, not both")
@@ -729,6 +753,8 @@ def do_add(root, a):
             ev["urgency"] = getattr(a, "urgency", None)
         if getattr(a, "klass", None):
             ev["class"] = a.klass
+        if getattr(a, "tier", None):
+            ev["tier"] = a.tier
         if gain:
             ev["gain"] = gain
         if anchor:
@@ -740,7 +766,8 @@ def do_add(root, a):
         if not ev["reason"]:
             ev["reason"] = describe(st2, iid)
         lk.append(ev)
-        return "%s rank %d of %d: %s%s" % (iid, ev["rank"], len(st2["order"]), ev["reason"], name_line(st2["items"][iid]))
+        hint = "" if tier_of(st2["items"][iid]) else "\nnote: no model tier set; lug edit %s --tier haiku|sonnet (haiku for small, file-named, checkable work)" % iid
+        return "%s rank %d of %d: %s%s%s" % (iid, ev["rank"], len(st2["order"]), ev["reason"], name_line(st2["items"][iid]), hint)
 
 
 # ---------- proof tokens (W-175): only tools/verify.py makes one, on a pass backed by a command that ran ----------
@@ -1094,6 +1121,11 @@ def do_edit(root, a):
         if getattr(a, "klass", None) is not None and a.klass != it.get("class"):
             need(a.klass in CLASSES, "class must be build or maintain")
             ch["class"] = a.klass
+        if getattr(a, "tier", None) is not None and a.tier != it.get("tier"):
+            need(a.tier in TIERS, "tier must be haiku or sonnet")
+            probe = dict(it, tier=a.tier, **{k: ch[k] for k in ("title", "goal", "check") if k in ch})
+            need(not tier_problem(probe), tier_problem(probe) or "")
+            ch["tier"] = a.tier
         gain = getattr(a, "gain", None)
         if gain is not None and gain.strip() != it.get("gain"):
             need(not gain_problem(gain), gain_problem(gain) or "")
@@ -1704,6 +1736,10 @@ def lint(root, st):
             why = owner_work_reason(it.get("title"), c)
             if why:
                 errors.append((lid, "autopilot lug looks like owner work: %s" % why))
+        if it.get("tier") not in (None,) + TIERS:
+            errors.append((lid, "tier %r is not one of %s" % (it.get("tier"), ", ".join(TIERS))))
+        elif tier_problem(it):
+            errors.append((lid, tier_problem(it)))
         if it.get("urgency") not in (None,) + URGENCIES:
             errors.append((lid, "urgency %r is not one of %s" % (it.get("urgency"), ", ".join(URGENCIES))))
         elif not it.get("urgency_set"):
@@ -1760,10 +1796,104 @@ def warnings_of(st):
     return out + order_warnings(st)
 
 
+def tier_report(root):
+    """B-1368: per-tier pass rate from the wake cycle files (.wheel/cycles/*.json): lugs built, passed on the first
+    attempt, passed after escalating, and failed. A lug's tier is the one its cycle record names (else the store's)."""
+    import glob
+    try:
+        tiers = {i: tier_of(v) for i, v in load(root)["items"].items()}
+    except Exception:  # noqa: BLE001
+        tiers = {}
+    rows = {}
+    for f in sorted(glob.glob(os.path.join(root, ".wheel", "cycles", "*.json"))):
+        try:
+            cyc = json.load(open(f, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for l in cyc.get("lugs") or []:
+            at = [x for x in (l.get("attempts") or []) if isinstance(x, dict) and x.get("check")]
+            if not at:
+                continue
+            r = rows.setdefault(l.get("tier") or tiers.get(l.get("id")) or "sonnet", {"lugs": 0, "first_pass": 0, "escalated_pass": 0, "failed": 0})
+            r["lugs"] += 1
+            if at[0].get("check") == "pass":
+                r["first_pass"] += 1
+            elif any(x.get("check") == "pass" for x in at[1:]):
+                r["escalated_pass"] += 1
+            else:
+                r["failed"] += 1
+    for r in rows.values():
+        r["pass_rate"] = round((r["first_pass"] + r["escalated_pass"]) / r["lugs"], 2) if r["lugs"] else None
+        r["first_try_rate"] = round(r["first_pass"] / r["lugs"], 2) if r["lugs"] else None
+    return rows
+
+
+def do_tiers(root, a):
+    rows = tier_report(root)
+    if getattr(a, "json", False):
+        return json.dumps(rows, indent=1)
+    if not rows:
+        return "no tiered builds recorded yet"
+    return "\n".join("%-7s %d lug(s): %d first try, %d after escalating, %d failed (pass rate %s)" % (t, r["lugs"], r["first_pass"], r["escalated_pass"], r["failed"], r["pass_rate"]) for t, r in sorted(rows.items()))
+
+
+def base_lint_errors(root, ref):
+    """B-1368: the lint errors the store had at ref (a git ref holding .wheel/backlog.jsonl), as a set of (id, problem).
+    The live log is read from git; the archive, config and spoke file are copied from the working tree."""
+    import shutil, tempfile
+    r = subprocess.run(["git", "-C", root, "show", "%s:.wheel/backlog.jsonl" % ref], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise Refused("lint --new: cannot read .wheel/backlog.jsonl at %s: %s" % (ref, r.stderr.strip()[:120]))
+    tmp = tempfile.mkdtemp(prefix="lint-base-")
+    try:
+        os.makedirs(os.path.join(tmp, ".wheel"))
+        open(log_path(tmp), "w", encoding="utf-8").write(r.stdout)
+        for src in (archive_path(root), os.path.join(root, ".wheel", "config.json"), os.path.join(root, ".wheel", "spoke.md")):
+            if os.path.exists(src):
+                shutil.copy(src, os.path.join(tmp, ".wheel", os.path.basename(src)))
+        return set(lint(tmp, load(tmp))[0])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def base_added_ids(root, ref):
+    """B-1368: the lug ids the logs at ref (live and archive) already name, in any event, so only lugs this branch
+    introduces are new; a lug archived at the base and reopened later is not."""
+    ids = set()
+    for name in ("backlog.jsonl", "backlog-archive.jsonl"):
+        r = subprocess.run(["git", "-C", root, "show", "%s:.wheel/%s" % (ref, name)], capture_output=True, text=True)
+        for line in (r.stdout.splitlines() if r.returncode == 0 else []):
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(ev, dict) and ev.get("id"):
+                ids.add(ev.get("id"))
+    return ids
+
+
 def do_lint(root, a):
     st = load(root)
     errors, pending = lint(root, st)
+    if getattr(a, "new", False):   # B-1368: judge only the problems this branch adds, not the store's old ones
+        base = getattr(a, "base", None)
+        if not base:   # the branch's fork point from the default branch; refuse rather than treat HEAD as the base
+            for ref in ("main", "origin/main", "master", "origin/master"):
+                mb = subprocess.run(["git", "-C", root, "merge-base", "HEAD", ref], capture_output=True, text=True)
+                if mb.returncode == 0 and mb.stdout.strip():
+                    base = mb.stdout.strip()
+                    break
+            if not base:
+                return "lint --new: no main, origin/main, master or origin/master to fork from; pass --base REF", 2
+        old = base_lint_errors(root, base)
+        errors = [e for e in errors if e not in old]
     warns = warnings_of(st)
+    if getattr(a, "new", False):   # a lug this branch adds with no tier mark draws a warning; old lugs never do
+        seen = base_added_ids(root, base)
+        for it in open_items(st):
+            if it["id"] not in seen and not tier_of(it):
+                warns.append((it["id"], "warning: new lug has no model tier; set one with lug edit %s --tier haiku|sonnet "
+                                        "(haiku for small, file-named, checkable work)" % it["id"]))
     if a.json:
         return json.dumps({"errors": [{"id": i, "problem": p} for i, p in errors],
                            "warnings": [{"id": i, "problem": p} for i, p in warns],
@@ -2882,6 +3012,7 @@ def do_roadmap(root, a):
 def brief(it, st=None):
     d = {k: it.get(k) for k in ("rank", "id", "title", "kind", "status", "value", "effort", "goal", "initiative", "check", "source", "reason", "gain")}
     d["urgency"] = urgency_of(it)
+    d["tier"] = tier_of(it)
     d["after"] = list(it.get("after") or [])
     d["class"] = class_of(st, it)
     d["area"] = area_of(st, it)       # B-714: where it lives (MND, KIT, a spoke's code); the id is unchanged
@@ -2978,6 +3109,7 @@ def build_parser(prog="backlog.py"):
     s.add_argument("--status")
     s.add_argument("--urgency", help="next_session | whenever (default)")
     s.add_argument("--class", dest="klass", help="build | maintain (derived from the initiative when not given)")
+    s.add_argument("--tier", help="B-1368: haiku | sonnet, the model that builds it; set it on every lug (haiku needs named files and a runnable check)")
     s.add_argument("--gain", help="B-681: the product gain it predicts, PRODUCT: THE READING IT MOVES (required for a build lug on the hub)")
     s = by(sub.add_parser("status", help="move a lug through the flow"))
     s.add_argument("id")
@@ -3022,6 +3154,7 @@ def build_parser(prog="backlog.py"):
     s.add_argument("--effort", type=int)
     s.add_argument("--urgency", help="next_session | whenever")
     s.add_argument("--class", dest="klass", help="build | maintain")
+    s.add_argument("--tier", help="B-1368: haiku | sonnet")
     s.add_argument("--gain", help="B-681: the product gain it predicts, PRODUCT: THE READING IT MOVES")
     s.add_argument("--reach", help="spokes | project: does the change reach every spoke (B-222: reorder lifts it)")
     s.add_argument("--loss", type=int, help="B-884: 1-5, what slips away while this waits (lifts its shared return 10%% a point)")
@@ -3104,8 +3237,12 @@ def build_parser(prog="backlog.py"):
     sub.add_parser("render")
     s = sub.add_parser("roadmap")
     s.add_argument("--json", action="store_true")
+    s = sub.add_parser("tiers", help="B-1368: pass rate per model tier, from the wake cycle files")
+    s.add_argument("--json", action="store_true")
     s = sub.add_parser("lint")
     s.add_argument("--json", action="store_true")
+    s.add_argument("--new", action="store_true", help="B-1368: report only the errors not already present at --base (the lugs this branch adds or changes)")
+    s.add_argument("--base", default=None, help="the git ref --new compares against (default: where this branch forked from main)")
     sub.add_parser("verify")
     s = sub.add_parser("unlanded", help="report done lugs whose proven commit is not on main after --days (B-227)")
     s.add_argument("--days", type=float, default=1)
@@ -3185,6 +3322,8 @@ def main(argv=None, prog=None):
             out = do_render(root)
         elif a.cmd == "roadmap":
             out = do_roadmap(root, a)
+        elif a.cmd == "tiers":
+            out = do_tiers(root, a)
         elif a.cmd == "lint":
             out, code = do_lint(root, a)
         elif a.cmd == "verify":

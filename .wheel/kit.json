@@ -1,13 +1,13 @@
 {
- "version": 110,
+ "version": 116,
  "parts": {
   "P-013": "c6cf28d0a0494533",
   "P-014": "d8802ee77e6ea337",
   "P-015": "c99403f76556a263",
   "P-016": "af97bc1c94cda27e",
-  "P-017": "7b83122a180d0464",
+  "P-017": "a5aa1aa1810eeae9",
   "P-018": "8a0e921d0995c782",
-  "P-019": "acbe080c835e730b",
+  "P-019": "47f7092540bcc62b",
   "P-020": "7f18ab99688428b0",
   "P-021": "532131da8122f4c4",
   "P-022": "871c9e1bbba1508a",
@@ -16,9 +16,9 @@
   "P-025": "e1a172e78c48e8b1",
   "P-026": "f8ee911eb7b4e483",
   "P-027": "400ebd5cdfd9789b",
-  "P-028": "e29b7212fda7baa0",
+  "P-028": "99d5acec22c705ec",
   "P-029": "c903af39865c125b"
  },
- "installed_at": "2026-12-18T06:08:34Z",
- "by": "sync (canary for daywright)"
+ "installed_at": "2026-12-20T01:37:37Z",
+ "by": "wcl (canary for wheelwright-hub)"
 }
