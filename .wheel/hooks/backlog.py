@@ -1890,6 +1890,11 @@ def do_lint(root, a):
                     break
             if not base:
                 return "lint --new: no main, origin/main, master or origin/master to fork from; pass --base REF", 2
+        head = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        if head and base == head and not getattr(a, "base", None):   # v118 review: lug writes are committed at once, so the fork point can be HEAD itself
+            dirty = subprocess.run(["git", "-C", root, "status", "--porcelain", "--", ".wheel/backlog.jsonl"], capture_output=True, text=True).stdout.strip()
+            if not dirty:
+                print("lint --new: the fork point is HEAD and the store has no uncommitted change, so nothing can show as new; pass --base REF (the session's start commit)", file=sys.stderr)
         old = base_lint_errors(root, base)
         errors = [e for e in errors if e not in old]
     warns = warnings_of(st)

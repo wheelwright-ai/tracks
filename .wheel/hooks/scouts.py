@@ -697,7 +697,7 @@ def open_break_lug(root, res, by=None, log=None):
     by = by or "scout:%s" % name
     signed = ini["owner_signoff"].get("status") == "yes"
     args = [sys.executable, os.path.join(HERE, "backlog.py"), "--root", root, "add", title, "--value", "4" if res.get("severity") == "blocker" else "3",
-            "--effort", "2", "--kind", "autopilot", "--source", "scout:%s (%s advisor)" % (name, res.get("advisor") or "an"),
+            "--effort", "2", "--tier", "sonnet", "--kind", "autopilot", "--source", "scout:%s (%s advisor)" % (name, res.get("advisor") or "an"),
             "--initiative", ini["id"], "--class", "maintain", "--urgency", "whenever", "--status", "ready" if signed else "proposed",
             "--check", "Running `python3 .wheel/hooks/scouts.py run %s` prints PASS for every check of the scout and exits 0" % name,
             "--reason", ("scout %s failed: %s" % (name, "; ".join("%s: %s%s" % (c["id"], c["why"], " (fix: %s)" % c["fix"] if c.get("fix") else "")
