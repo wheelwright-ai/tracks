@@ -12,7 +12,7 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 6 | B-031 | TRAX | Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | proposed | 2/1 | I-003 |
 | 7 | B-101 | TRAX | Add a favicon to your web pages (kit rule 15) | autopilot | ready | 3/2 | I-004 |
 | 8 | B-025 | TRAX | Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | proposed | 3/1 | - |
-| 9 | B-016 | TRAX | MCP server serves the format itself: get_spec and track_open_items tools | autopilot | proposed | 4/2 | - |
+| 9 | B-016 | TRAX | MCP server serves the format itself: get_spec and track_open_items tools | autopilot | proposed | 4/2 | I-005 |
 | 10 | B-091 | TRAX | Check 1 lug stuck in checking: B-089 | autopilot | proposed | 3/1 | I-004 |
 | 11 | B-026 | TRAX | MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | proposed | 5/3 | - |
 | 12 | B-034 | TRAX | Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-001 |
