@@ -18,18 +18,17 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 12 | B-030 | TRAX | Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | proposed | 2/1 | I-002 |
 | 13 | B-031 | TRAX | Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | proposed | 2/1 | I-003 |
 | 14 | B-101 | TRAX | Add a favicon to your web pages (kit rule 15) | autopilot | proposed | 3/2 | I-001 |
-| 15 | B-108 | TRAX | Drop the junk 'Add a scout for:' lugs | autopilot | proposed | 3/2 | I-001 |
-| 16 | B-025 | TRAX | Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | proposed | 3/1 | - |
-| 17 | B-016 | TRAX | MCP server serves the format itself: get_spec, get_prompt and track_open_items tools | autopilot | proposed | 4/2 | - |
-| 18 | B-027 | TRAX | README: replace 'Coming Soon — MCP Integration' with real setup steps that a test follows | autopilot | proposed | 4/2 | - |
-| 19 | B-091 | TRAX | Check 1 lug stuck in checking: B-089 | autopilot | proposed | 3/1 | I-004 |
-| 20 | B-026 | TRAX | MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | proposed | 5/3 | - |
-| 21 | B-034 | TRAX | Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-001 |
-| 22 | B-018 | TRAX | Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | 4/1 | - |
-| 23 | B-035 | TRAX | Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-004 |
-| 24 | B-094 | TRAX | Make the baseline promise main pass again | owner | blocked | 3/2 | I-001 |
-| 25 | B-009 | TRAX | Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | owner | blocked | 3/1 | I-004 |
-| 26 | B-020 | TRAX | Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | owner | blocked | 3/2 | I-004 |
+| 15 | B-025 | TRAX | Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | proposed | 3/1 | - |
+| 16 | B-016 | TRAX | MCP server serves the format itself: get_spec, get_prompt and track_open_items tools | autopilot | proposed | 4/2 | - |
+| 17 | B-027 | TRAX | README: replace 'Coming Soon — MCP Integration' with real setup steps that a test follows | autopilot | proposed | 4/2 | - |
+| 18 | B-091 | TRAX | Check 1 lug stuck in checking: B-089 | autopilot | proposed | 3/1 | I-004 |
+| 19 | B-026 | TRAX | MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | proposed | 5/3 | - |
+| 20 | B-034 | TRAX | Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-001 |
+| 21 | B-018 | TRAX | Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | 4/1 | - |
+| 22 | B-035 | TRAX | Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-004 |
+| 23 | B-094 | TRAX | Make the baseline promise main pass again | owner | blocked | 3/2 | I-001 |
+| 24 | B-009 | TRAX | Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | owner | blocked | 3/1 | I-004 |
+| 25 | B-020 | TRAX | Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | owner | blocked | 3/2 | I-004 |
 
 ## Recently done
 
