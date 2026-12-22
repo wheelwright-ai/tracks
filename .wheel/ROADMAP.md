@@ -21,8 +21,8 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 |---:|---|---|---|
 | 2 | B-082 README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready |
 | 13 | B-101 Add a favicon to your web pages (kit rule 15) | autopilot | proposed |
-| 19 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
-| 22 | B-094 Make the baseline promise main pass again | you | blocked |
+| 18 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
+| 21 | B-094 Make the baseline promise main pass again | you | blocked |
 - Done: B-001 Start here: one page with the recommended prompt, a sample track and how to check your own file, 2026-11-09 (wake-f95d17/checker)
 - Done: B-002 Publish v4.0.0 to the library as the latest prompt, marked provisional until track-prompt-lab's bench names a winner, 2026-11-09 (wake-f95d17/checker)
 - Done: B-083 Start-here walkthrough test: every relative link in README.md and prompts/README.md resolves and the Start here commands run, wired into the runner, 2026-11-29 (wake-5273c9/checker)
@@ -80,10 +80,10 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 1 | B-089 Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking |
 | 3 | B-135 Run-all test passes with cache folders already in the tree (tests/no_litter.sh) | autopilot | checking (claimed by owner:4f09ae) |
 | 5 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
-| 17 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
-| 21 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
-| 23 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
-| 24 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
+| 16 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
+| 20 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
+| 22 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
+| 23 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
 - Done: B-007 Add a small validator test run that checks every sample against the spec, 2026-11-09 (wake-f95d17/checker)
 - Done: B-010 Decide the fate of .claude/.deploy-quarantine/hooks (9 hook files, not gitignored), 2026-11-12 (wake-3e8b53/checker)
 - Done: B-008 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files, 2026-11-12 (wake-3e8b53/checker)
@@ -153,12 +153,12 @@ No initiative yet.
 | 10 | B-134 Clear time savings get built, not put to the owner | autopilot | proposed | - |
 | 14 | B-025 Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | proposed | - |
 | 15 | B-016 MCP server serves the format itself: get_spec, get_prompt and track_open_items tools | autopilot | proposed | - |
-| 16 | B-027 README: replace 'Coming Soon — MCP Integration' with real setup steps that a test follows | autopilot | proposed | - |
-| 18 | B-026 MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | proposed | - |
-| 20 | B-018 Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | - |
+| 17 | B-026 MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | proposed | - |
+| 19 | B-018 Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | - |
 
 ## Completed history
 
+- 2026-12-22 · B-027 README: replace 'Coming Soon — MCP Integration' with real setup steps that a test follows · dropped by owner:4f09ae (Done by B-100: README has the MCP server section with setup steps; no 'Coming Soon' text remains.)
 - 2026-12-22 · B-015 Tracks MCP server (stdio, Python stdlib only) with a validate_track tool · dropped by owner:4f09ae (Done by B-100: tools/mcp_server.py has validate_track, proven by tests/mcp_server.sh.)
 - 2026-12-22 · B-108 Drop the junk 'Add a scout for:' lugs · dropped by owner:4f09ae (Stale: no open 'Add a scout for:' junk lug remains.)
 - 2026-12-22 · B-118 Make the baseline promise kit pass again · dropped by owner:4f09ae (Overtaken: the v105 approval ask is stale, the kit is v119 and baseline:kit is not red.)
