@@ -80,7 +80,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 3 | B-135 Run-all test passes with cache folders already in the tree (tests/no_litter.sh) | autopilot | checking (claimed by owner:4f09ae) |
 | 4 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
 | 7 | B-101 Add a favicon to your web pages (kit rule 15) | autopilot | ready |
-| 10 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
+| 10 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | ready |
 | 14 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
 - Done: B-007 Add a small validator test run that checks every sample against the spec, 2026-11-09 (wake-f95d17/checker)
 - Done: B-010 Decide the fate of .claude/.deploy-quarantine/hooks (9 hook files, not gitignored), 2026-11-12 (wake-3e8b53/checker)

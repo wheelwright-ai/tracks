@@ -863,3 +863,4 @@
 {"event": "edit", "id": "B-031", "changes": {"tier": "sonnet"}, "by": "owner:4f09ae", "reason": "Grooming: tier set.", "at": "2026-12-22T02:00:52Z"}
 {"event": "status", "id": "B-031", "status": "ready", "from": "proposed", "by": "owner:4f09ae", "reason": "Autopilot work with a runnable check that fails today, in a signed initiative, no open dependency.", "at": "2026-12-22T02:00:53Z"}
 {"event": "edit", "id": "B-091", "changes": {"tier": "sonnet"}, "by": "owner:4f09ae", "reason": "Grooming: tier set.", "at": "2026-12-22T02:00:53Z"}
+{"event": "status", "id": "B-091", "status": "ready", "from": "proposed", "by": "owner:4f09ae", "reason": "Autopilot work with a runnable check that fails today, in a signed initiative, no open dependency.", "at": "2026-12-22T02:00:54Z"}
