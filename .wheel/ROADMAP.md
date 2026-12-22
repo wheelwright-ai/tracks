@@ -78,7 +78,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | rank | lug | kind | status |
 |---:|---|---|---|
 | 1 | B-089 Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking |
-| 4 | B-135 Run-all test passes with cache folders already in the tree (tests/no_litter.sh) | autopilot | proposed (claimed by owner:4f09ae) |
+| 4 | B-135 Run-all test passes with cache folders already in the tree (tests/no_litter.sh) | autopilot | ready (claimed by owner:4f09ae) |
 | 7 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
 | 22 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
 | 23 | B-117 Unstick I-004 Keep tracks healthy and current: no lug has moved in 5 days | autopilot | proposed |
