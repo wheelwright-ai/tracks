@@ -74,7 +74,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | rank | lug | kind | status |
 |---:|---|---|---|
 | 1 | B-089 Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking |
-| 3 | B-135 Run-all test passes with cache folders already in the tree (tests/no_litter.sh) | autopilot | checking (claimed by owner:4f09ae) |
+| 3 | B-135 Run-all test passes with cache folders already in the tree (tests/no_litter.sh) | autopilot | checking |
 | 4 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
 | 5 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | ready |
 | 6 | B-031 Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | ready |
