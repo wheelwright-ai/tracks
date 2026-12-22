@@ -818,3 +818,4 @@
 {"event": "edit", "id": "B-114", "changes": {"tier": "sonnet"}, "by": "owner:4f09ae", "reason": "tier set on edit (rule 24)", "at": "2026-12-22T01:47:23Z"}
 {"event": "status", "id": "B-098", "status": "dropped", "from": "blocked", "by": "owner:4f09ae", "reason": "Superseded by B-110, which commits the same scout with the regex rewritten so no allowlist entry is needed from the owner.", "at": "2026-12-22T01:47:24Z"}
 {"event": "edit", "id": "B-135", "changes": {"urgency": "whenever"}, "by": "owner:4f09ae", "reason": "internal test plumbing", "at": "2026-12-22T01:47:30Z"}
+{"event": "status", "id": "B-032", "status": "dropped", "from": "proposed", "by": "owner:4f09ae", "reason": "The watchman finding it was filed for no longer holds (watchman.py cleared exits 0, 2026-12-21).", "at": "2026-12-22T01:59:55Z"}
