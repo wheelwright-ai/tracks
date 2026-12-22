@@ -116,7 +116,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 - **In scope:** get_spec and track_open_items tools; validator --json; a save_track tool; the owner's connector decision.
 - **Not in scope:** A hosted service and new prompt research.
 - **Done when:** Each linked lug is done or dropped with a reason, and bash tests/run_all.sh exits 0.
-- **Measure:** no measure
+- **Measure:** How many track actions can a connected model call (capability, not use): baseline 4, target 7, by 2027-01-31
 
 | rank | lug | kind | status |
 |---:|---|---|---|
