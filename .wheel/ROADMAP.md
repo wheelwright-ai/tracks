@@ -66,7 +66,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 ### I-004 Keep tracks healthy and current
 
-*19 of 29 lugs done (1 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
+*19 of 28 lugs done (2 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
 
 - **Outcome:** The project's own checks are trustworthy: tests and CI pass on a clean clone, known security gaps are closed, old uncommitted work is landed or retired, and its tooling follows the wheel's standing directives.
 - **Why now:** The advisors' first sweep found broken CI, failing tests, security gaps and stale work that make every other result harder to trust.
@@ -84,9 +84,8 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 23 | B-117 Unstick I-004 Keep tracks healthy and current: no lug has moved in 5 days | autopilot | proposed |
 | 25 | B-033 Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
 | 28 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
-| 33 | B-098 Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs | you | blocked |
-| 34 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
-| 35 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
+| 33 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
+| 34 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
 - Done: B-007 Add a small validator test run that checks every sample against the spec, 2026-11-09 (wake-f95d17/checker)
 - Done: B-010 Decide the fate of .claude/.deploy-quarantine/hooks (9 hook files, not gitignored), 2026-11-12 (wake-3e8b53/checker)
 - Done: B-008 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files, 2026-11-12 (wake-3e8b53/checker)
@@ -107,6 +106,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 - Done: B-119 Bare pytest leaves no litter: add repo pytest config so a plain pytest run writes no __pycache__ or .pytest_cache, remove the tests/__pycache__ that came back, and make the suite green again, 2026-12-11 (wake-482958/checker)
 - Done: B-120 MCP server path safety: read_track and validate_track refuse anything that is not a regular .jsonl file under a size cap, with tests/mcp_safety.sh proving a non-track file (for example .env.template o, 2026-12-11 (wake-482958/checker)
 - Dropped: B-021 Land ac69187 on main: untrack and gitignore scout status.json files, 2026-12-22 (hub:backlog-review)
+- Dropped: B-098 Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs, 2026-12-22 (owner:4f09ae)
 
 ## Goal 2: Use it ourselves
 
@@ -160,6 +160,7 @@ No initiative yet.
 
 ## Completed history
 
+- 2026-12-22 · B-098 Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs · dropped by owner:4f09ae (Superseded by B-110, which commits the same scout with the regex rewritten so no allowlist entry is needed from the owner.)
 - 2026-12-22 · B-127 Red check baseline:kit_files: failed: 8 installed kit file(s) differ from the kit's, first: P-019: backlog.py differs from the kit's. · dropped by hub:backlog-review (backlog cleanup on the owner's yes, 2026-12-21: stale: kit 119 (the hub's current) is installed per .wheel/kit.json and commit 'Wheel: kit 119'; watchman check not rerun)
 - 2026-12-22 · B-128 Red check baseline:main: failed: 3 harness file(s) have sat uncommitted in main over a day, first: .wheel/backlog.jsonl. · dropped by hub:backlog-review (backlog cleanup on the owner's yes, 2026-12-21: duplicate: same baseline:main check as B-094)
 - 2026-12-22 · B-129 Red check scout:worktree-no-uncommitted: failed: c1: 1 line(s), more than 0 · dropped by hub:backlog-review (backlog cleanup on the owner's yes, 2026-12-21: duplicate: same title and scout:worktree-no-uncommitted check as B-124)
