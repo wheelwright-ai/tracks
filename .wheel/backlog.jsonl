@@ -840,3 +840,4 @@
 {"event": "edit", "id": "B-101", "changes": {"check": "`grep -q 'rel=\"icon\"' viewer/index.html` exits 0 and `python3 -B tests/viewer_drop.py` exits 0", "tier": "haiku"}, "by": "owner:4f09ae", "reason": "Groomed for autopilot: names its file and has a runnable check.", "at": "2026-12-22T02:00:08Z"}
 {"event": "link", "id": "B-101", "initiative": "I-004", "from": "I-001", "by": "owner:4f09ae", "reason": "A standing directive (kit rule 15), in I-004's scope.", "at": "2026-12-22T02:00:09Z"}
 {"event": "status", "id": "B-101", "status": "ready", "from": "proposed", "by": "owner:4f09ae", "reason": "Check fails today and nothing blocks it.", "at": "2026-12-22T02:00:10Z"}
+{"event": "edit", "id": "B-110", "changes": {"after": ["B-094"]}, "by": "owner:4f09ae", "reason": "Cannot land while main holds an untracked copy of the same scout folder; B-094 removes it.", "at": "2026-12-22T02:00:11Z"}
