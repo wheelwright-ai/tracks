@@ -813,3 +813,4 @@
 {"event": "claim", "id": "B-135", "by": "owner:4f09ae", "lease": 240.0, "until": "2026-12-22T05:44:05Z", "renew": false, "at": "2026-12-22T01:44:05Z"}
 {"event": "status", "id": "B-135", "status": "ready", "from": "proposed", "by": "owner:4f09ae", "reason": "owner decision D-2026-12-20-61 asks for it", "at": "2026-12-22T01:44:12Z"}
 {"event": "status", "id": "B-135", "status": "doing", "from": "ready", "by": "owner:4f09ae", "reason": "hub is waiting on it", "at": "2026-12-22T01:44:13Z"}
+{"event": "status", "id": "B-135", "status": "checking", "from": "doing", "by": "owner:4f09ae", "reason": "built; proven in a throwaway clone with seeded caches, waits a separate checker", "at": "2026-12-22T01:45:32Z"}

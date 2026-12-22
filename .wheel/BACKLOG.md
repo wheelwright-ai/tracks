@@ -7,7 +7,7 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 1 | B-089 | TRAX | Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking | 2/1 | I-004 |
 | 2 | B-015 | TRAX | Tracks MCP server (stdio, Python stdlib only) with a validate_track tool | autopilot | proposed | 5/3 | - |
 | 3 | B-082 | TRAX | README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready | 4/1 | I-001 |
-| 4 | B-135 | TRAX | Run-all test passes with cache folders already in the tree (tests/no_litter.sh) | autopilot | doing | 3/1 | I-004 |
+| 4 | B-135 | TRAX | Run-all test passes with cache folders already in the tree (tests/no_litter.sh) | autopilot | checking | 3/1 | I-004 |
 | 5 | B-118 | TRAX | Make the baseline promise kit pass again | owner | blocked | 3/2 | I-001 |
 | 6 | B-124 | TRAX | Red check scout:worktree-no-uncommitted: failed: c1: 1 line(s), more than 0 | autopilot | proposed | 3/2 | - |
 | 7 | B-110 | TRAX | Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready | 4/2 | I-004 |
