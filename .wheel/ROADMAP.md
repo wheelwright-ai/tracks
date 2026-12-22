@@ -62,7 +62,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 ### I-004 Keep tracks healthy and current
 
-*19 of 26 lugs done (6 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
+*19 of 27 lugs done (6 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
 
 - **Outcome:** The project's own checks are trustworthy: tests and CI pass on a clean clone, known security gaps are closed, old uncommitted work is landed or retired, and its tooling follows the wheel's standing directives.
 - **Why now:** The advisors' first sweep found broken CI, failing tests, security gaps and stale work that make every other result harder to trust.
@@ -77,6 +77,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 3 | B-135 Run-all test passes with cache folders already in the tree (tests/no_litter.sh) | autopilot | checking (claimed by owner:4f09ae) |
 | 4 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
 | 5 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | ready |
+| 6 | B-031 Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | ready |
 | 7 | B-101 Add a favicon to your web pages (kit rule 15) | autopilot | ready |
 | 10 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | ready |
 | 14 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
@@ -143,7 +144,7 @@ The wheel's own sessions and wake-ups run on Tracks.
 
 ### I-003 The wheel's own sessions pick up from their last track
 
-*2 of 3 lugs done · active · owner sign-off: signed off by owner on 2026-11-08*
+*2 of 2 lugs done · done · owner sign-off: signed off by owner on 2026-11-08*
 
 - **Outcome:** A new session in a wheel project opens with the last session's open items and decisions from its track, and ideas stranded in old tracks are listed as lug candidates.
 - **Why now:** Using Tracks ourselves is the proof it is worth using; the wheel's wake-ups still read other records, and old tracks hold ideas no one picked up.
@@ -152,9 +153,6 @@ The wheel's own sessions and wake-ups run on Tracks.
 - **Done when:** In a test project a session start prints the last track's open items and decisions, covered by a fixture test; a script over sample tracks lists open ideas with their track and line and writes nothing.
 - **Measure:** no measure
 
-| rank | lug | kind | status |
-|---:|---|---|---|
-| 6 | B-031 Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | autopilot | ready |
 - Done: B-005 A new session in a project opens from the last session's track, 2026-11-09 (wake-f95d17/checker)
 - Done: B-006 Find stranded ideas in old tracks and offer them as backlog candidates, 2026-11-09 (wake-8f6ad2/checker)
 
