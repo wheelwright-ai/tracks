@@ -8,7 +8,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 ### I-001 Start here: the current prompt, a sample track and a way to check your own
 
-*12 of 21 lugs done (6 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
+*12 of 20 lugs done (7 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
 
 - **Outcome:** Someone new opens the Tracks README, copies the current recommended prompt, sees a sample track, and checks their own track file in a few steps.
 - **Why now:** Anyone can use it is the product goal, but the lab's v4.0.0 prompt written on 10-28 is still not in the library and there is no single place to start.
@@ -27,7 +27,6 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 25 | B-094 Make the baseline promise main pass again | you | blocked |
 | 26 | B-111 Make the baseline promise kit pass again | you | blocked |
 | 27 | B-113 Make the baseline promise kit pass again | you | blocked |
-| 28 | B-114 Make the baseline promise kit_files pass again | you | ready |
 - Done: B-001 Start here: one page with the recommended prompt, a sample track and how to check your own file, 2026-11-09 (wake-f95d17/checker)
 - Done: B-002 Publish v4.0.0 to the library as the latest prompt, marked provisional until track-prompt-lab's bench names a winner, 2026-11-09 (wake-f95d17/checker)
 - Done: B-083 Start-here walkthrough test: every relative link in README.md and prompts/README.md resolves and the Start here commands run, wired into the runner, 2026-11-29 (wake-5273c9/checker)
@@ -46,6 +45,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 - Dropped: B-125 Make the baseline promise kit pass again, 2026-12-22 (hub:backlog-review)
 - Dropped: B-032 Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs, 2026-12-22 (owner:4f09ae)
 - Dropped: B-092 Unstick I-001 Start here: the current prompt, a sample track and a way to check your own: no lug has moved in 5 days, 2026-12-22 (owner:4f09ae)
+- Dropped: B-114 Make the baseline promise kit_files pass again, 2026-12-22 (owner:4f09ae)
 
 ### I-002 The format holds: spec, validator and viewer agree
 
@@ -82,8 +82,8 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 7 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
 | 20 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
 | 24 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
-| 29 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
-| 30 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
+| 28 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
+| 29 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
 - Done: B-007 Add a small validator test run that checks every sample against the spec, 2026-11-09 (wake-f95d17/checker)
 - Done: B-010 Decide the fate of .claude/.deploy-quarantine/hooks (9 hook files, not gitignored), 2026-11-12 (wake-3e8b53/checker)
 - Done: B-008 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files, 2026-11-12 (wake-3e8b53/checker)
@@ -160,6 +160,7 @@ No initiative yet.
 
 ## Completed history
 
+- 2026-12-22 · B-114 Make the baseline promise kit_files pass again · dropped by owner:4f09ae (Cleared: watchman run --only baseline:kit_files shows no red for kit_files on 2026-12-21; nothing left to build.)
 - 2026-12-22 · B-092 Unstick I-001 Start here: the current prompt, a sample track and a way to check your own: no lug has moved in 5 days · dropped by owner:4f09ae (The watchman finding it was filed for no longer holds (watchman.py cleared exits 0, 2026-12-21).)
 - 2026-12-22 · B-117 Unstick I-004 Keep tracks healthy and current: no lug has moved in 5 days · dropped by owner:4f09ae (The watchman finding it was filed for no longer holds (watchman.py cleared exits 0, 2026-12-21).)
 - 2026-12-22 · B-032 Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs · dropped by owner:4f09ae (The watchman finding it was filed for no longer holds (watchman.py cleared exits 0, 2026-12-21).)
