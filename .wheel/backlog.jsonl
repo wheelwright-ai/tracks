@@ -823,3 +823,4 @@
 {"event": "status", "id": "B-092", "status": "dropped", "from": "proposed", "by": "owner:4f09ae", "reason": "The watchman finding it was filed for no longer holds (watchman.py cleared exits 0, 2026-12-21).", "at": "2026-12-22T01:59:56Z"}
 {"event": "status", "id": "B-117", "status": "dropped", "from": "proposed", "by": "owner:4f09ae", "reason": "The watchman finding it was filed for no longer holds (watchman.py cleared exits 0, 2026-12-21).", "at": "2026-12-22T01:59:56Z"}
 {"event": "status", "id": "B-114", "status": "dropped", "from": "ready", "by": "owner:4f09ae", "reason": "Cleared: watchman run --only baseline:kit_files shows no red for kit_files on 2026-12-21; nothing left to build.", "at": "2026-12-22T01:59:57Z"}
+{"event": "status", "id": "B-111", "status": "dropped", "from": "blocked", "by": "owner:4f09ae", "reason": "Overtaken: the v105 approval ask is stale, the kit is v119 and baseline:kit is not red.", "at": "2026-12-22T01:59:58Z"}
