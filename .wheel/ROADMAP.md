@@ -48,7 +48,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 ### I-002 The format holds: spec, validator and viewer agree
 
-*2 of 3 lugs done · active · owner sign-off: signed off by owner on 2026-11-08*
+*2 of 2 lugs done · done · owner sign-off: signed off by owner on 2026-11-08*
 
 - **Outcome:** Every rule in the format spec is checked by the validator, a broken file fails with the rule named, and any valid track opens in the viewer as a static page with no server.
 - **Why now:** A portable record is only portable if the spec and the tools agree; today the viewer needs serve.py and no test ties spec rules to validator checks.
@@ -57,15 +57,12 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 - **Done when:** A test maps each spec rule to a validator check, all samples pass and a broken fixture fails with its rule named; a browser test drops a sample track on the static viewer and sees its turns, decisions and open items with no server running.
 - **Measure:** no measure
 
-| rank | lug | kind | status |
-|---:|---|---|---|
-| 5 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | ready |
 - Done: B-004 The viewer opens any track file dropped on it, as a static page, 2026-11-08 (wake-4e0064/checker)
 - Done: B-003 Format spec and validator agree: every rule in the spec is checked, every sample passes, 2026-11-09 (wake-f95d17/checker)
 
 ### I-004 Keep tracks healthy and current
 
-*19 of 25 lugs done (6 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
+*19 of 26 lugs done (6 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
 
 - **Outcome:** The project's own checks are trustworthy: tests and CI pass on a clean clone, known security gaps are closed, old uncommitted work is landed or retired, and its tooling follows the wheel's standing directives.
 - **Why now:** The advisors' first sweep found broken CI, failing tests, security gaps and stale work that make every other result harder to trust.
@@ -79,6 +76,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 1 | B-089 Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking |
 | 3 | B-135 Run-all test passes with cache folders already in the tree (tests/no_litter.sh) | autopilot | checking (claimed by owner:4f09ae) |
 | 4 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
+| 5 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | autopilot | ready |
 | 7 | B-101 Add a favicon to your web pages (kit rule 15) | autopilot | ready |
 | 10 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | ready |
 | 14 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
