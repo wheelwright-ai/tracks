@@ -23,11 +23,11 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 5 | B-118 Make the baseline promise kit pass again | you | blocked |
 | 15 | B-101 Add a favicon to your web pages (kit rule 15) | autopilot | proposed |
 | 16 | B-108 Drop the junk 'Add a scout for:' lugs | autopilot | proposed |
-| 23 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
-| 26 | B-094 Make the baseline promise main pass again | you | blocked |
-| 27 | B-111 Make the baseline promise kit pass again | you | blocked |
-| 28 | B-113 Make the baseline promise kit pass again | you | blocked |
-| 29 | B-114 Make the baseline promise kit_files pass again | you | ready |
+| 22 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
+| 25 | B-094 Make the baseline promise main pass again | you | blocked |
+| 26 | B-111 Make the baseline promise kit pass again | you | blocked |
+| 27 | B-113 Make the baseline promise kit pass again | you | blocked |
+| 28 | B-114 Make the baseline promise kit_files pass again | you | ready |
 - Done: B-001 Start here: one page with the recommended prompt, a sample track and how to check your own file, 2026-11-09 (wake-f95d17/checker)
 - Done: B-002 Publish v4.0.0 to the library as the latest prompt, marked provisional until track-prompt-lab's bench names a winner, 2026-11-09 (wake-f95d17/checker)
 - Done: B-083 Start-here walkthrough test: every relative link in README.md and prompts/README.md resolves and the Start here commands run, wired into the runner, 2026-11-29 (wake-5273c9/checker)
@@ -66,7 +66,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 ### I-004 Keep tracks healthy and current
 
-*19 of 27 lugs done (3 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
+*19 of 26 lugs done (4 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
 
 - **Outcome:** The project's own checks are trustworthy: tests and CI pass on a clean clone, known security gaps are closed, old uncommitted work is landed or retired, and its tooling follows the wheel's standing directives.
 - **Why now:** The advisors' first sweep found broken CI, failing tests, security gaps and stale work that make every other result harder to trust.
@@ -81,10 +81,9 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 4 | B-135 Run-all test passes with cache folders already in the tree (tests/no_litter.sh) | autopilot | checking (claimed by owner:4f09ae) |
 | 7 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
 | 20 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
-| 21 | B-117 Unstick I-004 Keep tracks healthy and current: no lug has moved in 5 days | autopilot | proposed |
-| 25 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
-| 30 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
-| 31 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
+| 24 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
+| 29 | B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | you | blocked |
+| 30 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
 - Done: B-007 Add a small validator test run that checks every sample against the spec, 2026-11-09 (wake-f95d17/checker)
 - Done: B-010 Decide the fate of .claude/.deploy-quarantine/hooks (9 hook files, not gitignored), 2026-11-12 (wake-3e8b53/checker)
 - Done: B-008 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files, 2026-11-12 (wake-3e8b53/checker)
@@ -107,6 +106,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 - Dropped: B-021 Land ac69187 on main: untrack and gitignore scout status.json files, 2026-12-22 (hub:backlog-review)
 - Dropped: B-098 Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs, 2026-12-22 (owner:4f09ae)
 - Dropped: B-033 Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs, 2026-12-22 (owner:4f09ae)
+- Dropped: B-117 Unstick I-004 Keep tracks healthy and current: no lug has moved in 5 days, 2026-12-22 (owner:4f09ae)
 
 ## Goal 2: Use it ourselves
 
@@ -155,12 +155,13 @@ No initiative yet.
 | 17 | B-025 Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | proposed | - |
 | 18 | B-016 MCP server serves the format itself: get_spec, get_prompt and track_open_items tools | autopilot | proposed | - |
 | 19 | B-027 README: replace 'Coming Soon — MCP Integration' with real setup steps that a test follows | autopilot | proposed | - |
-| 22 | B-026 MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | proposed | - |
-| 24 | B-018 Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | - |
+| 21 | B-026 MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | proposed | - |
+| 23 | B-018 Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | - |
 
 ## Completed history
 
 - 2026-12-22 · B-092 Unstick I-001 Start here: the current prompt, a sample track and a way to check your own: no lug has moved in 5 days · dropped by owner:4f09ae (The watchman finding it was filed for no longer holds (watchman.py cleared exits 0, 2026-12-21).)
+- 2026-12-22 · B-117 Unstick I-004 Keep tracks healthy and current: no lug has moved in 5 days · dropped by owner:4f09ae (The watchman finding it was filed for no longer holds (watchman.py cleared exits 0, 2026-12-21).)
 - 2026-12-22 · B-032 Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs · dropped by owner:4f09ae (The watchman finding it was filed for no longer holds (watchman.py cleared exits 0, 2026-12-21).)
 - 2026-12-22 · B-033 Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs · dropped by owner:4f09ae (The watchman finding it was filed for no longer holds (watchman.py cleared exits 0, 2026-12-21).)
 - 2026-12-22 · B-098 Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs · dropped by owner:4f09ae (Superseded by B-110, which commits the same scout with the regex rewritten so no allowlist entry is needed from the owner.)
