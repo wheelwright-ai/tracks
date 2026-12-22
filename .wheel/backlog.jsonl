@@ -814,3 +814,4 @@
 {"event": "status", "id": "B-135", "status": "ready", "from": "proposed", "by": "owner:4f09ae", "reason": "owner decision D-2026-12-20-61 asks for it", "at": "2026-12-22T01:44:12Z"}
 {"event": "status", "id": "B-135", "status": "doing", "from": "ready", "by": "owner:4f09ae", "reason": "hub is waiting on it", "at": "2026-12-22T01:44:13Z"}
 {"event": "status", "id": "B-135", "status": "checking", "from": "doing", "by": "owner:4f09ae", "reason": "built; proven in a throwaway clone with seeded caches, waits a separate checker", "at": "2026-12-22T01:45:32Z"}
+{"event": "status", "id": "B-114", "status": "ready", "from": "blocked", "by": "owner:4f09ae", "reason": "The v105 approval ask is overtaken: the kit is at v119 here and baseline:kit passes. What remains is 3 installed kit files differing (kit_files red), which is not an owner approval.", "at": "2026-12-22T01:47:02Z"}

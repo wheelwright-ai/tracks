@@ -29,7 +29,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 29 | B-094 Make the baseline promise main pass again | you | blocked |
 | 30 | B-111 Make the baseline promise kit pass again | you | blocked |
 | 31 | B-113 Make the baseline promise kit pass again | you | blocked |
-| 32 | B-114 Make the baseline promise kit_files pass again | you | blocked |
+| 32 | B-114 Make the baseline promise kit_files pass again | you | ready |
 - Done: B-001 Start here: one page with the recommended prompt, a sample track and how to check your own file, 2026-11-09 (wake-f95d17/checker)
 - Done: B-002 Publish v4.0.0 to the library as the latest prompt, marked provisional until track-prompt-lab's bench names a winner, 2026-11-09 (wake-f95d17/checker)
 - Done: B-083 Start-here walkthrough test: every relative link in README.md and prompts/README.md resolves and the Start here commands run, wired into the runner, 2026-11-29 (wake-5273c9/checker)

@@ -35,7 +35,7 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 29 | B-094 | TRAX | Make the baseline promise main pass again | owner | blocked | 3/2 | I-001 |
 | 30 | B-111 | TRAX | Make the baseline promise kit pass again | owner | blocked | 3/2 | I-001 |
 | 31 | B-113 | TRAX | Make the baseline promise kit pass again | owner | blocked | 3/2 | I-001 |
-| 32 | B-114 | TRAX | Make the baseline promise kit_files pass again | owner | blocked | 3/2 | I-001 |
+| 32 | B-114 | TRAX | Make the baseline promise kit_files pass again | owner | ready | 3/2 | I-001 |
 | 33 | B-098 | TRAX | Land the untracked no-secret-shapes-in-tree scout so the main checkout is clean and the secret scan actually runs | owner | blocked | 4/1 | I-004 |
 | 34 | B-009 | TRAX | Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | owner | blocked | 3/1 | I-004 |
 | 35 | B-020 | TRAX | Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | owner | blocked | 3/2 | I-004 |
