@@ -827,3 +827,4 @@
 {"event": "status", "id": "B-113", "status": "dropped", "from": "blocked", "by": "owner:4f09ae", "reason": "Overtaken: the v105 approval ask is stale, the kit is v119 and baseline:kit is not red.", "at": "2026-12-22T01:59:58Z"}
 {"event": "status", "id": "B-118", "status": "dropped", "from": "blocked", "by": "owner:4f09ae", "reason": "Overtaken: the v105 approval ask is stale, the kit is v119 and baseline:kit is not red.", "at": "2026-12-22T01:59:59Z"}
 {"event": "status", "id": "B-108", "status": "dropped", "from": "proposed", "by": "owner:4f09ae", "reason": "Stale: no open 'Add a scout for:' junk lug remains.", "at": "2026-12-22T02:00:00Z"}
+{"event": "status", "id": "B-015", "status": "dropped", "from": "proposed", "by": "owner:4f09ae", "reason": "Done by B-100: tools/mcp_server.py has validate_track, proven by tests/mcp_server.sh.", "at": "2026-12-22T02:00:00Z"}
