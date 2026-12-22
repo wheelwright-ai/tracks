@@ -66,7 +66,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 ### I-004 Keep tracks healthy and current
 
-*19 of 25 lugs done (5 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
+*19 of 24 lugs done (6 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
 
 - **Outcome:** The project's own checks are trustworthy: tests and CI pass on a clean clone, known security gaps are closed, old uncommitted work is landed or retired, and its tooling follows the wheel's standing directives.
 - **Why now:** The advisors' first sweep found broken CI, failing tests, security gaps and stale work that make every other result harder to trust.
@@ -82,7 +82,6 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 5 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
 | 16 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | proposed |
 | 20 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
-| 22 | B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | you | blocked |
 - Done: B-007 Add a small validator test run that checks every sample against the spec, 2026-11-09 (wake-f95d17/checker)
 - Done: B-010 Decide the fate of .claude/.deploy-quarantine/hooks (9 hook files, not gitignored), 2026-11-12 (wake-3e8b53/checker)
 - Done: B-008 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files, 2026-11-12 (wake-3e8b53/checker)
@@ -107,6 +106,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 - Dropped: B-033 Refill I-004 Keep tracks healthy and current: signed off with no ready lug, the planner writes the next lugs, 2026-12-22 (owner:4f09ae)
 - Dropped: B-117 Unstick I-004 Keep tracks healthy and current: no lug has moved in 5 days, 2026-12-22 (owner:4f09ae)
 - Dropped: B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11, 2026-12-22 (owner:4f09ae)
+- Dropped: B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files, 2026-12-22 (owner:4f09ae)
 
 ## Goal 2: Use it ourselves
 
@@ -158,6 +158,7 @@ No initiative yet.
 
 ## Completed history
 
+- 2026-12-22 · B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files · dropped by owner:4f09ae (Duplicate of B-094: the only thing uncommitted in main is the untracked scout folder that B-094 asks the owner about.)
 - 2026-12-22 · B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11 · dropped by owner:4f09ae (Duplicate of B-094: the only thing uncommitted in main is the untracked scout folder that B-094 asks the owner about.)
 - 2026-12-22 · B-027 README: replace 'Coming Soon — MCP Integration' with real setup steps that a test follows · dropped by owner:4f09ae (Done by B-100: README has the MCP server section with setup steps; no 'Coming Soon' text remains.)
 - 2026-12-22 · B-015 Tracks MCP server (stdio, Python stdlib only) with a validate_track tool · dropped by owner:4f09ae (Done by B-100: tools/mcp_server.py has validate_track, proven by tests/mcp_server.sh.)
