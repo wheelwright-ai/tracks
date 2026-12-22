@@ -123,14 +123,14 @@ No lugs yet.
 
 ### I-006 Any model can save and check a track
 
-*0 of 0 lugs done · proposed · owner sign-off: pending*
+*0 of 0 lugs done · proposed, closed 2026-12-22 · owner sign-off: pending*
 
 - **Outcome:** A model connected to Tracks reads the format, checks a track and, if the owner agrees, saves one, without copy and paste.
 - **Why now:** The stdio server can only check and read; these lugs sit outside every signed initiative's scope.
 - **In scope:** get_spec and track_open_items tools; validator --json; a save_track tool; the owner's connector decision.
 - **Not in scope:** A hosted service and new prompt research.
 - **Done when:** Each linked lug is done or dropped with a reason, and bash tests/run_all.sh exits 0.
-- **Measure:** no measure
+- **Measure:** no measure (no meter: Duplicate, nothing shipped.)
 
 No lugs yet.
 
@@ -263,6 +263,7 @@ No initiative yet.
 - 2026-12-22 · B-036 Add a scout for: security tests · dropped by hub:backlog-review (backlog cleanup on the owner's yes, 2026-12-21: junk: hub message m-20261204T063345Z asks to drop every open scout-proposal lug (hub B-942); tracked here as B-108)
 - 2026-12-22 · B-037 Add a scout for: last session · dropped by hub:backlog-review (backlog cleanup on the owner's yes, 2026-12-21: junk: hub message m-20261204T063345Z asks to drop every open scout-proposal lug (hub B-942); tracked here as B-108)
 - 2026-12-22 · B-019 Remove the GitNexus block (<!-- gitnexus:start --> to <!-- gitnexus:end -->) from CLAUDE.md and AGENTS.md · dropped by hub:backlog-review (backlog cleanup on the owner's yes, 2026-12-21: stale: grep -ci gitnexus CLAUDE.md AGENTS.md prints 0 for both)
+- 2026-12-22 · I-006 Any model can save and check a track · initiative closed by owner:4f09ae (Duplicate of I-005, filed twice by mistake in this session.)
 - 2026-12-11 · B-115 Env Template Says Where Keys Live · done by wake-dd3c35/checker
 - 2026-12-11 · B-122 MCP second slice: a get_prompt tool that returns the latest prompt text (the row marked latest in prompts/README.md, today v4.0.0) and a list_samples tool that names the sample tracks, both driven ove · done by wake-482958/checker
 - 2026-12-11 · B-119 Bare pytest leaves no litter: add repo pytest config so a plain pytest run writes no __pycache__ or .pytest_cache, remove the tests/__pycache__ that came back, and make the suite green again · done by wake-482958/checker
