@@ -25,8 +25,7 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 19 | B-018 | TRAX | Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | 4/1 | - |
 | 20 | B-035 | TRAX | Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-004 |
 | 21 | B-094 | TRAX | Make the baseline promise main pass again | owner | blocked | 3/2 | I-001 |
-| 22 | B-009 | TRAX | Triage the uncommitted file in the main checkout that has been open since 2026-11-11 | owner | blocked | 3/1 | I-004 |
-| 23 | B-020 | TRAX | Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | owner | blocked | 3/2 | I-004 |
+| 22 | B-020 | TRAX | Scout worktree-no-uncommitted broke: git status shows no changed or untracked files | owner | blocked | 3/2 | I-004 |
 
 ## Recently done
 
