@@ -146,7 +146,7 @@ No initiative yet.
 | rank | lug | kind | status | goal |
 |---:|---|---|---|---|
 | 8 | B-025 Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | proposed | - |
-| 9 | B-016 MCP server serves the format itself: get_spec, get_prompt and track_open_items tools | autopilot | proposed | - |
+| 9 | B-016 MCP server serves the format itself: get_spec and track_open_items tools | autopilot | proposed | - |
 | 11 | B-026 MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | proposed | - |
 | 13 | B-018 Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | - |
 
