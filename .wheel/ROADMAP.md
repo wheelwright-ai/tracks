@@ -108,6 +108,19 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 - Dropped: B-009 Triage the uncommitted file in the main checkout that has been open since 2026-11-11, 2026-12-22 (owner:4f09ae)
 - Dropped: B-020 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files, 2026-12-22 (owner:4f09ae)
 
+### I-005 Any model can save and check a track
+
+*0 of 0 lugs done · proposed · owner sign-off: pending*
+
+- **Outcome:** A model connected to Tracks reads the format, checks a track and, if the owner agrees, saves one, without copy and paste.
+- **Why now:** The stdio server can only check and read; these lugs sit outside every signed initiative's scope.
+- **In scope:** get_spec and track_open_items tools; validator --json; a save_track tool; the owner's connector decision.
+- **Not in scope:** A hosted service and new prompt research.
+- **Done when:** Each linked lug is done or dropped with a reason, and bash tests/run_all.sh exits 0.
+- **Measure:** no measure
+
+No lugs yet.
+
 ## Goal 2: Use it ourselves
 
 The wheel's own sessions and wake-ups run on Tracks.
