@@ -109,7 +109,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 ### I-005 Any model can save and check a track
 
-*0 of 4 lugs done · proposed · owner sign-off: pending*
+*0 of 4 lugs done · proposed · owner sign-off: signed off by the owner (chat, answered A to the five yardsticks, 2026-12-22 12:20 PST) on 2026-12-22*
 
 - **Outcome:** A model connected to Tracks reads the format, checks a track and, if the owner agrees, saves one, without copy and paste.
 - **Why now:** The stdio server can only check and read; these lugs sit outside every signed initiative's scope.
