@@ -360,6 +360,8 @@ def apply(st, ev):
         items[iid]["tier"] = ev.get("tier") if ev.get("tier") in TIERS else None
         items[iid]["class"] = ev.get("class") if ev.get("class") in CLASSES else None
         items[iid]["urgency_set"] = bool(ev.get("urgency"))  # lint wants an explicit tag on every open lug
+        if ev.get("demoted"):   # B-1509: intake made it an owner lug only because it had no runnable check
+            items[iid]["demoted"] = True
         items[iid].update(status=ev.get("status", "proposed"), added=ev.get("at"), updated=ev.get("at"), closed=None,
                           initiative=ev.get("initiative"), claim=None, history=[ev])
         order.insert(min(max(int(ev.get("rank") or len(order) + 1), 1) - 1, len(order)), iid)
@@ -757,6 +759,8 @@ def do_add(root, a):
             ev["tier"] = a.tier
         if gain:
             ev["gain"] = gain
+        if getattr(a, "demoted", False):
+            ev["demoted"] = True
         if anchor:
             ev["anchor"] = anchor
             ev["position"] = "above" if a.above else "below"
@@ -3117,6 +3121,7 @@ def build_parser(prog="backlog.py"):
     s.add_argument("--above")
     s.add_argument("--below")
     s.add_argument("--status")
+    s.add_argument("--demoted", action="store_true", help="B-1509, set by intake: an owner lug only for lack of a runnable check")
     s.add_argument("--urgency", help="next_session | whenever (default)")
     s.add_argument("--class", dest="klass", help="build | maintain (derived from the initiative when not given)")
     s.add_argument("--tier", help="B-1368: haiku | sonnet, the model that builds it; set it on every lug (haiku needs named files and a runnable check)")

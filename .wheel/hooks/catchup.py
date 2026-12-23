@@ -342,10 +342,17 @@ def lug_moves(root, since):
         status = it.get("status")
         if status in ("done", "checking", "blocked"):
             out[status].append(iid)
-    # new open lugs: the owner's own (kind owner, or due by the next session) by name, the rest (auto-filed) as a count
+    # new open lugs: the owner's own (kind owner, or due by the next session) by name, the rest (auto-filed) as a count;
+    # one intake demoted for lack of a runnable check and nobody has placed yet (proposed) counts as auto-filed too, unless
+    # it is due by the next session. Only the explicit mark folds: a lug without it is named
     fresh = [i for i in out["added"] if (items.get(i) or {}).get("status") not in ("done", "dropped")]
-    out["added"] = [i for i in fresh if (items.get(i) or {}).get("kind") == "owner" or
-                    (items.get(i) or {}).get("urgency") == "next_session"]
+    def named(it):
+        if it.get("urgency") == "next_session":
+            return True
+        unplaced = it.get("status") == "proposed" and it.get("demoted") is True
+        return it.get("kind") == "owner" and not unplaced
+
+    out["added"] = [i for i in fresh if named(items.get(i) or {})]
     out["added_other"] = len(fresh) - len(out["added"])
     # items to review: owner-kind lugs waiting on a check, and anything blocked, whenever it moved
     for iid, it in items.items():
