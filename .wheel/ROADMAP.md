@@ -179,7 +179,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 107 | B-238 Checked Grooming List To Review | you | proposed |
 | 108 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | you | blocked |
 | 109 | B-031 Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | you | blocked |
-| 110 | B-101 Add a favicon to your web pages (kit rule 15) | autopilot | ready |
+| 110 | B-101 Add a favicon to your web pages (kit rule 15) | autopilot | checking (claimed by wake-0a4644/builder) |
 | 113 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | ready |
 | 117 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
 - Done: B-007 Add a small validator test run that checks every sample against the spec, 2026-11-09 (wake-f95d17/checker)

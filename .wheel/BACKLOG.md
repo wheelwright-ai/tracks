@@ -113,7 +113,7 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 107 | B-238 | TRAX | Checked Grooming List To Review | owner | proposed | 3/2 | I-004 |
 | 108 | B-030 | TRAX | Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | owner | blocked | 2/1 | I-004 |
 | 109 | B-031 | TRAX | Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | owner | blocked | 2/1 | I-004 |
-| 110 | B-101 | TRAX | Add a favicon to your web pages (kit rule 15) | autopilot | ready | 3/2 | I-004 |
+| 110 | B-101 | TRAX | Add a favicon to your web pages (kit rule 15) | autopilot | checking | 3/2 | I-004 |
 | 111 | B-025 | TRAX | Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | ready | 3/1 | I-005 |
 | 112 | B-016 | TRAX | MCP server serves the format itself: get_spec and track_open_items tools | autopilot | ready | 4/2 | I-005 |
 | 113 | B-091 | TRAX | Check 1 lug stuck in checking: B-089 | autopilot | ready | 3/1 | I-004 |
