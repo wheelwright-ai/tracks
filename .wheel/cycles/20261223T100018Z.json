@@ -1,0 +1,497 @@
+{
+ "spoke": "tracks",
+ "wake_id": "w-20261223T100003-tracks",
+ "started": "2026-12-23T10:00:18Z",
+ "ended": "2026-12-23T10:15:04Z",
+ "tokens_used": 221805,
+ "lugs_done": [
+  "B-135",
+  "B-101",
+  "B-025"
+ ],
+ "lugs_blocked": [
+  "B-030",
+  "B-031"
+ ],
+ "owner_needs": [
+  "B-030: Decide whether to close the initiative 'The format holds: spec, validator and viewer agree' in the tracks project. Its done-when is met, and closing it lets the close lug pass.",
+  "B-031: Decide whether to close I-003 now (its done-when is met) or name what is left."
+ ],
+ "budget_request": null,
+ "advisors_run": [
+  "health",
+  "watchman",
+  "expediter"
+ ],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20261223T100018Z.json",
+ "live": false,
+ "branch": "wheel/2026-12-23-0a4644",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2026-12-23-0a4644",
+ "advisor_findings": [
+  {
+   "advisor": "health",
+   "result": "nothing",
+   "summary": "The latest CI run (51262628223, tests failure on main, 2026-12-23T06:07Z) fails at no_litter.sh (exit 1) after 'pytest failed in copy'. That is the cache-folder litter check that B-135 is still open to fix. The 2 uncommitted files are in the main checkout and are covered by B-138. This worktree is clean.",
+   "proposals": [],
+   "tokens": 8103,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-135",
+    "B-138"
+   ]
+  },
+  {
+   "advisor": "watchman",
+   "result": "finding",
+   "summary": "Main's CI `tests` run has failed 5 pushes in a row (runs 50931897516 to 51262628223, latest 2026-12-23T06:07Z). The cause in the latest log is tests/no_litter.sh: its pytest step fails with 'No module named pytest' on the CI Python, and the run exits 1. This differs from B-135, which is about cache folders in the tree. I could not run tools/watchman.py (not on the read-only list), so this rests on the CI logs and the scout directory listing only.",
+   "proposals": [
+    "Fix the red main CI: make the tests workflow install pytest, or have tests/no_litter.sh skip with a clear message when pytest is absent, so the 5 failing main runs go green"
+   ],
+   "tokens": 12789,
+   "cadence_doubled": false
+  },
+  {
+   "advisor": "expediter",
+   "result": "nothing",
+   "summary": "nothing new: still open as B-135, B-138, B-110, B-082, B-089. Demand by capacity from the 6 ready and 6 proposed build and maintain lugs: 3 haiku-level (B-101 favicon, B-030 and B-031 close checks, which need only a done-when check); the rest are sonnet-level (B-135, B-110, B-082, B-138, B-139). The latest CI run on main (51262628223, 2026-12-23T06:07Z) failed only at tests/no_litter.sh, which B-135 already covers, and the overwatch's 2 uncommitted files are covered by B-138. The 3 haiku lugs ar",
+   "proposals": [],
+   "tokens": 10940,
+   "cadence_doubled": true,
+   "covered_by": [
+    "B-135",
+    "B-138",
+    "B-110",
+    "B-082",
+    "B-089"
+   ]
+  }
+ ],
+ "lugs": [
+  {
+   "id": "B-030",
+   "title": "Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "needs_owner",
+     "summary": "No code change: I-002's done-when is met (validate_rules.sh and viewer_drop.py both exit 0); the close check still holds until the owner closes the initiative, which I did not do.",
+     "build_tokens": 32248,
+     "builder_model": "claude-haiku-5-5",
+     "no_code": "No file change: the remaining step is the owner's close of the initiative in the lug store, which the check proves without a code edit."
+    }
+   ],
+   "result": "owner",
+   "tier": "sonnet",
+   "reason": "Decide whether to close the initiative 'The format holds: spec, validator and viewer agree' in the tracks project. Its done-when is met, and closing it lets the close lug pass.",
+   "kept_branch": null
+  },
+  {
+   "id": "B-135",
+   "title": "Run-all test passes with cache folders already in the tree (tests/no_litter.sh)",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "summary": "No new code: B-135 fix dc32e1a (no_litter.sh skips pre-existing caches) is already on main; both checks pass with cache folders present, falsifier confirmed.",
+     "build_tokens": 30155,
+     "builder_model": "claude-haiku-5-5",
+     "no_code": "The fix is already committed as dc32e1a and merged to main. no_litter.sh skips caches already in the tree and still fails when a run writes one. Both checks pass with caches present, so there is no fi",
+     "check": "pass",
+     "evidence": "In this worktree, `bash tests/no_litter.sh` exited 0 ('no_litter: clean') and `/usr/bin/python3 -B -m pytest -q -p no:cacheprovider -k test_run_all_exits_zero` exited 0 (1 passed, 6 deselected). The worktree showed no cache folders, so I repeated both in a throwaway clone at 9501826, seeded with .pytest_cache and __pycache__ at the root and __pycache__ under tests, tools and .wheel/hooks. Both exited 0 and the seeded files survived. When a check in that clone was altered to write tests/__pycache__, no_litter.sh exited 1 with 'LITTER after run', so it still catches new litter. The clone was rem",
+     "ran": [
+      {
+       "cmd": "cat tests/no_litter.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "git log --oneline -8 --stat",
+       "exit": 0
+      },
+      {
+       "cmd": "grep -rn \"no_litter\\|test_run_all_exits_zero\\|B-135\" --include=*.py --include=*.sh --include=*.jsonl --include=*.md .",
+       "exit": 0
+      },
+      {
+       "cmd": "ls -a . tests tools",
+       "exit": 0
+      },
+      {
+       "cmd": "git log -3 --format=\"%h %ad %s\" -p -- tests/no_litter.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "cat tests/test_run_all.py tests/run_all.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "bash tests/no_litter.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "/usr/bin/python3 -B -m pytest -q -p no:cacheprovider -k test_run_all_exits_zero",
+       "exit": 0
+      },
+      {
+       "cmd": "python3 -B -c '\nimport os,subprocess,tempfile,shutil\nd=tempfile.mkdtemp(); c=os.path.join(d,\"c\")\ndef run(*a):\n    r=subprocess.run(a,cwd=c,capture_output=True,t",
+       "exit": 0
+      }
+     ],
+     "check_tokens": 17110,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-135-20261223T100843Z-4175795.verdict.json",
+     "checker_model": "sonnet",
+     "tests": "pass"
+    }
+   ],
+   "result": "done",
+   "tier": "haiku",
+   "reason": null
+  },
+  {
+   "id": "B-031",
+   "title": "Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "needs_owner",
+     "summary": "No code change: I-003's done-when is met (B-005 and B-006 done, both fixture tests pass), but the B-031 check still fails because I-003 is open; closing it needs a lug-store write I may not make.",
+     "build_tokens": 32616,
+     "builder_model": "claude-haiku-5-5",
+     "no_code": "The done-when is already met by B-005 and B-006, which are done with passing tests; the only missing step is closing I-003 in the lug store, which is outside my rules."
+    }
+   ],
+   "result": "owner",
+   "tier": "sonnet",
+   "reason": "Decide whether to close I-003 now (its done-when is met) or name what is left.",
+   "kept_branch": null
+  },
+  {
+   "id": "B-101",
+   "title": "Add a favicon to your web pages (kit rule 15)",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "summary": "Added an inline SVG rel=\"icon\" favicon link to viewer/index.html (commit 3119dd4, names B-101); grep check and viewer_drop.py pass, run_all.sh ALL PASS.",
+     "build_tokens": 17761,
+     "builder_model": "claude-haiku-5-5",
+     "check": "pass",
+     "evidence": "`grep -q 'rel=\"icon\"' viewer/index.html` exited 0. `python3 -B tests/viewer_drop.py` exited 0 and printed 'PASS: dropped coding-session.jsonl: 10 turns, 9 decisions, 8 open items shown'. Commit 3119dd4 changes only viewer/index.html (+5 lines), adding an inline SVG data-URI icon link inside head. I saw no known trap broken in that diff or commit message. Not checked: how the icon renders in a real browser tab, ledger row file lists and usage fields, and the tests/run_all.sh claim in the commit message.",
+     "ran": [
+      {
+       "cmd": "grep -q 'rel=\"icon\"' viewer/index.html",
+       "exit": 0
+      },
+      {
+       "cmd": "python3 -B tests/viewer_drop.py",
+       "exit": 0
+      },
+      {
+       "cmd": "git show --stat HEAD",
+       "exit": 0
+      },
+      {
+       "cmd": "git show HEAD -- viewer/index.html",
+       "exit": 0
+      }
+     ],
+     "check_tokens": 6827,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-101-20261223T101118Z-70011.verdict.json",
+     "checker_model": "sonnet",
+     "tests": "pass"
+    }
+   ],
+   "result": "done",
+   "tier": "haiku",
+   "reason": null
+  },
+  {
+   "id": "B-025",
+   "title": "Validator --json output: one machine-readable result per problem with rule id, line and message",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "summary": "Added tools/validate_track.py --json (one JSON object with ok, files and per-problem file/line/rule/message/fix), a new tests/validate_json.sh that proves it on a valid sample and the R05 fixture, and wired it into run_all.sh; run_all passes.",
+     "build_tokens": 40606,
+     "builder_model": "claude-haiku-5-5",
+     "check": "pass",
+     "evidence": "I ran `bash tests/validate_json.sh`: exit 0, PASS. I ran `bash tests/run_all.sh`: exit 0, ALL PASS, including validate_json.sh. The test script runs tools/validate_track.py --json on samples/coding-session.jsonl and asserts exit 0, ok true and empty problems. It runs the same on tests/fixtures/R05-broken.jsonl and asserts non-zero exit, ok false, and a parsed R05 problem with an integer line of at least 1. It sets PYTHONDONTWRITEBYTECODE=1 and uses python3 -B. I saw no known-trap breakage in the code and test I read; ledger rows and usage fields (F-005, F-007) were not checked.",
+     "ran": [
+      {
+       "cmd": "bash tests/validate_json.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "bash tests/run_all.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "cat tests/validate_json.sh tests/run_all.sh tools/validate_track.py",
+       "exit": 0
+      },
+      {
+       "cmd": "git show --stat HEAD",
+       "exit": 0
+      }
+     ],
+     "check_tokens": 12650,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-025-20261223T101418Z-111651.verdict.json",
+     "checker_model": "sonnet",
+     "tests": "pass"
+    }
+   ],
+   "result": "done",
+   "tier": "sonnet",
+   "reason": null
+  }
+ ],
+ "merge": {
+  "state": "merged",
+  "text": "merged wheel/2026-12-23-0a4644 into main (tests pass)"
+ },
+ "complete": null,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [
+   "claude-haiku-5-5"
+  ],
+  "checker": [
+   "sonnet"
+  ]
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": [
+   {
+    "id": "B-135",
+    "outcome": "not-built",
+    "error": "Flint's answer did not pass: flint call failed: the forge job hub-flint-tracks-B-135-20261223T100334Z-a2 ended failed"
+   },
+   {
+    "id": "B-101",
+    "outcome": "not-built",
+    "error": "Flint's answer did not pass: flint call failed: the forge job hub-flint-tracks-B-101-20261223T100955Z-a2 ended failed"
+   },
+   {
+    "id": "B-025",
+    "outcome": "not-built",
+    "error": "Flint's answer did not pass: flint call failed: the forge job hub-flint-tracks-B-025-20261223T101207Z-a2 ended failed"
+   }
+  ]
+ },
+ "notes": [
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "1 stale checking lug(s) closed from a kept pass verdict: B-089 (B-414)",
+  "1 stale lug(s) back to ready: B-135",
+  "inbox: 3 message lug(s) reviewed",
+  "promoted judge-passed proposed lug(s) to ready: B-025, B-016, B-026",
+  "not buildable as written, skipped: B-082 (the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)), B-091 (waits on B-089, not done), B-110 (waits on B-094, not done)",
+  "test/dev env files linked (read in place): .env.dev",
+  "scouts that broke: worktree-count-bounded, worktree-no-uncommitted (inbox notices: 1)",
+  "B-135: Flint did not land it (not-built); the normal builder takes it",
+  "B-101: Flint did not land it (not-built); the normal builder takes it",
+  "B-025: Flint did not land it (not-built); the normal builder takes it",
+  "landed the harness records in main first",
+  "aligned reply sent to sender: m-20261223T101503Z-f94eba",
+  "worktree /home/mario/projects/tracks/.worktrees/wheel-2026-12-23-0a4644 removed (nothing new)"
+ ],
+ "error": null,
+ "reaped": [
+  "B-135"
+ ],
+ "inbox": [
+  {
+   "id": "m-20261222T024102Z-1eaff5",
+   "from": "hub-notes",
+   "subject": "The hub's watch: 4 finding(s) for tracks",
+   "asks": [],
+   "lugs": [
+    "B-136",
+    "B-137",
+    "B-138",
+    "B-139"
+   ]
+  },
+  {
+   "id": "m-20261222T054119Z-f6cf85",
+   "from": "watchman",
+   "subject": "Proposal: scouts for what the owner keeps asking (98 topics)",
+   "asks": [],
+   "lugs": [
+    "B-140",
+    "B-141",
+    "B-142",
+    "B-143",
+    "B-144",
+    "B-145",
+    "B-146",
+    "B-147",
+    "B-148",
+    "B-149",
+    "B-150",
+    "B-151",
+    "B-152",
+    "B-153",
+    "B-154",
+    "B-155",
+    "B-156",
+    "B-157",
+    "B-158",
+    "B-159",
+    "B-160",
+    "B-161",
+    "B-162",
+    "B-163",
+    "B-164",
+    "B-165",
+    "B-166",
+    "B-167",
+    "B-168",
+    "B-169",
+    "B-170",
+    "B-171",
+    "B-172",
+    "B-173",
+    "B-174",
+    "B-175",
+    "B-176",
+    "B-177",
+    "B-178",
+    "B-179",
+    "B-180",
+    "B-181",
+    "B-182",
+    "B-183",
+    "B-184",
+    "B-185",
+    "B-186",
+    "B-187",
+    "B-188",
+    "B-189",
+    "B-190",
+    "B-191",
+    "B-192",
+    "B-193",
+    "B-194",
+    "B-195",
+    "B-196",
+    "B-197",
+    "B-198",
+    "B-199",
+    "B-200",
+    "B-201",
+    "B-202",
+    "B-203",
+    "B-204",
+    "B-205",
+    "B-206",
+    "B-207",
+    "B-208",
+    "B-209",
+    "B-210",
+    "B-211",
+    "B-212",
+    "B-213",
+    "B-214",
+    "B-215",
+    "B-216",
+    "B-217",
+    "B-218",
+    "B-219",
+    "B-220",
+    "B-221",
+    "B-222",
+    "B-223",
+    "B-224",
+    "B-225",
+    "B-226",
+    "B-227",
+    "B-228",
+    "B-229",
+    "B-230",
+    "B-231",
+    "B-232",
+    "B-233",
+    "B-234",
+    "B-235",
+    "B-236",
+    "B-237"
+   ]
+  },
+  {
+   "id": "m-20261223T042409Z-629b9f",
+   "from": "hub",
+   "subject": "Checked Grooming List To Review",
+   "asks": [
+    "At your next session, review the checked list in this message and file or update lugs for what holds. Close nothing on the list alone."
+   ],
+   "lugs": [
+    "B-238"
+   ]
+  }
+ ],
+ "promoted": [
+  "B-025",
+  "B-016",
+  "B-026"
+ ],
+ "preflight": {
+  "B-082": "the check names commands a checker may not run (`sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`; `sed -n '/^## Start here/,/^## What is a Track/p' README.md | grep -q 'prompts...`)",
+  "B-110": "waits on B-094, not done",
+  "B-091": "waits on B-089, not done"
+ },
+ "dependencies": [],
+ "scouts": {
+  "rerun": 21,
+  "failed": [
+   "worktree-count-bounded",
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [
+   "m-20261223T100133Z-beade1"
+  ],
+  "cleared": [],
+  "notes": [
+   "scout worktree-count-bounded broke: notice m-20261223T100133Z-beade1 sent to the inbox"
+  ]
+ },
+ "owner_need_shapes": {
+  "B-030: Decide whether to close the initiative 'The format holds: spec, validator and viewer agree' in the tracks project. Its done-when is met, and closing it lets the close lug pass.": {
+   "question": "Close the tracks initiative 'The format holds: spec, validator and viewer agree' now that its done-when is met?",
+   "options": [
+    "Close it: the done-when is met and tests pass",
+    "Keep it open and name what is still missing"
+   ],
+   "recommend": 1,
+   "unblocks": "The close lug for this initiative cannot pass its check until you close it.",
+   "blocked": "The close lug for this initiative cannot pass its check until you close it.",
+   "cost": "About one minute of your time; no data lost."
+  },
+  "B-031: Decide whether to close I-003 now (its done-when is met) or name what is left.": {
+   "question": "Close the initiative 'The wheel's own sessions pick up from their last track' in the Tracks project now that its done-when is met?",
+   "options": [
+    "Close it now: both lugs done, tests pass",
+    "Keep it open and name what is still missing"
+   ],
+   "recommend": 1,
+   "unblocks": "B-031 (close I-003) stays red until you answer; nothing else waits",
+   "blocked": "B-031 (close I-003) stays red until you answer; nothing else waits",
+   "cost": "about 1 minute of review; no data lost"
+  }
+ },
+ "smoke": [
+  {
+   "state": "unreachable",
+   "url": "http://tracks.local/",
+   "status": null,
+   "reason": "nothing answers (the dev server is not running)",
+   "spoke": "tracks",
+   "before": "unreachable",
+   "text": "dev host unreachable"
+  }
+ ],
+ "worktree_removed": true
+}

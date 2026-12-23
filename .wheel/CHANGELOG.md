@@ -2,11 +2,17 @@
 
 What reached this project, newest on top: one line per change (kind · initiative · lug). The details, proof and commits live on the lug: `lug history B-NNN`. JSON for other tools: `lug changelog --json`. Generated from the lugs; do not edit by hand.
 
-## The latest week at a glance (7 days to 2026-12-11)
+## The latest week at a glance (7 days to 2026-12-23)
 
-- 12 changes: 7 new, 4 fixes, 1 upkeep
-- I-001 Start here: the current prompt, a sample track and a way to check your own: 8
-- I-004 Keep tracks healthy and current: 4
+- 3 changes: 1 new, 1 fix, 1 upkeep
+- I-004 Keep tracks healthy and current: 2
+- I-005 Any model can save and check a track: 1
+
+## 2026-12-23
+
+- **You can now get track validation results as machine-readable data, one entry per problem** · New · I-005 Any model can save and check a track · lug B-025
+- **The track viewer page now has its own browser tab icon** · Upkeep · I-004 Keep tracks healthy and current · lug B-101
+- **The full test run now passes even when old cache folders are lying around** · Fix · I-004 Keep tracks healthy and current · lug B-135
 
 ## 2026-12-11
 
