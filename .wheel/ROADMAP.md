@@ -210,7 +210,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 ### I-005 Any model can save and check a track
 
-*0 of 6 lugs done · proposed · owner sign-off: signed off by the owner (chat, answered A to the five yardsticks, 2026-12-22 12:20 PST) on 2026-12-22*
+*0 of 6 lugs done · active · owner sign-off: signed off by the owner (chat, answered A to the five yardsticks, 2026-12-22 12:20 PST) on 2026-12-22*
 
 - **Outcome:** A model connected to Tracks reads the format, checks a track and, if the owner agrees, saves one, without copy and paste.
 - **Why now:** The stdio server can only check and read; these lugs sit outside every signed initiative's scope.
@@ -223,7 +223,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 |---:|---|---|---|
 | 5 | B-136 Refill I-005 Any model can save and check a track: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
 | 6 | B-137 Add a keep section to I-005 Any model can save and check a track: what must stay true, how it is checked, how often | autopilot | proposed |
-| 111 | B-025 Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | ready |
+| 111 | B-025 Validator --json output: one machine-readable result per problem with rule id, line and message | autopilot | checking (claimed by wake-0a4644/builder) |
 | 112 | B-016 MCP server serves the format itself: get_spec and track_open_items tools | autopilot | ready |
 | 114 | B-026 MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | ready |
 | 116 | B-018 Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | you | proposed |
