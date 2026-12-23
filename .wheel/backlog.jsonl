@@ -989,3 +989,17 @@
 {"event": "status", "id": "B-135", "status": "doing", "from": "ready", "by": "flint@diakon (trial, r-003496)", "reason": "Flint on diakon is building it (flint_build)", "at": "2026-12-23T10:03:37Z"}
 {"event": "status", "id": "B-135", "status": "ready", "from": "doing", "by": "flint@diakon (trial, r-003496)", "reason": "Flint trial did not land it: Flint's answer did not pass: flint call failed: the forge job hub-flint-tracks-B-135-20261223T100334Z-a2 ended failed", "at": "2026-12-23T10:04:00Z"}
 {"event": "release", "id": "B-135", "by": "flint@diakon (trial, r-003496)", "reason": "not landed", "at": "2026-12-23T10:04:01Z"}
+{"event": "claim", "id": "B-135", "by": "wake-0a4644/builder", "lease": 120.0, "until": "2026-12-23T12:04:02Z", "renew": false, "at": "2026-12-23T10:04:02Z"}
+{"event": "status", "id": "B-135", "status": "doing", "from": "ready", "by": "wake-0a4644/builder", "reason": "spoke wake 0a4644 is building it", "at": "2026-12-23T10:04:02Z"}
+{"event": "claim", "id": "B-135", "by": "wake-0a4644/builder", "lease": 120.0, "until": "2026-12-23T12:04:03Z", "renew": true, "at": "2026-12-23T10:04:03Z"}
+{"event": "status", "id": "B-135", "status": "checking", "from": "doing", "by": "wake-0a4644/builder", "reason": "built on wheel/2026-12-23-0a4644; the checker runs next", "branch": "wheel/2026-12-23-0a4644", "at": "2026-12-23T10:05:58Z"}
+{"event": "claim", "id": "B-031", "by": "wake-0a4644/builder", "lease": 120.0, "until": "2026-12-23T12:09:15Z", "renew": false, "at": "2026-12-23T10:09:15Z"}
+{"event": "status", "id": "B-031", "status": "doing", "from": "ready", "by": "wake-0a4644/builder", "reason": "spoke wake 0a4644 is building it", "at": "2026-12-23T10:09:16Z"}
+{"event": "claim", "id": "B-031", "by": "wake-0a4644/builder", "lease": 120.0, "until": "2026-12-23T12:09:16Z", "renew": true, "at": "2026-12-23T10:09:16Z"}
+{"event": "status", "id": "B-031", "status": "blocked", "from": "doing", "by": "wake-0a4644/builder", "reason": "needs the owner: Decide whether to close I-003 now (its done-when is met) or name what is left.", "at": "2026-12-23T10:09:54Z"}
+{"event": "release", "id": "B-031", "by": "wake-0a4644/builder", "reason": "blocked", "at": "2026-12-23T10:09:54Z"}
+{"event": "edit", "id": "B-031", "changes": {"kind": "owner"}, "by": "wake-0a4644/builder", "reason": "a builder said it needs the owner: needs the owner: Decide whether to close I-003 now (its done-when is met) or name what is left.", "at": "2026-12-23T10:09:55Z"}
+{"event": "claim", "id": "B-101", "by": "flint@diakon (trial, r-003496)", "lease": 240.0, "until": "2026-12-23T14:09:55Z", "renew": false, "at": "2026-12-23T10:09:55Z"}
+{"event": "status", "id": "B-101", "status": "doing", "from": "ready", "by": "flint@diakon (trial, r-003496)", "reason": "Flint on diakon is building it (flint_build)", "at": "2026-12-23T10:09:56Z"}
+{"event": "status", "id": "B-101", "status": "ready", "from": "doing", "by": "flint@diakon (trial, r-003496)", "reason": "Flint trial did not land it: Flint's answer did not pass: flint call failed: the forge job hub-flint-tracks-B-101-20261223T100955Z-a2 ended failed", "at": "2026-12-23T10:10:19Z"}
+{"event": "release", "id": "B-101", "by": "flint@diakon (trial, r-003496)", "reason": "not landed", "at": "2026-12-23T10:10:19Z"}
