@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Check a WAI Track (.jsonl) against spec/track-format.md.
 
-Usage: python3 tools/validate_track.py [--check-name] FILE [FILE ...]
+Usage: python3 tools/validate_track.py [--check-name] [--json] FILE [FILE ...]
 Exit 0 if every file is valid, 1 otherwise. Prints one line per problem,
 each tagged with the spec rule it breaks, e.g. "[R12]". The rule IDs are
 defined in the "Validation Rules" table of spec/track-format.md.
+--json prints one JSON object instead: {"ok", "files", "problems"}, where each
+problem is {"file", "line", "rule", "message", "fix"} (line 0 = whole file;
+rule null = file cannot be read). Same exit codes.
 --check-name also enforces the file-naming rule (R01), which only applies to
 exported Track files, not to samples or scratch files.
 Standard library only.
@@ -135,11 +138,13 @@ def check_start(i, d, err):
         err(i, "R07", "'continuation_gap_hours' without 'continues'")
 
 
-def validate(path, check_name=False):
+def validate_items(path, check_name=False):
+    """Return the problems in one file as dicts with keys file, line, rule, message, fix.
+    line 0 means the whole file (e.g. its name); rule is None when the file cannot be read."""
     problems = []
 
     def err(n, rule, msg):
-        problems.append(f"{path}:{n}: [{rule}] {msg} -- fix: {HINTS[rule]}")
+        problems.append({"file": path, "line": n, "rule": rule, "message": msg, "fix": HINTS[rule]})
 
     if check_name and not NAME.match(os.path.basename(path)):
         err(0, "R01", "file name must be WAI_Track-{YYYYMMDD}-{HHMM}-{Provider}-{Model}.jsonl")
@@ -147,7 +152,8 @@ def validate(path, check_name=False):
         with open(path, encoding="utf-8") as f:
             lines = [(i, l) for i, l in enumerate(f, 1) if l.strip()]
     except OSError as e:
-        return [f"{path}: cannot read ({e}) -- fix: check the path and that the file is readable"]
+        return [{"file": path, "line": 0, "rule": None, "message": f"cannot read ({e})",
+                 "fix": "check the path and that the file is readable"}]
     rows = []
     for i, l in lines:
         try:
@@ -160,7 +166,8 @@ def validate(path, check_name=False):
             continue
         rows.append((i, d))
     if not rows:
-        return problems or [f"{path}: [R02] empty file -- fix: {HINTS['R02']}"]
+        return problems or [{"file": path, "line": 0, "rule": "R02", "message": "empty file",
+                             "fix": HINTS["R02"]}]
     if rows[0][1].get("event") != "session_start":
         err(rows[0][0], "R03", "first line must be a session_start event")
     starts = [r for r in rows if r[1].get("event") == "session_start"]
@@ -209,12 +216,32 @@ def validate(path, check_name=False):
     return problems
 
 
+def format_problem(p):
+    """One text line per problem: file:line: [rule] message -- fix: hint."""
+    if p["rule"] is None:
+        return f"{p['file']}: {p['message']} -- fix: {p['fix']}"
+    return f"{p['file']}:{p['line']}: [{p['rule']}] {p['message']} -- fix: {p['fix']}"
+
+
+def validate(path, check_name=False):
+    return [format_problem(p) for p in validate_items(path, check_name)]
+
+
 def main(argv):
     check_name = "--check-name" in argv
-    argv = [a for a in argv if a != "--check-name"]
+    as_json = "--json" in argv
+    argv = [a for a in argv if a not in ("--check-name", "--json")]
     if not argv:
         print(__doc__.strip())
         return 2
+    if as_json:
+        # One JSON object on stdout: ok, the files checked, and one entry per problem
+        # (file, line, rule, message, fix). Exit 0 only when no problem was found.
+        problems = []
+        for path in argv:
+            problems.extend(validate_items(path, check_name))
+        print(json.dumps({"ok": not problems, "files": argv, "problems": problems}))
+        return 1 if problems else 0
     bad = 0
     for path in argv:
         problems = validate(path, check_name)
