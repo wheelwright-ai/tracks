@@ -12,6 +12,9 @@ What reached this project, newest on top: one line per change (kind · initiativ
 
 - **You can now get track validation results as machine-readable data, one entry per problem** · New · I-005 Any model can save and check a track · lug B-025
 - **The track viewer page now has its own browser tab icon** · Upkeep · I-004 Keep tracks healthy and current · lug B-101
+
+## 2026-12-21
+
 - **The full test run now passes even when old cache folders are lying around** · Fix · I-004 Keep tracks healthy and current · lug B-135
 
 ## 2026-12-11
