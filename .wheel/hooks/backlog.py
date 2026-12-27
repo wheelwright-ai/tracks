@@ -1126,8 +1126,11 @@ def do_edit(root, a):
         if getattr(a, "klass", None) is not None and a.klass != it.get("class"):
             need(a.klass in CLASSES, "class must be build or maintain")
             ch["class"] = a.klass
-        if getattr(a, "tier", None) is not None and a.tier != it.get("tier"):
-            need(a.tier in TIERS, "tier must be haiku or sonnet")
+        if getattr(a, "tier", None) == "none":   # the rollback: unmark the lug
+            if it.get("tier"):
+                ch["tier"] = None
+        elif getattr(a, "tier", None) is not None and a.tier != it.get("tier"):
+            need(a.tier in TIERS, "tier must be haiku, sonnet or none")
             probe = dict(it, tier=a.tier, **{k: ch[k] for k in ("title", "goal", "check") if k in ch})
             need(not tier_problem(probe), tier_problem(probe) or "")
             ch["tier"] = a.tier
@@ -1823,7 +1826,18 @@ def tier_report(root):
             at = [x for x in (l.get("attempts") or []) if isinstance(x, dict) and x.get("check")]
             if not at:
                 continue
-            r = rows.setdefault(l.get("tier") or tiers.get(l.get("id")) or "sonnet", {"lugs": 0, "first_pass": 0, "escalated_pass": 0, "failed": 0})
+            tier = l.get("tier") or tiers.get(l.get("id")) or "sonnet"
+            if tier == "haiku":   # B-1455: haiku is measured only on what a haiku builder built
+                built = [i for i, x in enumerate(at) if str(x.get("builder_model") or "none").split()[0] != "none"]
+                if not built:
+                    continue
+                at = at[built[0]:]
+                model = str(at[0]["builder_model"]).lower()
+                if "haiku" not in model:
+                    if "sonnet" not in model:
+                        continue
+                    tier = "sonnet"
+            r = rows.setdefault(tier, {"lugs": 0, "first_pass": 0, "escalated_pass": 0, "failed": 0})
             r["lugs"] += 1
             if at[0].get("check") == "pass":
                 r["first_pass"] += 1
@@ -1837,10 +1851,48 @@ def tier_report(root):
     return rows
 
 
+def new_lugs_without_tier(root, days=7, now=None):
+    """B-1455: of the lugs added in the last `days` days (live and archive logs), how many carry no tier. A later tier
+    edit counts as tiered; an edit that clears it counts as untiered again. Returns {"adds", "without_tier", "share"}."""
+    import datetime
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    cut = now - datetime.timedelta(days=days)
+    adds, tier = {}, {}
+    for path in (archive_path(root), log_path(root)):
+        try:
+            lines = open(path, encoding="utf-8").read().splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(ev, dict):
+                continue
+            if ev.get("event") == "add" and str(ev.get("id", "")).startswith("B-") and ev["id"] not in adds:
+                adds[ev["id"]] = ev.get("at")
+                tier[ev["id"]] = ev.get("tier") in TIERS
+            elif ev.get("event") == "edit" and ev.get("id") in tier and isinstance(ev.get("changes"), dict) and "tier" in ev["changes"]:
+                tier[ev["id"]] = ev["changes"]["tier"] in TIERS
+    recent = []
+    for i, at in adds.items():
+        try:
+            when = datetime.datetime.fromisoformat(str(at).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=datetime.timezone.utc)
+        if when >= cut:
+            recent.append(i)
+    miss = [i for i in recent if not tier[i]]
+    return {"adds": len(recent), "without_tier": len(miss), "share": round(len(miss) / len(recent), 2) if recent else None, "days": days}
+
+
 def do_tiers(root, a):
     rows = tier_report(root)
     if getattr(a, "json", False):
-        return json.dumps(rows, indent=1)
+        return json.dumps(dict(rows, new_lugs_without_tier=new_lugs_without_tier(root)), indent=1)
     if not rows:
         return "no tiered builds recorded yet"
     return "\n".join("%-7s %d lug(s): %d first try, %d after a retry, %d failed (pass rate %s)" % (t, r["lugs"], r["first_pass"], r["escalated_pass"], r["failed"], r["pass_rate"]) for t, r in sorted(rows.items()))
@@ -2439,7 +2491,14 @@ def do_init_edit(root, a):
         if measure and measure != ini.get("measure"):
             ch["measure"] = measure   # not a signed field: the meter is how it is judged, not what was agreed
         need(ch, "nothing to change")
-        probs = init_problems(dict(ini, **ch), agreed_goals(root), is_live(root))
+        goals, live = agreed_goals(root), is_live(root)
+        probs = init_problems(dict(ini, **ch), goals, live)
+        if not any(k in SIGNED_FIELDS for k in ch):
+            # B-1568: nothing signed changes, so refuse only what this edit introduces: gaps the initiative already
+            # had (say, no launch envelope) would otherwise force a signed edit, which resets the owner's sign-off
+            before = init_problems(ini, goals, live)
+            touched = tuple(INIT_LABELS[k] for k in ch if k in INIT_LABELS)
+            probs = [p for p in probs if p not in before or p.startswith(touched)]
         need(not probs, "the initiative would not be written well enough:\n  - " + "\n  - ".join(probs))
         lk.append({"event": "init_edit", "id": a.id, "changes": ch, "by": a.by, "reason": a.reason.strip()})
         moved = []
@@ -3169,7 +3228,7 @@ def build_parser(prog="backlog.py"):
     s.add_argument("--effort", type=int)
     s.add_argument("--urgency", help="next_session | whenever")
     s.add_argument("--class", dest="klass", help="build | maintain")
-    s.add_argument("--tier", help="B-1368: haiku | sonnet")
+    s.add_argument("--tier", help="B-1368: haiku | sonnet, or none to clear it")
     s.add_argument("--gain", help="B-681: the product gain it predicts, PRODUCT: THE READING IT MOVES")
     s.add_argument("--reach", help="spokes | project: does the change reach every spoke (B-222: reorder lifts it)")
     s.add_argument("--loss", type=int, help="B-884: 1-5, what slips away while this waits (lifts its shared return 10%% a point)")

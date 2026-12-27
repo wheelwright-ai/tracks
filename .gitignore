@@ -104,3 +104,7 @@ __pycache__/
 .env*.migrated-*
 
 .env*.basher.json
+
+.wheel/gate-observe.log
+
+.wheel/gate-state.json

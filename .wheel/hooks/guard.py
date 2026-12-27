@@ -31,12 +31,14 @@ SPLIT = re.compile(r"&&|\|\||;|\||\n")
 EDIT_TOOLS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
 MAIN_REASON = ("this is the main checkout, which stays on main: start a session with wcl to get a worktree "
                "(or the owner sets WHEEL_MAIN_OK=1)")
-PROTECTED = re.compile(r"(^|/)(\.wheel/hooks/|\.claude/settings(\.local)?\.json$|\.wheel/config\.json$|"
-                       r"\.wheel/secrets-allowlist\.json$|audits/secrets-allowlist\.json$)")
-PROTECTED_ANY = re.compile(r"\.wheel/hooks/|\.claude/settings(\.local)?\.json|\.wheel/config\.json|secrets-allowlist\.json")
+PROTECTED = re.compile(r"(^|/)(wheel-approvals(/|$)|\.wheel/hooks/|\.claude/settings(\.local)?\.json$|\.wheel/config\.json$|"
+                       r"\.wheel/secrets-allowlist\.json$|audits/secrets-allowlist\.json$|hooks/reference-transaction[^/]*$)")
+PROTECTED_ANY = re.compile(r"wheel-approvals|\.wheel/hooks/|\.claude/settings(\.local)?\.json|\.wheel/config\.json|secrets-allowlist\.json|reference-transaction")
 PROTECT_REASON = ("this is one of the guard's own files (kit hooks, Claude settings, the project config or the secrets "
                   "allowlist): the kit installs them from the hub (tools/kit/sync.py); the owner can set WHEEL_KIT_OK=1")
+GUARD_STATE = re.compile(r"reference-transaction|wheel-approvals")
 WRITERS = {"cp", "mv", "tee", "truncate", "dd", "install", "ln", "chmod", "chown", "rm", "touch", "rsync", "patch"}
+GIT_VALUE_OPTS = ("-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env")   # global options taking a word
 WRAP_SIMPLE = {"sudo", "command", "exec", "nohup", "time", "builtin", "unbuffer", "stdbuf"}
 SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
 WHEEL_REF = re.compile(r"^(refs/heads/|refs/remotes/origin/|remotes/origin/|origin/)?(wheel/.+)$")
@@ -103,17 +105,53 @@ def branch_safe(cwd, name, base):
     return bool(tree) and _git(cwd, "merge-tree", "--write-tree", base, name) == tree
 
 
-def git_check(tok, cwd=None):
-    """tok: tokens starting at 'git'. Return a reason or None. cwd is where the command runs (git -C moves it)."""
+HOOKS_PATH = re.compile(r"core\.hookspath\b", re.I)
+HOOKS_PATH_REASON = ("setting core.hooksPath makes git skip the hooks in place, the hub's landing guard (B-1529) among them. "
+                     "Ask the owner to do it in a normal terminal.")
+
+
+def sets_hooks_path(args):
+    """True when `git config ARGS` writes core.hooksPath; reading or unsetting it is fine."""
+    reads = ("--get", "--get-all", "--get-regexp", "--unset", "--unset-all", "--list", "-l", "get", "unset", "list")
+    return any(a.lower() == "core.hookspath" and k + 1 < len(args) and not any(b in reads for b in args[:k])
+               for k, a in enumerate(args))
+
+
+def git_sub_index(tok):
+    """Where the subcommand sits in `git [global options] SUB ...` (gate.py uses it too)."""
+    i = 1
+    while i < len(tok) and tok[i].startswith("-"):
+        i += 2 if tok[i] in GIT_VALUE_OPTS else 1
+    return i
+
+
+def git_check(tok, cwd=None, line=None, chdirs=()):
+    """tok: tokens starting at 'git'. Return a reason or None. cwd is where the command runs (git -C moves it);
+    line is new_line()'s record and chdirs any env -C in front, both used to resolve where a config write lands."""
+    start, dirs, other_target = cwd, list(chdirs), False
+    for d in chdirs:
+        if cwd is not None:
+            cwd = os.path.join(cwd, os.path.expanduser(d))
     i, n = 1, len(tok)
     while i < n and tok[i].startswith("-"):  # git -C dir / -c k=v / --no-pager
-        if tok[i] == "-C" and i + 1 < n and cwd is not None:
-            d = os.path.expanduser(tok[i + 1])
-            cwd = d if os.path.isabs(d) else os.path.join(cwd, d)
-        i += 2 if tok[i] in ("-C", "-c") else 1
+        if tok[i] == "-C" and i + 1 < n:
+            dirs.append(tok[i + 1])
+            if cwd is not None:
+                cwd = os.path.join(cwd, os.path.expanduser(tok[i + 1]))
+        elif not (tok[i] in ("-c", "--no-pager", "-P", "--config-env") or tok[i].startswith("--config-env=")):
+            other_target = True   # --git-dir, --work-tree or anything else that may move the target
+        i += 2 if tok[i] in GIT_VALUE_OPTS else 1
+    if (line or {}).get("one_shot") or \
+            any(HOOKS_PATH.match(tok[k + 1]) for k in range(1, min(i, n - 1)) if tok[k] in ("-c", "--config-env")) or \
+            any(t.lower().startswith("--config-env=core.hookspath=") for t in tok[1:i]):
+        return HOOKS_PATH_REASON
     if i >= n:
         return None
     sub, args = tok[i], tok[i + 1:]
+    if sub == "config" and sets_hooks_path(args):
+        reason = hooks_set_check(args, dirs, start, other_target, line)
+        if reason:
+            return reason
     if sub == "checkout" and ("--" in args or "." in args):
         return "git checkout -- / . would discard uncommitted changes in the working tree. Run `git stash` first (it keeps them recoverable)."
     if sub == "restore":
@@ -229,21 +267,49 @@ def protected_write(seg, tok):
     """A shell write to one of the guard's own files (a redirect into one, or a writing command naming one)."""
     if os.environ.get("WHEEL_KIT_OK") == "1" or not PROTECTED_ANY.search(seg):
         return None
-    if re.search(r">>?\s*['\"]?[^\s'\"]*(\.wheel/hooks/|\.claude/settings|\.wheel/config\.json|secrets-allowlist)", seg):
+    if re.search(r">>?\s*['\"]?[^\s'\"]*(wheel-approvals|\.wheel/hooks/|\.claude/settings|\.wheel/config\.json|secrets-allowlist|reference-transaction)", seg):
         return PROTECT_REASON
     name = os.path.basename(tok[0]) if tok else ""
     if name in WRITERS or (name in ("sed", "perl") and any(t == "-i" or t.startswith("-i") or t == "--in-place" for t in tok[1:])):
         targets = [t for t in tok[1:] if not t.startswith("-")]
         if any(PROTECTED_ANY.search(t) for t in (targets[-1:] if name in ("cp", "mv", "install", "ln", "rsync") else targets)):
             return PROTECT_REASON
+        if name == "mv" and any(GUARD_STATE.search(t) for t in targets):   # moving the hook or the approvals away (B-1529)
+            return PROTECT_REASON
     return None
 
 
-def unwrap(tok):
-    """Strip wrappers from a command's tokens. Returns (tokens, nested command strings to check as well)."""
+def shell_command(args):
+    """The command string a shell is given with -c, alone or in a cluster (-lc, -euo pipefail -c), or None."""
+    has_c, i = False, 0
+    while i < len(args):
+        a = args[i]
+        if a == "--":
+            i += 1
+            break
+        if a in ("--rcfile", "--init-file"):
+            i += 2
+        elif a.startswith("--"):
+            i += 1
+        elif len(a) > 1 and a[0] in "-+":
+            has_c = has_c or (a[0] == "-" and "c" in a)
+            i += 1 + sum(ch in "oO" for ch in a[1:])   # -o NAME / -O NAME take the next word
+        else:
+            break
+    return args[i] if has_c and i < len(args) else None
+
+
+def unwrap(tok, line=None, chdirs=None):
+    """Strip wrappers from a command's tokens. Returns (tokens, nested command strings to check as well). Git selector
+    assignments stripped on the way are noted on line, and env -C directories are added to chdirs."""
     nested = []
+    if line is not None and tok and tok[0] in ("export", "declare", "typeset"):
+        for word in tok[1:]:
+            note_assignment(line, word)
     for _ in range(12):
         while tok and (re.match(r"^\w+=", tok[0]) or tok[0] in WRAP_SIMPLE):
+            if line is not None:
+                note_assignment(line, tok[0])
             tok = tok[1:]
         if not tok:
             break
@@ -254,6 +320,15 @@ def unwrap(tok):
         if name == "env":
             i = 1
             while i < len(tok) and (tok[i].startswith("-") or re.match(r"^\w+=", tok[i])):
+                if line is not None and not tok[i].startswith("-"):
+                    note_assignment(line, tok[i])
+                if chdirs is not None:
+                    if tok[i] in ("-C", "--chdir") and i + 1 < len(tok):
+                        chdirs.append(tok[i + 1])
+                    elif tok[i].startswith("--chdir="):
+                        chdirs.append(tok[i][len("--chdir="):])
+                    elif tok[i].startswith("-C") and len(tok[i]) > 2:
+                        chdirs.append(tok[i][2:])
                 i += 2 if tok[i] in ("-u", "-C", "-S", "--unset", "--chdir") else 1
             tok = tok[i:]
         elif name in ("timeout", "nice", "ionice", "chrt", "taskset"):
@@ -268,10 +343,8 @@ def unwrap(tok):
             while i < len(tok) and tok[i].startswith("-"):
                 i += 2 if tok[i] in ("-I", "-n", "-P", "-d", "-L", "-s", "-E", "-a") else 1
             tok = tok[i:]
-        elif name in SHELLS and "-c" in tok[1:]:
-            j = tok.index("-c")
-            if j + 1 < len(tok):
-                nested.append(tok[j + 1])
+        elif name in SHELLS and shell_command(tok[1:]) is not None:
+            nested.append(shell_command(tok[1:]))
             return [], nested
         elif name == "eval":
             nested.append(" ".join(tok[1:]))
@@ -279,6 +352,169 @@ def unwrap(tok):
         else:
             break
     return tok, nested
+
+
+# B-1585: a persistent hooks-path setting is allowed only in a repo that is provably unguarded. Everything that cannot
+# be resolved is refused. This stops accidents only: include.path, edits to .git/config and scripts still get round it.
+HOOKS_VALUE_REASON = ("this value would stop the kit's commit and push checks from running here. Ask the owner to set it "
+                      "in a normal terminal, then re-run the kit install so the checks move with it.")
+SELECTORS = re.compile(r"^GIT_(DIR|WORK_TREE|COMMON_DIR|CONFIG|CONFIG_GLOBAL|CONFIG_SYSTEM|CONFIG_PARAMETERS|"
+                       r"CONFIG_COUNT|CONFIG_KEY_\d+|CONFIG_VALUE_\d+)$")
+SET_FLAGS = {"--local", "--worktree", "--add", "--replace-all", "--path", "--type=path"}   # any other option refuses
+KIT_MARKS = {"pre-commit": "# >>> wheel pre-commit (managed block) >>>",   # precommit.MARKS
+             "pre-push": "# >>> wheel pre-push (managed block) >>>"}
+
+
+def new_line(cmd, cwd):
+    """What one command line says, gathered as it is checked: where it started, where it moved, which git selectors."""
+    return {"start": cwd, "moved": False, "lost": False, "visited": [], "selectors": set(), "one_shot": False}
+
+
+def note_assignment(line, word):
+    name, eq, value = word.partition("=")
+    if SELECTORS.match(name):
+        line["selectors"].add(name)
+        if eq and name.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_PARAMETERS")) and HOOKS_PATH.search(value):
+            line["one_shot"] = True
+
+
+def note_moves(line, cmd, cwd):
+    """Every directory any cd or pushd on the line names, and every git selector it assigns or exports, wherever it sits
+    in its segment (if cd x; then export GIT_DIR=y; ...)."""
+    for seg in segments(cmd):
+        try:
+            tok = shlex.split(seg)
+        except ValueError:
+            tok = seg.split()
+        exporting = False
+        for i, t in enumerate(tok):
+            if "=" in t or exporting:
+                note_assignment(line, t)
+            exporting = exporting or t in ("export", "declare", "typeset", "readonly")
+            if t not in ("cd", "pushd", "popd"):
+                continue
+            line["moved"] = True
+            if t == "popd":
+                continue
+            arg = tok[i + 1] if i + 1 < len(tok) else "~"
+            d = os.path.join(cwd, os.path.expanduser(arg))
+            if arg.startswith("-") or "$" in arg or "`" in arg or not os.path.isdir(d):
+                line["lost"] = True
+            else:
+                line["visited"].append(d)
+                cwd = d
+
+
+def hub_dir():
+    h = os.environ.get("WHEEL_HUB")
+    if not h:
+        try:
+            with open(os.path.expanduser("~/.config/wheel/hub-path")) as f:
+                h = f.read().strip()
+        except OSError:
+            h = ""
+    return h
+
+
+def common_dir(d):
+    out = _git(d, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    return os.path.realpath(out) if out else ""
+
+
+def guarded(d):
+    """True when d is in a repo holding the landing guard, or in the hub or one of its worktrees."""
+    common = common_dir(d)
+    if not common:
+        return False
+    hub = hub_dir()
+    if hub and os.path.isdir(hub) and common_dir(hub) == common:
+        return True
+    hook = os.path.join(common, "hooks", "reference-transaction")
+    return any(os.path.lexists(hook + s) for s in ("", ".off", ".chained"))
+
+
+def has_kit_hook(d, name, runnable=False):
+    """The kit's block is in d/name; runnable also asks that git can execute the file."""
+    path = os.path.join(d, name)
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            marked = KIT_MARKS[name] in f.read()
+    except OSError:
+        return False
+    return marked and (not runnable or os.access(path, os.X_OK))
+
+
+def husky_dir(d):
+    """husky 9 points git at .husky/_, whose stubs run the hooks in .husky."""
+    d = os.path.normpath(d)
+    return os.path.dirname(d) if os.path.basename(d) == "_" and os.path.basename(os.path.dirname(d)) == ".husky" else d
+
+
+def keeps_kit_checks(target, value):
+    """True when setting the hooks path to value in target leaves the kit's commit and push checks running. The setting
+    is shared by every worktree of the repo, so the answer has to hold in each of them."""
+    out = _git(target, "worktree", "list", "--porcelain") or ""
+    listed = [os.path.realpath(x[len("worktree "):]) for x in out.splitlines() if x.startswith("worktree ")]
+    tops = [t for t in listed if os.path.isdir(t)]
+    if not tops:
+        return False
+    value = os.path.expanduser(value)
+    if os.path.isabs(value) and any((os.path.realpath(value) + os.sep).startswith(t + os.sep) for t in listed[1:]):
+        return False   # one worktree's folder would serve them all, and goes when it does
+
+    def kept(top):
+        raw = os.path.normpath(os.path.join(top, value))
+        hooks = os.path.realpath(husky_dir(raw))
+        inside = tops[0] if os.path.isabs(value) else top
+        if not hooks.startswith(inside + os.sep) or not all(has_kit_hook(hooks, n, True) for n in KIT_MARKS):
+            return False
+        return husky_dir(raw) == raw or all(   # husky 9: git runs the stubs in _, not the files beside it
+            os.path.isfile(os.path.join(raw, n)) and os.access(os.path.join(raw, n), os.X_OK) for n in KIT_MARKS)
+
+    if all(kept(t) for t in tops):
+        return True
+    for top in tops:   # nothing to lose when no worktree runs the kit's hooks now
+        now = _git(top, "rev-parse", "--path-format=absolute", "--git-path", "hooks")
+        if not now or any(has_kit_hook(husky_dir(now), n) for n in KIT_MARKS):
+            return False
+    return True
+
+
+def hooks_set_check(args, dirs, cwd, other_target, line):
+    """A `git config` that writes the hooks path: a reason, or None. dirs are env -C and git -C, in order."""
+    if line is None or cwd is None or other_target or line["selectors"] or \
+            any(SELECTORS.match(k) for k in os.environ):
+        return HOOKS_PATH_REASON
+    words, skip = [], False
+    for a in args:   # drop redirections
+        if skip:
+            skip = False
+        elif re.match(r"^\d*[<>]", a):
+            skip = bool(re.match(r"^\d*(<|>>?)$", a))
+        else:
+            words.append(a)
+    if words[:1] == ["set"]:
+        words = words[1:]
+    pos = [a for a in words if not a.startswith("-")]
+    if any(a.startswith("-") and a not in SET_FLAGS for a in words) or len(pos) != 2 or pos[0].lower() != "core.hookspath":
+        return HOOKS_PATH_REASON
+    value, target, absolute = pos[1], cwd, False
+    for d in dirs:
+        d = os.path.expanduser(d)
+        absolute = absolute or os.path.isabs(d)
+        target = os.path.join(target, d)
+        if "$" in d or "`" in d or not os.path.isdir(target):
+            return HOOKS_PATH_REASON
+    if not common_dir(target) or guarded(target):
+        return HOOKS_PATH_REASON
+    if not absolute and line["moved"] and (line["lost"] or any(guarded(d) for d in [line["start"]] + line["visited"])):
+        return HOOKS_PATH_REASON
+    if not value.strip() or "$" in value or "`" in value or \
+            os.path.realpath(os.path.expanduser(value)).startswith("/dev/"):
+        return HOOKS_PATH_REASON
+    if os.environ.get("WHEEL_KIT_OK") != "1" and not keeps_kit_checks(target, value):
+        return HOOKS_VALUE_REASON
+    return None
 
 
 def split_unquoted(cmd):
@@ -432,13 +668,7 @@ def git_sub(tok, cwd):
 
 def hub_lander():
     """The lander's path for the refusal line: WHEEL_HUB or ~/.config/wheel/hub-path, else the hub's relative path."""
-    h = os.environ.get("WHEEL_HUB")
-    if not h:
-        try:
-            with open(os.path.expanduser("~/.config/wheel/hub-path")) as f:
-                h = f.read().strip()
-        except OSError:
-            h = ""
+    h = hub_dir()
     return os.path.join(h, "tools", "lander.py") if h else "<the hub>/tools/lander.py"
 
 
@@ -459,6 +689,91 @@ def hand_merge_check(tok, cwd):
     if not top:
         return None
     return HAND_MERGE_REASON % (wheel, hub_lander(), wheel, top)
+
+
+APPROVE_REASON = ("lander.py approve records the owner's own yes to a harness change (B-1529), so a session never runs it. "
+                  "Show the owner the branch and what it changes; they run it themselves in a normal terminal: "
+                  "python3 %s approve BRANCH --words \"their yes\"")
+
+
+PRINTERS = {"echo", "printf", "grep", "rg", "git", "cat"}   # they name the command without running it
+
+
+# the two commands only the owner runs (B-1529), as they read inside one quoted string
+OWNER_ONLY = re.compile(r"""(?:(lander)(?:\.py)?['"]?[\s,]+['"]?approve|(landing_guard)(?:\.py)?['"]?[\s,]+['"]?remove)\b""")
+REMOVE_REASON = ("landing_guard.py remove takes the hub's landing guard out (B-1529), so a session never runs it. "
+                 "The owner runs it themselves in a normal terminal.")
+CARRIED_WRITE = re.compile(r"""\b(?:write\w*|rm|mv|cp|chmod|move|copy\w*|truncate|tee|ln|unlink|remove|rename|replace)\b|>|['"][wa]b?\+?['"]""")
+HOOKS_PATH_FLAG = re.compile(r"(?:-c\s+|--config-env=)core\.hookspath=", re.I)
+CARRIERS = {"script", "expect", "su", "runuser", "ssh", "watch", "parallel", "tmux", "screen", "flock"}   # run a string
+
+
+def owner_only(which):
+    return APPROVE_REASON % hub_lander() if which == "lander" else REMOVE_REASON
+
+
+INTERPRETERS = ("python", "node", "perl", "ruby")
+
+
+ELSEWHERE = ("ssh", "su", "runuser", "tmux", "screen")   # what they carry does not run in the tracked directory
+
+
+def quoted_command(tok, cwd=None, line=None):
+    """An owner-only command held whole in one token that something will run (script -c, expect -c, python -c), or None."""
+    carried = False
+    cwd = cwd or os.getcwd()
+    for i, t in enumerate(tok):
+        if HOOKS_PATH.search(t) and any(os.path.basename(x) in ELSEWHERE for x in tok[:i]):
+            there = new_line(t, cwd) if line is None else dict(line)
+            there["selectors"] = there["selectors"] | {"elsewhere"}   # any setting it carries is refused
+            reason = check_command(t[len("--command="):] if t.startswith("--command=") else t, cwd, line=there)
+            if reason:
+                return reason
+        if carried or t.startswith("--command="):
+            m = OWNER_ONLY.search(t)
+            if m:
+                return owner_only(m.group(1) or m.group(2))
+            if HOOKS_PATH_FLAG.search(t):
+                return HOOKS_PATH_REASON
+            if GUARD_STATE.search(t) and CARRIED_WRITE.search(t):
+                return PROTECT_REASON
+            if HOOKS_PATH.search(t) and any(os.path.basename(x).startswith(INTERPRETERS) for x in tok[:i]):
+                hub = hub_dir()   # opaque code: what it will do cannot be read
+                seen = [cwd] + ([line["start"]] + line["visited"] if line else [])
+                if (line or {}).get("lost") or any(guarded(d) for d in seen if d) or (hub and (hub in t or os.path.realpath(hub) in t)):
+                    return HOOKS_PATH_REASON
+            if GUARD_STATE.search(t) or HOOKS_PATH.search(t):   # read it as the command it will run
+                reason = check_command(t[len("--command="):] if t.startswith("--command=") else t, cwd, line=line)
+                if reason:
+                    return reason
+        carried = carried or os.path.basename(t) in CARRIERS or t == "--command" or bool(re.match(r"-[A-Za-z]*c$", t))
+    return None
+
+
+def approve_check(tok, cwd=None, line=None):
+    """A session recording the owner's approval or removing the landing guard (B-1529), or None. Matched on
+    "lander.py approve" (or -m tools.lander approve) wherever it sits, so no runner in front (uv run ...) hides it."""
+    if os.environ.get("WHEEL_APPROVE") == "1" or os.path.basename(tok[0]) in PRINTERS:
+        return None
+    for i, t in enumerate(tok[:-1]):
+        name = os.path.basename(t)
+        module = i and tok[i - 1] == "-m"
+        if (name == "lander.py" or (module and t in ("lander", "tools.lander"))) and tok[i + 1] == "approve":
+            return owner_only("lander")
+        if (name == "landing_guard.py" or (module and t.endswith("landing_guard"))) and tok[i + 1] == "remove":
+            return owner_only("landing_guard")
+        # a shell behind a runner (uv run bash -c '...') holds the command in one token
+        script = shell_command(tok[i + 1:]) if name in SHELLS else None
+        if script is not None:
+            for part in split_unquoted(script):
+                try:
+                    inner = shlex.split(part)
+                except ValueError:
+                    inner = part.split()
+                reason = approve_check(inner, cwd, line) if inner else None
+                if reason:
+                    return reason
+    return quoted_command(tok, cwd, line)
 
 
 def switch_check(tok, cwd):
@@ -509,18 +824,29 @@ def main():
         deny(reason)
 
 
-def check_command(cmd, cwd, depth=0):
+def check_command(cmd, cwd, depth=0, line=None):
     """The first rule a command line breaks, or None. Nested shell strings (bash -c, eval) are checked too."""
     if depth > 4:
         return None
+    line = new_line(cmd, cwd) if line is None else line
+    note_moves(line, cmd, cwd)
     for seg in segments(cmd):
         try:
             tok = shlex.split(seg)
         except ValueError:
             tok = seg.split()
-        tok, nested = unwrap(tok)
+        chdirs = []
+        tok, nested = unwrap(tok, line, chdirs)
+        run = cwd   # where env -C sends this segment
+        for d in chdirs:
+            run = os.path.join(run, os.path.expanduser(d))
+            line["moved"] = True
+            if "$" in d or "`" in d or not os.path.isdir(run):
+                line["lost"] = True
+            else:
+                line["visited"].append(run)
         for n in nested:
-            r = check_command(n, cwd, depth + 1)
+            r = check_command(n, run, depth + 1, line)
             if r:
                 return r
         if tok and tok[0] == "\\rm":
@@ -534,10 +860,12 @@ def check_command(cmd, cwd, depth=0):
             continue
         reason = protected_write(seg, tok)
         if not reason:
-            reason = git_check(tok, cwd) if name == "git" else rm_check(tok, cwd) if name == "rm" else \
+            reason = git_check(tok, cwd, line, chdirs) if name == "git" else rm_check(tok, cwd) if name == "rm" else \
                 find_check(tok, cwd) if name == "find" else None
         if not reason and name == "git":
             reason = switch_check(tok, cwd) or hand_merge_check(tok, cwd)
+        if not reason:
+            reason = approve_check(tok, run, line)
         if reason:
             return reason
     return None

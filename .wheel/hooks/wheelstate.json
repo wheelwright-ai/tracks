@@ -9,6 +9,8 @@
   ".wheel/outbox/": "message lugs sent (msg.py)",
   ".wheel/last-smoke.txt": "latest smoke result (release.py reads it)",
   ".wheel/kit-backup/": "pre-install copies in a project that is not a repository (install.py)",
+  ".wheel/gate-observe.log": "what the gate would have blocked, gave up on or did not hash (gate.py, B-1464)",
+  ".wheel/gate-state.json": "gate Stop retry counts (gate.py, B-1464)",
   "runtime/": "scheduler, planner and session state of a running wheel"
  },
  "commit": {

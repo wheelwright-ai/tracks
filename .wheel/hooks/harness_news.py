@@ -17,7 +17,40 @@ wake prompt, never from the hook. Wiring: kit part P-026 (UserPromptSubmit, .whe
 import datetime, json, os, subprocess, sys, tempfile
 
 sys.dont_write_bytecode = True
-HARNESS_PATHS = ("basher/src/", "basher/desired/", "basher/desired.json", ".wheel/hooks/", "tools/hooks/")
+# B-1529: the one list of harness paths. (path, tags); a path ending "/" covers everything under it. Every entry needs
+# the owner's approval to reach the hub's main (tools/tidy.py approval_hold, which also reads main's committed copy of
+# this list, so it must stay a literal). "news" entries are also announced to running sessions; "wide" entries also
+# need both plan reviews (B-1178).
+PATHS = (
+    ("basher/src/", "news"), ("basher/desired/", "news"), ("basher/desired.json", "news"),
+    (".wheel/hooks/", "news"), ("tools/hooks/", "news"),
+    ("tools/kit/", "wide"), ("contracts/", "wide"), (".wheel/RULES.md", "wide"), ("CLAUDE.md", "wide"),
+    ("AGENTS.md", "wide"), ("basher/src/wcl.py", "wide"), ("basher/bin/wcl", "wide"),
+    # the gate itself, what merges or proves work, and what tells them how
+    (".claude/settings.json", ""), ("spokes/active.json", ""), ("tools/harness_news.py", ""),
+    ("tools/tidy.py", ""), ("tools/tidy_test.py", ""), ("tools/train.py", ""), ("tools/train_test.py", ""),
+    ("tools/lander.py", ""), ("tools/lander_test.py", ""), ("tools/lander_resolve.py", ""),
+    ("tools/lander_resolve_test.py", ""), ("tools/wake.py", ""), ("tools/wake_test.py", ""),
+    ("tools/conductor.py", ""), ("tools/conductor_test.py", ""), ("tools/watchman.py", ""),
+    ("tools/watchman_test.py", ""), ("tools/flint_build.py", ""), ("tools/flint_build_test.py", ""),
+    ("tools/test_hub.py", ""), ("tools/prove.py", ""), ("tools/prove_test.py", ""),
+    ("seed/land.py", ""), ("tools/kit_release.py", ""), (".wheel/config.json", ""),
+    ("tools/retire_worktree.py", ""),
+    # B-1650: the rest of the judge list (tools/tidy.py JUDGE_STEMS): what decides or proves a merge without the owner
+    ("tools/verify.py", ""), ("tools/verify_test.py", ""), ("tools/land.py", ""), ("tools/land_test.py", ""),
+    ("tools/pack.py", ""), ("tools/pack_test.py", ""), ("tools/toolsets.py", ""), ("tools/toolsets_test.py", ""),
+    ("tools/holds.py", ""), ("tools/holds_test.py", ""), ("tools/secrets_scan.py", ""),
+    ("tools/secrets_scan_test.py", ""), ("tools/contract.py", ""), ("tools/contract_test.py", ""),
+    ("tools/runs.py", ""), ("tools/runs_test.py", ""), ("tools/retire_worktree_test.py", ""),
+    ("tools/kit_release_test.py", ""), ("tools/test_hub_test.py", ""), ("tools/harness_news_test.py", ""),
+    ("tools/preflight.py", ""), ("tools/preflight_test.py", ""),
+    (".claude/agents/", ""), (".claude/skills/", ""),
+    # the hook scripts .claude/settings.json runs from tools/
+    ("tools/selfwatch.py", ""), ("tools/bash_read_guard.py", ""), ("tools/subagent_model.py", ""),
+    ("tools/quiet.py", ""), ("tools/replywatch.py", ""), ("tools/duet_bridge.py", ""),
+    ("tools/minder_mcp.py", ""), ("tools/tastegraph.py", ""),
+)
+HARNESS_PATHS = tuple(p for p, tags in PATHS if "news" in tags)
 
 
 def sdir():

@@ -51,6 +51,16 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.wheel/hooks/turnsave.py\""
           }
         ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.wheel/hooks/gate.py\" stop",
+            "timeout": 600
+          }
+        ]
       }
     ],
     "PreCompact": [
@@ -80,6 +90,15 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.wheel/hooks/overlap.py\" hook"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.wheel/hooks/gate.py\" pretool"
           }
         ]
       }
