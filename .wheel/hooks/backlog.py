@@ -1036,11 +1036,20 @@ def do_status(root, a):
             proot, bad = spoke_repo(root, repo)
             need(not bad, "%s cannot be marked done: %s" % (a.id, bad))
             ev["repo"] = repo
-        if a.status == "done" and it["kind"] == "autopilot":
+        auto, hub = it["kind"] == "autopilot", checker_hub(root) if a.status == "done" else None
+        if a.status == "done" and (auto or (hub and held_command(it))):
+            what = "an autopilot lug" if auto else "a lug whose check holds (or held) a command"
+            way = ""
+            if hub and repo:   # lug_done.py cannot check work in another repository
+                way = (". The way to close it: python3 %s %s --check \"its check\" --cwd %s --no-close, then pass the token it "
+                       "prints with --proof" % (shlex.quote(os.path.join(hub, "tools", "verify.py")), a.id, shlex.quote(proot)))
+            elif hub:
+                way = (". The way to close it, whoever owns it (a separate checker runs the check and closes it on a pass): "
+                       "python3 %s %s --root %s" % (shlex.quote(os.path.join(hub, "tools", "lug_done.py")), a.id, shlex.quote(root)))
             last = [e for e in it["history"] if e.get("event") == "status" and e["status"] in ("doing", "checking")]
-            need(all(e.get("by") != a.by for e in last), "%s cannot be marked done by %s: a different checker must close an autopilot lug" % (a.id, a.by))
+            need(all(e.get("by") != a.by for e in last), "%s cannot be marked done by %s: a different checker must close %s%s" % (a.id, a.by, what, way))
             bad = proof_problem(getattr(a, "proof", None), a.id, proot)
-            need(not bad, "%s cannot be marked done: %s" % (a.id, bad))
+            need(not bad, "%s cannot be marked done: %s%s" % (a.id, bad, way))
             ev["proof"] = a.proof.strip()
         if a.status == "done":
             nc = (getattr(a, "no_code", None) or "").strip()
@@ -1695,6 +1704,36 @@ def check_command(check):
         if re.match(r"[A-Za-z0-9_./~$-][^\s]*(\s|$)", span) and re.search(r"[A-Za-z]", span):
             return span
     return None
+
+
+# B-1680: words in a check that mean the owner must look himself, so no checker's proof is asked (the same pattern as
+# the hub's tools/verify.py OWNER_EYES; backlog_test.py holds the two equal).
+OWNER_EYES = re.compile(r"\b(owner|walk-?through|by eyes?|eyeball\w*|in his words|his (eyes|words|yes|phone|review|pick|call)"
+                        r"|he (says|sees|confirms|approves|likes|picks|chooses|answers|signs|decides)|signs? off"
+                        r"|looks? (right|good|clean|designed)|reads? (right|well|clearly)|feels?|visual(ly)?|screenshots?"
+                        r"|judge[sd]?|decides?|taste|by hand|manually)\b", re.I)
+
+
+def held_command(it):
+    """B-1680: the lug's check, now or at any time before, held a command a checker can run and did not ask for the
+    owner's eyes. Earlier wordings count, so rewording a check to prose just before closing changes nothing."""
+    checks = [it.get("check")] + [e.get("check") if e.get("event") == "add" else (e.get("changes") or {}).get("check")
+                                  for e in it["history"] if e.get("event") in ("add", "edit")]
+    return any(check_command(str(c or "")) and not OWNER_EYES.search(str(c)) for c in checks)
+
+
+def checker_hub(root):
+    """B-1680: the hub checkout whose tools/lug_done.py can check and close a lug of the store at root, or None (a kit
+    install with no hub on this machine: it keeps the plain close for lugs that are not autopilot's)."""
+    if is_hub(root):
+        return root
+    found = [os.environ.get("WHEEL_HUB")]
+    try:
+        with open(os.environ.get("WHEEL_HUB_PATH_FILE") or os.path.expanduser("~/.config/wheel/hub-path"), encoding="utf-8") as f:
+            found.append(f.read().strip())
+    except OSError:
+        pass
+    return next((h for h in found if h and os.path.isfile(os.path.join(h, "tools", "lug_done.py"))), None)
 
 
 def value_cap(goals, goal):
