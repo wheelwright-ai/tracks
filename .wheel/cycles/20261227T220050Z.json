@@ -1,0 +1,290 @@
+{
+ "spoke": "tracks",
+ "wake_id": "w-20261227T220001-tracks",
+ "started": "2026-12-27T22:00:50Z",
+ "ended": "2026-12-27T22:01:59Z",
+ "tokens_used": 57139,
+ "lugs_done": [],
+ "lugs_blocked": [],
+ "owner_needs": [],
+ "budget_request": null,
+ "advisors_run": [
+  "historian",
+  "surveyor",
+  "health",
+  "watchman",
+  "expediter"
+ ],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20261227T220050Z.json",
+ "live": false,
+ "branch": "wheel/2026-12-27-879a9d",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2026-12-27-879a9d",
+ "advisor_findings": [
+  {
+   "advisor": "historian",
+   "result": "finding",
+   "summary": "All 5 latest CI runs on main failed (2026-12-23 to 2026-12-27, each a push by a wake commit: 'Wheel: kit 128', 'Changelog… (B-171)', 'Spoke wake 0a4644', 'Flint build', 'Wheel: kit 120'), and the wake kept pushing onto red main. B-138 and B-110 cover the red check itself, but no open lug holds a gate that stops wake pushes while main is red. B-094 is named as the focus lug in the hub notes but is not in the lug list I was given, so I did not verify whether it covers this.",
+   "proposals": [
+    "Gate wake pushes on a green main: check the latest CI run on main before pushing, and hold the push if it failed (check: gh run list --limit 1 shows success)"
+   ],
+   "tokens": 9842,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-138",
+    "B-110"
+   ]
+  },
+  {
+   "advisor": "surveyor",
+   "result": "nothing",
+   "summary": "Repository is small: .git is 13.66 MiB (8.45 MiB pack, 1983 loose objects, 0 garbage). Two worktrees, both at 6d8436c, and the only other one is this session's. Latest CI run on main is a tests failure (2026-12-27T08:13:57Z); the tail of its failed-step log did not show the failing test. The red main and the uncommitted harness files are still open under B-138, so nothing new to propose.",
+   "proposals": [],
+   "tokens": 12217,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-138"
+   ]
+  },
+  {
+   "advisor": "health",
+   "result": "nothing",
+   "summary": "nothing new: still open as B-094, B-138, B-139. Main CI run 52079894394 (2026-12-27T08:13Z) fails at tests/no_litter.sh: \"pytest failed in copy ... No module named pytest\" on the runner's Python 3.12, so the suite exits 1 while every other check passes. The overwatch line's 3 uncommitted files are already covered by B-138 and B-139.",
+   "proposals": [],
+   "tokens": 12477,
+   "cadence_doubled": true,
+   "covered_by": [
+    "B-094",
+    "B-138",
+    "B-139"
+   ]
+  },
+  {
+   "advisor": "watchman",
+   "result": "nothing",
+   "summary": "Main CI has failed on the last three runs (latest 52079894394, 2026-12-27T08:13:57Z; the failing step is no_litter.sh: pytest failed in copy). The red main baseline is already tracked by B-094 (still open, status ready) and the uncommitted harness files by B-138, so there is nothing new to report. I did not verify B-094's current status against the full open list.",
+   "proposals": [],
+   "tokens": 10734,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-094",
+    "B-138"
+   ]
+  },
+  {
+   "advisor": "expediter",
+   "result": "nothing",
+   "summary": "Nothing new beyond open lugs. B-089 has sat in checking since 2026-11-29 (about 28 days); its close was refused because no commit names B-089, and B-091 waits on it. B-094 is blocked on the owner, and main is red (B-138).",
+   "proposals": [],
+   "tokens": 11869,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-089",
+    "B-091",
+    "B-094",
+    "B-138"
+   ]
+  }
+ ],
+ "lugs": [],
+ "merge": {
+  "state": "nothing to merge"
+ },
+ "complete": null,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [],
+  "checker": []
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": []
+ },
+ "notes": [
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "1 stale checking lug(s) closed from a kept pass verdict: B-089 (B-414)",
+  "inbox: 7 message lug(s) reviewed",
+  "not picked: B-082 README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provi (on the skip list (held by the conductor)); B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character  (on the skip list (held by the conductor)); B-016 MCP server serves the format itself: get_spec and track_open_items tools (on the skip list (held by the conductor)); B-091 Check 1 lug stuck in checking: B-089 (on the skip list (held by the conductor)); B-026 MCP save_track tool: a model hands over points and gets back a validated, correc (on the skip list (held by the conductor)); B-240 Recommended Prompt Fails Our Own Validator (level essentials: not a reviewed red or security lug); B-243 Load Sample Track Button Shows Error (level essentials: not a reviewed red or security lug); B-239 Make scout worktree-count-bounded pass again (level essentials: not a reviewed red or security lug)",
+  "test/dev env files linked (read in place): .env.dev",
+  "scouts that broke: worktree-no-uncommitted",
+  "worktree /home/mario/projects/tracks/.worktrees/wheel-2026-12-27-879a9d removed (nothing new)"
+ ],
+ "error": null,
+ "inbox": [
+  {
+   "id": "m-20261223T100133Z-beade1",
+   "from": "watchman",
+   "subject": "Scout worktree-count-bounded is failing: worktree list has at most four lines",
+   "asks": [
+    "Fix what broke, or have an advisor update the scout if its expectation is out of date"
+   ],
+   "lugs": [
+    "B-239"
+   ]
+  },
+  {
+   "id": "m-20261223T101510Z-5d3230",
+   "from": "hub",
+   "subject": "Owner answer for B-030: Close it: the done-when is met and tests pass",
+   "asks": [],
+   "lugs": []
+  },
+  {
+   "id": "m-20261223T101510Z-85dee1",
+   "from": "hub",
+   "subject": "Owner answer for B-031: Close it now: both lugs done, tests pass",
+   "asks": [],
+   "lugs": []
+  },
+  {
+   "id": "m-20261223T104128Z-613224",
+   "from": "watchman",
+   "subject": "Baseline promise conductor passes again",
+   "asks": [],
+   "lugs": []
+  },
+  {
+   "id": "m-20261223T180852Z-3e1dc9",
+   "from": "hub",
+   "subject": "Planned work for autopilot, Dec 23",
+   "asks": [],
+   "lugs": [
+    "B-240",
+    "B-241",
+    "B-242",
+    "B-243",
+    "B-244",
+    "B-245",
+    "B-246"
+   ]
+  },
+  {
+   "id": "m-20261223T230052Z-c03299",
+   "from": "hub",
+   "subject": "Hub assessment: work this list in order",
+   "asks": [],
+   "lugs": [
+    "B-247"
+   ]
+  },
+  {
+   "id": "m-20261224T104217Z-55e700",
+   "from": "hub-notes",
+   "subject": "The hub's watch: 2 finding(s) for tracks",
+   "asks": [],
+   "lugs": [
+    "B-248",
+    "B-249"
+   ]
+  }
+ ],
+ "dropped": [
+  {
+   "id": "B-082",
+   "title": "README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample",
+   "reason": "on the skip list (held by the conductor)"
+  },
+  {
+   "id": "B-110",
+   "title": "Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key",
+   "reason": "on the skip list (held by the conductor)"
+  },
+  {
+   "id": "B-016",
+   "title": "MCP server serves the format itself: get_spec and track_open_items tools",
+   "reason": "on the skip list (held by the conductor)"
+  },
+  {
+   "id": "B-091",
+   "title": "Check 1 lug stuck in checking: B-089",
+   "reason": "on the skip list (held by the conductor)"
+  },
+  {
+   "id": "B-026",
+   "title": "MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file",
+   "reason": "on the skip list (held by the conductor)"
+  },
+  {
+   "id": "B-240",
+   "title": "Recommended Prompt Fails Our Own Validator",
+   "reason": "level essentials: not a reviewed red or security lug"
+  },
+  {
+   "id": "B-243",
+   "title": "Load Sample Track Button Shows Error",
+   "reason": "level essentials: not a reviewed red or security lug"
+  },
+  {
+   "id": "B-239",
+   "title": "Make scout worktree-count-bounded pass again",
+   "reason": "level essentials: not a reviewed red or security lug"
+  }
+ ],
+ "dependencies": [],
+ "scouts": {
+  "rerun": 21,
+  "failed": [
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [],
+  "cleared": [
+   "m-20261227T220057Z-441fb6"
+  ],
+  "notes": [
+   "scout worktree-count-bounded passes again: cleared m-20261227T220057Z-441fb6"
+  ]
+ },
+ "worktree_removed": true,
+ "empty_reason": {
+  "reason": "no pickable lug: 1 in checking, 3 dependency",
+  "causes": {
+   "in checking": 1,
+   "dependency": 3
+  },
+  "fp": "968c20e74524",
+  "dropped": [
+   {
+    "id": "B-082",
+    "title": "README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample",
+    "reason": "on the skip list (held by the conductor)"
+   },
+   {
+    "id": "B-110",
+    "title": "Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key",
+    "reason": "on the skip list (held by the conductor)"
+   },
+   {
+    "id": "B-016",
+    "title": "MCP server serves the format itself: get_spec and track_open_items tools",
+    "reason": "on the skip list (held by the conductor)"
+   },
+   {
+    "id": "B-091",
+    "title": "Check 1 lug stuck in checking: B-089",
+    "reason": "on the skip list (held by the conductor)"
+   },
+   {
+    "id": "B-026",
+    "title": "MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file",
+    "reason": "on the skip list (held by the conductor)"
+   },
+   {
+    "id": "B-240",
+    "title": "Recommended Prompt Fails Our Own Validator",
+    "reason": "level essentials: not a reviewed red or security lug"
+   },
+   {
+    "id": "B-243",
+    "title": "Load Sample Track Button Shows Error",
+    "reason": "level essentials: not a reviewed red or security lug"
+   },
+   {
+    "id": "B-239",
+    "title": "Make scout worktree-count-bounded pass again",
+    "reason": "level essentials: not a reviewed red or security lug"
+   }
+  ]
+ }
+}

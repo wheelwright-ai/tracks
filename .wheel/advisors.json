@@ -4,18 +4,18 @@
    "name": "expediter",
    "version": 1,
    "cadence_hours": 48,
-   "nothing_count": 0,
-   "last_run": "2026-12-23T10:02:11Z",
-   "last_summary": "nothing new: still open as B-135, B-138, B-110, B-082, B-089. Demand by capacity from the 6 ready and 6 proposed build and maintain lugs: 3 haiku-level (B-101 favicon, B-030 and B-031 close checks, which need only a done-when check); the rest are sonnet-level (B-135, B-110, B-082, B-138, B-139). The latest CI run on main (51262628223, 2026-12-23T06:07Z) failed only at tests/no_litter.sh, which B-135 already covers, and the overwatch's 2 uncommitted files are covered by B-138. The 3 haiku lugs ar",
+   "nothing_count": 1,
+   "last_run": "2026-12-27T22:01:58Z",
+   "last_summary": "Nothing new beyond open lugs. B-089 has sat in checking since 2026-11-29 (about 28 days); its close was refused because no commit names B-089, and B-091 waits on it. B-094 is blocked on the owner, and main is red (B-138).",
    "last_result": "nothing"
   },
   {
    "name": "health",
    "version": 2,
-   "cadence_hours": 24,
-   "nothing_count": 2,
-   "last_run": "2026-12-23T10:01:41Z",
-   "last_summary": "The latest CI run (51262628223, tests failure on main, 2026-12-23T06:07Z) fails at no_litter.sh (exit 1) after 'pytest failed in copy'. That is the cache-folder litter check that B-135 is still open to fix. The 2 uncommitted files are in the main checkout and are covered by B-138. This worktree is clean.",
+   "cadence_hours": 48,
+   "nothing_count": 0,
+   "last_run": "2026-12-27T22:01:35Z",
+   "last_summary": "nothing new: still open as B-094, B-138, B-139. Main CI run 52079894394 (2026-12-27T08:13Z) fails at tests/no_litter.sh: \"pytest failed in copy ... No module named pytest\" on the runner's Python 3.12, so the suite exits 1 while every other check passes. The overwatch line's 3 uncommitted files are already covered by B-138 and B-139.",
    "last_result": "nothing"
   },
   {
@@ -23,8 +23,8 @@
    "version": 1,
    "cadence_hours": 168,
    "nothing_count": 0,
-   "last_run": "2026-12-18T02:01:18Z",
-   "last_summary": "Five of the last five CI 'tests' runs on main and the spoke branch failed, the earliest at 2026-12-11T03:07Z and the latest at 20:07Z (runs 48703413069, 48810532903, 48865440562). B-119 was marked done with the litter fix, but overwatch still shows no_litter.sh exit 1, so a done lug's check is still red. No open lug names the CI run itself; B-125 covers only the kit promise.",
+   "last_run": "2026-12-27T22:01:13Z",
+   "last_summary": "All 5 latest CI runs on main failed (2026-12-23 to 2026-12-27, each a push by a wake commit: 'Wheel: kit 128', 'Changelog… (B-171)', 'Spoke wake 0a4644', 'Flint build', 'Wheel: kit 120'), and the wake kept pushing onto red main. B-138 and B-110 cover the red check itself, but no open lug holds a gate that stops wake pushes while main is red. B-094 is named as the focus lug in the hub notes but is not in the lug list I was given, so I did not verify whether it covers this.",
    "last_result": "finding"
   },
   {
@@ -40,19 +40,19 @@
    "name": "surveyor",
    "version": 3,
    "cadence_hours": 168,
-   "nothing_count": 0,
-   "last_run": "2026-12-18T02:01:29Z",
-   "last_summary": "Repo is small: .git is 8.49 MiB (1546 loose objects, 2 packs) and the tree excluding .git is 4.9 MB. Only one extra worktree (wheel/2026-12-18-f9499e, same commit as main), so nothing stale. Hub local-model rows #1, #3 and #7 have no open lug. Leya is down, so nothing routes off Claude today. Gemini is proven for protocol_check (100.0% on 48 items vs 54.2% floor, +6.2 vs rules, 634 ms, saves about 1,888 Claude tokens per judgement), but its guide bars project code, so it must not see guard.py ac",
-   "last_result": "finding"
+   "nothing_count": 1,
+   "last_run": "2026-12-27T22:01:23Z",
+   "last_summary": "Repository is small: .git is 13.66 MiB (8.45 MiB pack, 1983 loose objects, 0 garbage). Two worktrees, both at 6d8436c, and the only other one is this session's. Latest CI run on main is a tests failure (2026-12-27T08:13:57Z); the tail of its failed-step log did not show the failing test. The red main and the uncommitted harness files are still open under B-138, so nothing new to propose.",
+   "last_result": "nothing"
   },
   {
    "name": "watchman",
    "version": 1,
    "cadence_hours": 24,
-   "nothing_count": 0,
-   "last_run": "2026-12-23T10:01:54Z",
-   "last_summary": "Main's CI `tests` run has failed 5 pushes in a row (runs 50931897516 to 51262628223, latest 2026-12-23T06:07Z). The cause in the latest log is tests/no_litter.sh: its pytest step fails with 'No module named pytest' on the CI Python, and the run exits 1. This differs from B-135, which is about cache folders in the tree. I could not run tools/watchman.py (not on the read-only list), so this rests on the CI logs and the scout directory listing only.",
-   "last_result": "finding"
+   "nothing_count": 1,
+   "last_run": "2026-12-27T22:01:48Z",
+   "last_summary": "Main CI has failed on the last three runs (latest 52079894394, 2026-12-27T08:13:57Z; the failing step is no_litter.sh: pytest failed in copy). The red main baseline is already tracked by B-094 (still open, status ready) and the uncommitted harness files by B-138, so there is nothing new to report. I did not verify B-094's current status against the full open list.",
+   "last_result": "nothing"
   }
  ]
 }
