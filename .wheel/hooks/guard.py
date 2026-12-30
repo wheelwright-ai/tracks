@@ -125,6 +125,156 @@ def git_sub_index(tok):
     return i
 
 
+# B-1704: every way a shell line skips or takes away a project's own hooks
+HOOKED_SUBS = ("commit", "push", "merge", "pull", "rebase", "am", "cherry-pick")
+COMMIT_VALUE_SHORT = "mCcFtU"   # the rest of the bundle, or the next word, is this flag's value
+COMMIT_ATTACHED_SHORT = "Su"    # an optional value, only ever attached
+COMMIT_VALUE_LONG = ("--message", "--file", "--reuse-message", "--reedit-message", "--template", "--author", "--date",
+                     "--trailer", "--fixup", "--squash", "--cleanup", "--pathspec-from-file", "--unified",
+                     "--inter-hunk-context")
+NO_VERIFY_REASON = "--no-verify skips the project's hooks (the secret and trap checks). Never skip hooks: fix what they report."
+HUSKY_REASON = "HUSKY=0 skips the project's hooks (the secret and trap checks). Never skip hooks: fix what they report."
+HOOK_FILE_REASON = ("this removes, moves, overwrites or switches off a git hook, so the project's checks (secrets and traps among "
+                    "them) stop running. Never skip hooks: fix what they report, or ask the owner, "
+                    "whose way to allow it is WHEEL_KIT_OK=1.")
+HOOK_FILE = re.compile(r"(^|/)(\.git|\.husky)$|(^|/)(\.git/hooks|\.husky)(/((pre-commit|pre-push|commit-msg|prepare-commit-msg|"
+                       r"pre-merge-commit|pre-rebase|pre-applypatch|applypatch-msg|reference-transaction)(\.chained)?|"
+                       r"_(/.*)?|[^/]*[*?\[][^/]*))?$")
+
+
+def no_verify(arg):
+    """--no-verify or a shortening git still reads as it (--no-veri, --no-verif; --no-ver is ambiguous to git)."""
+    return len(arg) >= len("--no-veri") and "--no-verify".startswith(arg)
+
+
+def commit_skips_hooks(args):
+    """True when `git commit ARGS` carries -n (alone or bundled) or --no-verify; a flag's value is never read as one."""
+    i = 0
+    while i < len(args):
+        a, i = args[i], i + 1
+        if a == "--":
+            break
+        if a.startswith("--"):
+            if no_verify(a):
+                return True
+            if len(a) > 3 and any(o.startswith(a) for o in COMMIT_VALUE_LONG):
+                i += 1
+        elif a.startswith("-"):
+            for k, ch in enumerate(a[1:], 1):
+                if not ch.isalpha() or ch in COMMIT_ATTACHED_SHORT:
+                    break
+                if ch == "n":
+                    return True
+                if ch in COMMIT_VALUE_SHORT:
+                    i += k == len(a) - 1
+                    break
+    return False
+
+
+def is_hook_target(path):
+    """True when path names a git hook file that a write would replace; the hook folders themselves do not count."""
+    p = os.path.normpath(path).replace(os.sep, "/")
+    return bool(HOOK_FILE.search(p)) and os.path.basename(p) not in (".git", ".husky") and not p.endswith(".git/hooks")
+
+
+def redirect_targets(seg):
+    """The words a segment redirects its output into (> >> >| &> 2>), read outside quotes."""
+    out, q, i, n = [], None, 0, len(seg)
+    while i < n:
+        ch = seg[i]
+        if ch == "\\" and q != "'":
+            i += 2
+            continue
+        if q:
+            q = None if ch == q else q
+        elif ch in "'\"":
+            q = ch
+        elif ch == ">":
+            i += 1
+            while i < n and seg[i] in ">| \t":
+                i += 1
+            word = re.match(r"(?:'[^']*'|\"[^\"]*\"|\\.|[^\s'\";&|<>()])*", seg[i:]).group(0)
+            out.append(re.sub(r"['\"\\]", "", word))
+            i += len(word)
+            continue
+        i += 1
+    return [w for w in out if w]
+
+
+def without_redirects(words):
+    """A command's words with its redirections, and the files they name, taken out."""
+    out, skip = [], False
+    for w in words:
+        m = re.match(r"\d*(<<?<?|>>?\|?|&>>?)", w)
+        if skip or m:
+            skip = bool(m) and not skip and m.end() == len(w)
+            continue
+        out.append(w)
+    return out
+
+
+def braces(words):
+    """Words with one {a,b} group written out, as the shell would pass them."""
+    out = []
+    for w in words:
+        m = re.match(r"(.*?)\{([^{}]*,[^{}]*)\}(.*)$", w)
+        out += [m.group(1) + alt + m.group(3) for alt in m.group(2).split(",")] if m else [w]
+    return out
+
+
+def takes_exec_away(mode):
+    """True when `chmod MODE` leaves the owner unable to run the file."""
+    if re.fullmatch(r"[0-7]{1,4}", mode):
+        return not int(mode, 8) & 0o100
+    clauses = [re.fullmatch(r"([ugoa]*)([-+=])([rwxXst]*)", c) for c in mode.split(",")]
+    return all(clauses) and any((not m[1] or "u" in m[1] or "a" in m[1]) and
+                                (m[2] == "-" and "x" in m[3] or m[2] == "=" and "x" not in m[3].lower()) for m in clauses)
+
+
+def hook_file_check(seg, tok, cwd):
+    """A shell command that deletes, moves, empties, overwrites or un-executes a git hook (or the folder holding
+    them), or None. Common forms only: a path held in a variable, an alias, find or another language gets round it."""
+    if os.environ.get("WHEEL_KIT_OK") == "1":
+        return None
+
+    def full(word):
+        return os.path.normpath(os.path.join(cwd or ".", os.path.expanduser(word))).replace(os.sep, "/")
+
+    def hook(word):
+        path = full(word)
+        if path.startswith("/tmp/") and not path.startswith(os.path.normpath(cwd or ".") + "/"):
+            return False   # taking a throwaway clone elsewhere in /tmp apart switches off no hook of this project
+        return bool(HOOK_FILE.search(path))
+
+    if any(is_hook_target(full(w)) for w in redirect_targets(seg)):
+        return HOOK_FILE_REASON
+    if not tok:
+        return None
+    name, args = os.path.basename(tok[0]), tok[1:]
+    words = braces([a for a in args if not a.startswith("-")])
+    hit = False
+    if name in ("rm", "unlink", "shred", "truncate", "rmdir"):
+        # .git on its own is left to the rm rules: removing a whole clone is not a hook skip
+        hit = any(hook(w) and os.path.basename(w.rstrip("/")) != ".git" for w in words)
+    elif name == "mv":
+        into = any(a in ("-t", "--target-directory") or a.startswith("--target-directory=") for a in args)
+        moved = without_redirects(words)
+        hit = any(hook(w) for w in (moved if into else moved[:-1]))
+    elif name == "chmod":
+        modes = [a for a in args if takes_exec_away(a)]
+        hit = bool(modes) and any(hook(w) for w in words if w not in modes)
+    plain = without_redirects(words)
+    if name == "tee":
+        hit = any(is_hook_target(full(w)) for w in plain)
+    elif name == "dd":
+        hit = any(a.startswith("of=") and is_hook_target(full(a[3:])) for a in args)
+    elif name == "sed" and any(a == "--in-place" or a.startswith(("--in-place=", "-i")) for a in args):
+        hit = any(is_hook_target(full(w)) for w in plain)
+    if name in ("cp", "ln", "mv", "install", "rsync") and len(plain) > 1:   # the destination is overwritten
+        hit = hit or is_hook_target(full(plain[-1]))
+    return HOOK_FILE_REASON if hit else None
+
+
 def git_check(tok, cwd=None, line=None, chdirs=()):
     """tok: tokens starting at 'git'. Return a reason or None. cwd is where the command runs (git -C moves it);
     line is new_line()'s record and chdirs any env -C in front, both used to resolve where a config write lands."""
@@ -171,10 +321,14 @@ def git_check(tok, cwd=None, line=None, chdirs=()):
         return "git stash %s deletes stashed work. Ask the owner first." % args[0]
     if sub == "branch" and force_delete(args):
         return branch_delete_check(args, cwd)
-    if sub in ("commit", "push", "merge", "rebase", "am", "cherry-pick") and "--no-verify" in args:
-        return "--no-verify skips the project's hooks (the secret and trap checks). Never skip hooks: fix what they report."
-    if sub == "commit" and "-n" in args:
-        return "git commit -n skips the project's hooks (the secret and trap checks). Never skip hooks."
+    if sub in HOOKED_SUBS and (line or {}).get("husky_off"):
+        return HUSKY_REASON
+    if sub == "commit" and commit_skips_hooks(args):
+        return "git commit -n / --no-verify skips the project's hooks (the secret and trap checks). Never skip hooks."
+    if sub != "commit" and sub in HOOKED_SUBS and any(no_verify(a) for a in args):
+        return NO_VERIFY_REASON
+    if sub == "am" and any(re.fullmatch(r"-[3A-Za-z]*n[3A-Za-z]*", a) for a in args):   # am's -n is --no-verify
+        return NO_VERIFY_REASON
     if sub == "push":
         if any(a in ("-f", "--force", "--mirror", "--delete", "-d", "--prune") or a.startswith("--force-with-lease")
                or a.startswith("--force-if-includes") or (re.match(r"-[A-Za-z]+$", a) and "f" in a) for a in args):
@@ -299,6 +453,9 @@ def shell_command(args):
     return args[i] if has_c and i < len(args) else None
 
 
+SHELL_WORDS = ("then", "do", "else", "elif", "if", "while", "until", "!", "{")   # the command follows them
+
+
 def unwrap(tok, line=None, chdirs=None):
     """Strip wrappers from a command's tokens. Returns (tokens, nested command strings to check as well). Git selector
     assignments stripped on the way are noted on line, and env -C directories are added to chdirs."""
@@ -307,7 +464,7 @@ def unwrap(tok, line=None, chdirs=None):
         for word in tok[1:]:
             note_assignment(line, word)
     for _ in range(12):
-        while tok and (re.match(r"^\w+=", tok[0]) or tok[0] in WRAP_SIMPLE):
+        while tok and (re.match(r"^\w+=", tok[0]) or tok[0] in WRAP_SIMPLE or tok[0] in SHELL_WORDS):
             if line is not None:
                 note_assignment(line, tok[0])
             tok = tok[1:]
@@ -367,7 +524,11 @@ KIT_MARKS = {"pre-commit": "# >>> wheel pre-commit (managed block) >>>",   # pre
 
 def new_line(cmd, cwd):
     """What one command line says, gathered as it is checked: where it started, where it moved, which git selectors."""
-    return {"start": cwd, "moved": False, "lost": False, "visited": [], "selectors": set(), "one_shot": False}
+    return {"start": cwd, "moved": False, "lost": False, "visited": [], "selectors": set(), "one_shot": False,
+            "husky_off": False}
+
+
+HUSKY_OFF = ("HUSKY=0", "HUSKY_SKIP_HOOKS=1")   # husky 5 and later; husky 4
 
 
 def note_assignment(line, word):
@@ -386,7 +547,12 @@ def note_moves(line, cmd, cwd):
             tok = shlex.split(seg)
         except ValueError:
             tok = seg.split()
+        while tok and tok[0] in SHELL_WORDS:
+            tok = tok[1:]
         exporting = False
+        # exported, or assigned on its own: it reaches every later command (a prefix reaches only its own)
+        if tok and (tok[0] in ("export", "declare", "typeset", "readonly") or all(re.match(r"^\w+=", t) for t in tok)):
+            line["husky_off"] = line["husky_off"] or any(t in HUSKY_OFF for t in tok)
         for i, t in enumerate(tok):
             if "=" in t or exporting:
                 note_assignment(line, t)
@@ -557,6 +723,8 @@ def _split(cmd, honour_quotes=True):
             out.append("".join(cur))
             cur = []
             i += 1
+        elif ch == "|" and cur and cur[-1] == ">":   # >| is one redirect, not a pipe
+            cur.append(ch)
         elif ch in ";|\n":
             out.append("".join(cur))
             cur = []
@@ -567,12 +735,78 @@ def _split(cmd, honour_quotes=True):
     return out, bool(q)
 
 
+HEREDOC_RE = re.compile(r"(?<!<)<<(?!<)(-?)[ \t]*(['\"\\]?)([A-Za-z_]\w*)['\"]?")
+
+
+def quote_state(text):
+    """The quote (' or "), or # for a comment, that the end of a shell text sits in; None when it is plain shell."""
+    q, i, prev = None, 0, " "
+    while i < len(text):
+        ch = text[i]
+        if ch == "\\" and q != "'":
+            i, prev = i + 2, "x"
+            continue
+        if q == "#":
+            q = None if ch == "\n" else q
+        elif q:
+            q = None if ch == q else q
+        elif ch in "'\"" or (ch == "#" and prev in " \t\n;&|("):
+            q = ch
+        i, prev = i + 1, ch
+    return q
+
+
+def feeds_commit(shell, before, after):
+    """True when a heredoc opened between before and after is only the message text of a git commit. shell is the
+    command text ahead of its line, earlier bodies left out."""
+    if re.search(r"\bgit\b[^;&|\n]*\bcommit\b[^;&|\n]*\$\([ \t]*cat[ \t]*$", before):   # -m "$(cat <<'EOF'"
+        return not after.strip() and quote_state(shell + before) in (None, '"')
+    if quote_state(shell + before) is not None:
+        return False
+    words = (_split(before)[0][-1] + " " + _split(after)[0][0]).replace("{", " ").split()
+    while words and (words[0] in SHELL_WORDS or re.match(r"^\w+=", words[0])):
+        words = words[1:]
+    return words[:1] == ["git"] and "commit" in words and \
+        any(w in ("-F-", "--file=-") or (w in ("-F", "--file") and words[k + 1:k + 2] == ["-"])
+            for k, w in enumerate(words))
+
+
+def drop_commit_heredocs(cmd):
+    """The command line without the heredoc bodies that are only a commit message, so their text is not read as
+    commands. An unquoted delimiter still runs $( ) and backticks in the body, so those are kept."""
+    if "<<" not in cmd:
+        return cmd
+    lines, out, shell, i = cmd.split("\n"), [], "", 0
+    while i < len(lines):
+        ln = lines[i]
+        out.append(ln)
+        i += 1
+        for m in list(HEREDOC_RE.finditer(ln)):
+            if quote_state(shell + ln[:m.start()]) == "#":
+                continue
+            end = next((j for j in range(i, len(lines))
+                        if (lines[j].lstrip("\t") if m.group(1) else lines[j]) == m.group(3)), None)
+            if end is None:
+                break
+            body = lines[i:end]
+            if not feeds_commit(shell, ln[:m.start()], ln[m.end():]):
+                out += body
+            elif not m.group(2):
+                out += re.findall(r"\$\([^()]*\)|`[^`]*`", "\n".join(body))
+            out.append(lines[end])
+            i = end + 1
+        shell += ln + "\n"
+    return "\n".join(out)
+
+
 def segments(cmd):
     """The simple commands in a command line, including those inside $( ), backticks and ( ) subshells."""
     inner = re.findall(r"\$\(([^()]*)\)", cmd) + re.findall(r"`([^`]*)`", cmd)
     out = []
     for seg in split_unquoted(cmd) + [x for i in inner for x in split_unquoted(i)]:
-        seg = seg.strip().lstrip("({").rstrip(")}").strip()
+        seg = seg.strip().lstrip("({").strip()
+        while seg.endswith((")", "}")) and not re.search(r"\{[^\s{}]*\}$", seg):   # a closing group, not {a,b}
+            seg = seg[:-1].rstrip()
         if seg:
             out.append(seg)
     return out
@@ -641,6 +875,8 @@ def edit_check(ti, cwd):
     full0 = os.path.realpath(p if os.path.isabs(p) else os.path.join(cwd, p))
     if os.environ.get("WHEEL_KIT_OK") != "1" and PROTECTED.search(full0.replace(os.sep, "/")):
         return PROTECT_REASON
+    if os.environ.get("WHEEL_KIT_OK") != "1" and any(is_hook_target(x) for x in (full0, os.path.join(cwd or ".", p))):
+        return HOOK_FILE_REASON
     env = private_env(full0)
     if env:
         return env
@@ -829,14 +1065,17 @@ def check_command(cmd, cwd, depth=0, line=None):
     if depth > 4:
         return None
     line = new_line(cmd, cwd) if line is None else line
+    cmd = drop_commit_heredocs(cmd)
     note_moves(line, cmd, cwd)
     for seg in segments(cmd):
         try:
             tok = shlex.split(seg)
         except ValueError:
             tok = seg.split()
-        chdirs = []
+        chdirs, whole = [], tok
         tok, nested = unwrap(tok, line, chdirs)
+        prefix = whole[:len(whole) - len(tok)] if not nested else whole[:-1]
+        here = dict(line, husky_off=True) if any(t in HUSKY_OFF for t in prefix) else line
         run = cwd   # where env -C sends this segment
         for d in chdirs:
             run = os.path.join(run, os.path.expanduser(d))
@@ -846,21 +1085,24 @@ def check_command(cmd, cwd, depth=0, line=None):
             else:
                 line["visited"].append(run)
         for n in nested:
-            r = check_command(n, run, depth + 1, line)
+            r = check_command(n, run, depth + 1, here)
             if r:
                 return r
         if tok and tok[0] == "\\rm":
             tok[0] = "rm"
         if not tok:
+            reason = hook_file_check(seg, tok, run)   # a bare redirect, or one after a wrapped shell
+            if reason:
+                return reason
             continue
         name = os.path.basename(tok[0])
         if name in ("cd", "pushd") and len(tok) > 1:   # later segments run there
             d = os.path.expanduser(tok[1])
             cwd = d if os.path.isabs(d) else os.path.join(cwd, d)
             continue
-        reason = protected_write(seg, tok)
+        reason = protected_write(seg, tok) or hook_file_check(seg, tok, run if chdirs else cwd)
         if not reason:
-            reason = git_check(tok, cwd, line, chdirs) if name == "git" else rm_check(tok, cwd) if name == "rm" else \
+            reason = git_check(tok, cwd, here, chdirs) if name == "git" else rm_check(tok, cwd) if name == "rm" else \
                 find_check(tok, cwd) if name == "find" else None
         if not reason and name == "git":
             reason = switch_check(tok, cwd) or hand_merge_check(tok, cwd)

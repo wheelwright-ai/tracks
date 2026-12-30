@@ -41,7 +41,8 @@ ids I-###. Rendered views (never edit by hand): .wheel/CHANGELOG.md (what reache
 kind owner = needs the owner (a decision, a walkthrough, a login, anything outward-facing or hard to undo);
 kind autopilot = a builder can do it and an independent checker can prove it (a check is required). Closing an autopilot
 lug done needs --proof: the token tools/verify.py prints on a pass it backed with a command that ran (W-175), made with
-the machine's proof key (~/.config/wheel/proof.key, or $WHEEL_PROOF_KEY) for this lug and a commit of this repository.
+the machine's proof key (the account's ~/.config/wheel/proof.key; $WHEEL_PROOF_KEY counts only under a test run on a
+store in the system temp folder) for this lug and a commit of this repository.
 Its check and kind cannot change while it is doing or checking. An autopilot lug
 gets no autopilot budget (claim, top --pickable) until its initiative has the owner's sign-off.
 urgency (optional) = when the work should be done: "next_session" = meaningful and owner-visible, so it should be done before
@@ -776,12 +777,73 @@ def do_add(root, a):
 
 
 # ---------- proof tokens (W-175): only tools/verify.py makes one, on a pass backed by a command that ran ----------
-def proof_key_path():
-    return os.environ.get("WHEEL_PROOF_KEY") or os.path.expanduser("~/.config/wheel/proof.key")
+def account_home():
+    """The home folder of the account that runs this, found without HOME or any other environment setting (B-1686)."""
+    try:
+        import pwd
+        return pwd.getpwuid(os.getuid()).pw_dir
+    except (ImportError, KeyError, AttributeError):
+        return os.path.expanduser("~")
 
 
-def proof_key(create=False):
-    path = proof_key_path()
+def test_script(argv):
+    """True when a process's words are a python test run: a *_test.py file, -m unittest, or backlog.py / lug.py test."""
+    if not argv or not os.path.basename(argv[0]).startswith("python"):
+        return False
+    valued = False
+    for i, a in enumerate(argv[1:], 1):
+        if valued or a in ("-W", "-X"):   # an option that takes the next word
+            valued = not valued
+            continue
+        if a == "-m":
+            return argv[i + 1:i + 2] in (["unittest"], ["pytest"])
+        if a == "-c":
+            return False
+        if not a.startswith("-"):   # the script; nothing after it is python's
+            return a.endswith("_test.py") or (os.path.basename(a) in ("backlog.py", "lug.py") and argv[i + 1:i + 2] == ["test"])
+    return False
+
+
+def under_test():
+    """True when this process or one above it is a test run, read from the process table, never the environment."""
+    pid = os.getpid()
+    for _ in range(20):
+        try:
+            with open("/proc/%d/cmdline" % pid, "rb") as f:
+                argv = [a.decode("utf-8", "replace") for a in f.read().split(b"\0") if a]
+            with open("/proc/%d/stat" % pid, "rb") as f:
+                parent = int(f.read().rsplit(b")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            return False
+        if test_script(argv):
+            return True
+        if parent <= 1:
+            return False
+        pid = parent
+    return False
+
+
+# where a test builds its throwaway stores; fixed here, since tempfile.gettempdir() follows $TMPDIR
+TEMP_ROOTS = ("/tmp", "/var/tmp")
+
+
+def in_temp(path):
+    real = os.path.realpath(path)
+    return any(real.startswith(os.path.realpath(t) + os.sep) for t in TEMP_ROOTS)
+
+
+def proof_key_path(store=None):
+    """The account's proof key. A setting must not swap in a key its owner made (B-1686): it counts only under a test run,
+    and, wherever a proof is checked for a store, only when that store is under the system temp folder, so a throwaway
+    x_test.py proves nothing on a real one. Signing names no store: a token made with another key is refused there."""
+    named = os.environ.get("WHEEL_PROOF_KEY")
+    if named and under_test() and (store is None or in_temp(store)):
+        return named
+    return os.path.join(account_home(), ".config", "wheel", "proof.key")
+
+
+def proof_key(create=False, store=None):
+    path = proof_key_path(store)
     try:
         with open(path, "rb") as f:
             k = f.read().strip()
@@ -807,8 +869,9 @@ def sign_proof(subject, sha, key=None):
     return "proof1.%s.%s.%s" % (subject, sha, _mac(key or proof_key(create=True), subject, sha))
 
 
-def proof_problem(token, subject, root):
-    """None when token is a pass proof for subject made with this machine's key on a commit of root's repository."""
+def proof_problem(token, subject, root, store=None):
+    """None when token is a pass proof for subject made with this machine's key on a commit of root's repository. store is
+    the project whose lug it is, when that is not root."""
     if not token:
         return "no proof token: run the check through tools/verify.py and pass the token it prints on a pass with --proof"
     parts = str(token).strip().split(".")
@@ -817,9 +880,9 @@ def proof_problem(token, subject, root):
     _, subj, sha, mac = parts
     if subj != subject:
         return "the proof token is for %s, not %s" % (subj, subject)
-    key = proof_key()
+    key = proof_key(store=store or root)
     if not key:
-        return "no proof key on this machine (%s)" % proof_key_path()
+        return "no proof key on this machine (%s)" % proof_key_path(store or root)
     if not hmac.compare_digest(_mac(key, subject, sha), mac):
         return "the proof token does not match: it was not made by tools/verify.py on this machine"
     r = subprocess.run(["git", "-C", root, "cat-file", "-e", sha + "^{commit}"], capture_output=True)
@@ -1043,12 +1106,15 @@ def do_status(root, a):
             if hub and repo:   # lug_done.py cannot check work in another repository
                 way = (". The way to close it: python3 %s %s --check \"its check\" --cwd %s --no-close, then pass the token it "
                        "prints with --proof" % (shlex.quote(os.path.join(hub, "tools", "verify.py")), a.id, shlex.quote(proot)))
+            elif hub and not auto and OWNER_EYES.search(str(it.get("check") or "")):   # lug_done.py leaves these to the owner
+                way = (". The way to close it: python3 %s %s --check \"its command\" --no-close, then pass the token it prints "
+                       "with --proof" % (shlex.quote(os.path.join(hub, "tools", "verify.py")), a.id))
             elif hub:
                 way = (". The way to close it, whoever owns it (a separate checker runs the check and closes it on a pass): "
                        "python3 %s %s --root %s" % (shlex.quote(os.path.join(hub, "tools", "lug_done.py")), a.id, shlex.quote(root)))
             last = [e for e in it["history"] if e.get("event") == "status" and e["status"] in ("doing", "checking")]
             need(all(e.get("by") != a.by for e in last), "%s cannot be marked done by %s: a different checker must close %s%s" % (a.id, a.by, what, way))
-            bad = proof_problem(getattr(a, "proof", None), a.id, proot)
+            bad = proof_problem(getattr(a, "proof", None), a.id, proot, store=root)
             need(not bad, "%s cannot be marked done: %s%s" % (a.id, bad, way))
             ev["proof"] = a.proof.strip()
         if a.status == "done":
@@ -1706,33 +1772,78 @@ def check_command(check):
     return None
 
 
-# B-1680: words in a check that mean the owner must look himself, so no checker's proof is asked (the same pattern as
-# the hub's tools/verify.py OWNER_EYES; backlog_test.py holds the two equal).
-OWNER_EYES = re.compile(r"\b(owner|walk-?through|by eyes?|eyeball\w*|in his words|his (eyes|words|yes|phone|review|pick|call)"
+# B-1680: words in a check that mean the owner must look himself, so a checker does not close it for them (the same
+# pattern as the hub's tools/verify.py OWNER_EYES; backlog_test.py holds the two equal).
+OWNER_EYES = re.compile(r"\b(walk-?through|by eyes?|eyeball\w*|in his words|his (eyes|words|yes|phone|review|pick|call)"
                         r"|he (says|sees|confirms|approves|likes|picks|chooses|answers|signs|decides)|signs? off"
                         r"|looks? (right|good|clean|designed)|reads? (right|well|clearly)|feels?|visual(ly)?|screenshots?"
-                        r"|judge[sd]?|decides?|taste|by hand|manually)\b", re.I)
+                        r"|judge[sd]?|decides?|taste|by hand|manually"
+                        # "owner" counts only as an ask for their eyes or word, never as a mention (B-1686)
+                        r"|owner(,? (has|have|is|will|must|then|also|later))? (confirm(s|ed)?|sees?|seen|saw|approve[sd]?|says?|said|likes?"
+                        r"|picks?|picked|chooses?|chose|chosen|answers?|answered|signs?|signed|decided|accepts?|reads|looks?|looked"
+                        r"|checks|adopts?|taps?|opens?|tries|ticks?|marks|replies|tells|runs|clicks|scans|enters)"
+                        r"|owner(,? (has|have|is|will|must|then|also|later))? (reviews?|reviewed|agree[sd]?|verif(y|ies|ied)"
+                        r"|(review|agree|verify|confirm|see|approv|say|lik|pick|choos|answer|sign|decid|accept|read|look|check"
+                        r"|adopt|tapp|open|try|tick|mark|reply|tell|runn|click|scann|enter)e?ing)"
+                        r"|owner (decisions?|look|verdict|go[- ]ahead)|owner['’]s( [\w-]+){0,3} (decision|look|review)"
+                        r"|owner can (see|open|read|tap|use)|owner to (see|approve|confirm|check|review|pick|choose|decide|sign)"
+                        r"|owner['’]s (own )?(eyes?|yes|no|ok(ay)?|word|say|phone|iphone|ipad|device|screen|browser|review|pick|call"
+                        r"|choice|answer|approval|sign[- ]?off|go[- ]ahead|verdict|confirmation|decision|reply|tap)"
+                        r"|in (the )?owner['’]s (own )?words|owner (yes|ok|okay|approval|confirmation|sign[- ]?off|eyes|review|pick)"
+                        r"|owner[- ](confirm|approv|sign)(s|ed)|by the owner|asks? the owner|show(s|n)? (it )?(to )?the owner"
+                        r"|(yes|ok|okay|approval|confirmation|word|answer) from the owner)\b", re.I)
+
+
+# B-1686: a command written without backticks ("the command false exits 0") is still one a checker can run
+BARE_COMMAND_RE = re.compile(
+    r"\bcommand\b(?! line\b)[^.;\n]{0,80}?\b(exits?|returns?|succeeds|passes|fails)\b"
+    r"|\b(python3?|bash|sh)\s+(-\S+\s+)*[\w./~$-]+\.(py|sh)\b"
+    r"|\b(python3?\s+-m\s+\w+|(bun|npm|pnpm|yarn)( run)? test)\b"
+    # pytest as a command: with arguments, a result, or alone; "explains pytest usage" is prose
+    r"|\bpytest(?=\s+(-\S|[\w.~-]*/|[\w./-]+\.py\b))"
+    r"|\bpytest\b[^.;\n]{0,40}?\b(exits?|passes|pass|succeeds|fails|green)\b"
+    r"|\b(run|runs|running|under|with)\s+pytest\b|^\s*pytest\s*$"
+    r"|[\w./~-]+\.(py|sh)\b[^.;\n]{0,40}?\b(exits?|passes)\b"
+    r"|\bexits?\s+(with\s+)?((code|status)\s+)?(0|zero|non-?zero)\b", re.I)
+
+
+# what a lug made from a message says until its check is written (B-1686): a pointer to the ask, not a command to prove
+UNWRITTEN_CHECK_RE = re.compile(r"A runnable check is still to be written: a command that fails until the work is done\."
+                                r"|`(python3 )?\.wheel/hooks/msg\.py read m-[\w-]+`")
 
 
 def held_command(it):
-    """B-1680: the lug's check, now or at any time before, held a command a checker can run and did not ask for the
-    owner's eyes. Earlier wordings count, so rewording a check to prose just before closing changes nothing."""
+    """B-1680: the lug's check, now or at any time before, held a command a checker can run, backticked or not. Earlier
+    wordings count, so rewording a check to prose just before closing changes nothing, and words asking for the owner's
+    eyes beside the command do not lift the proof (B-1686). Only the forms matched here are seen: a command written without
+    backticks and run by node, bun, make, cargo, go or npx still closes without proof."""
     checks = [it.get("check")] + [e.get("check") if e.get("event") == "add" else (e.get("changes") or {}).get("check")
                                   for e in it["history"] if e.get("event") in ("add", "edit")]
-    return any(check_command(str(c or "")) and not OWNER_EYES.search(str(c)) for c in checks)
+    checks = [UNWRITTEN_CHECK_RE.sub(" ", str(c or "")) for c in checks]
+    return any(check_command(c) or BARE_COMMAND_RE.search(c) for c in checks)
+
+
+def account_hub_path():
+    """The hub-path file of the account that runs this (B-1686)."""
+    return os.path.join(account_home(), ".config", "wheel", "hub-path")
+
+
+ACCOUNT_HUB_PATH = account_hub_path()
 
 
 def checker_hub(root):
     """B-1680: the hub checkout whose tools/lug_done.py can check and close a lug of the store at root, or None (a kit
-    install with no hub on this machine: it keeps the plain close for lugs that are not autopilot's)."""
+    install with no hub on this machine: it keeps the plain close for lugs that are not autopilot's). B-1686: the
+    environment can name a hub, never hide the one the account's own hub-path file names."""
     if is_hub(root):
         return root
     found = [os.environ.get("WHEEL_HUB")]
-    try:
-        with open(os.environ.get("WHEEL_HUB_PATH_FILE") or os.path.expanduser("~/.config/wheel/hub-path"), encoding="utf-8") as f:
-            found.append(f.read().strip())
-    except OSError:
-        pass
+    for path in (os.environ.get("WHEEL_HUB_PATH_FILE") or os.path.expanduser("~/.config/wheel/hub-path"), ACCOUNT_HUB_PATH):
+        try:
+            with open(path, encoding="utf-8") as f:
+                found.append(f.read().strip())
+        except OSError:
+            pass
     return next((h for h in found if h and os.path.isfile(os.path.join(h, "tools", "lug_done.py"))), None)
 
 

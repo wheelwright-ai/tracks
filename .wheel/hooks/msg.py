@@ -205,11 +205,22 @@ def need_text(v, what):
 
 # ---------- proof of sender (B-589): only the hub's own msg.py signs a message from "hub", with the machine key ----------
 def proof_key():
-    """The machine's proof key (the one tools/verify.py signs with), or None. Never created here."""
+    """The machine's proof key (the one tools/verify.py signs with), or None. Never created here. Where it lives is
+    backlog.py's rule: the account's own file, whatever the environment says (B-1686)."""
     try:
-        with open(os.environ.get("WHEEL_PROOF_KEY") or os.path.expanduser("~/.config/wheel/proof.key"), "rb") as f:
+        beside = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backlog.py")
+        if os.path.isfile(beside):
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("msg_proof", beside)
+            bl = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(bl)
+            path = bl.proof_key_path()
+        else:   # a project with messages but no lug store
+            import pwd
+            path = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, ".config", "wheel", "proof.key")
+        with open(path, "rb") as f:
             return f.read().strip() or None
-    except OSError:
+    except (OSError, ImportError, KeyError, AttributeError):   # no key to read: nothing is signed or verified
         return None
 
 
