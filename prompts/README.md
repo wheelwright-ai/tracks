@@ -5,7 +5,7 @@ Which prompt to use, newest first. "Current" means the prompt lab's bench named 
 | Variant | File | Version | Status | Sample |
 |---------|------|---------|--------|--------|
 | WAI Track (full system prompt) | [`v4.0.0.md`](v4.0.0.md) | 4.0.0 | **latest, provisional**: not yet benchmarked by track-prompt-lab, so no winner is claimed | [`../samples/v4-session.jsonl`](../samples/v4-session.jsonl) |
-| Closing request | [`closing-request.md`](closing-request.md) | v0.24 | recommended for a finished chat (see the README) | [`../samples/coding-session.jsonl`](../samples/coding-session.jsonl) |
+| Closing request | [`closing-request.md`](closing-request.md) | v0.25 | recommended for a finished chat (see the README) | [`../samples/coding-session.jsonl`](../samples/coding-session.jsonl) |
 | Prep and request | [`prep-and-request.md`](prep-and-request.md) | n/a | available | [`../samples/strategy-session.jsonl`](../samples/strategy-session.jsonl) |
 | Active collection | [`active-collection.md`](active-collection.md) | n/a | available | [`../samples/learning-session.jsonl`](../samples/learning-session.jsonl) |
 

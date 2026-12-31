@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.2] — 2026-12-31
+
+### Fixed
+- `prompts/closing-request.md` (v0.25): the recommended prompt now asks for the format in `spec/track-format.md` (`session_start`, one point per turn, `session_end`), so its output can pass `tools/validate_track.py` and load in the viewer. Word-for-word capture is kept as `user_raw` and `assistant_raw` on each point, and a worked example is included
+- The closing request file name is now `WAI_Track-{YYYYMMDD}-{HHMM}-{Provider}-{Model}.jsonl`
+- Removed from that prompt: the old record types and manifests, the epic event, the package summary, the no-filesystem fallback and the line and station section
+
+### Added
+- `tests/prompt_format.py`: checks the prompt's example against the real validator
+
 ## [0.1.1] — 2026-04-06
 
 ### Changed
