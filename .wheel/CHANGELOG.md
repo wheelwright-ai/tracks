@@ -2,11 +2,15 @@
 
 What reached this project, newest on top: one line per change (kind · initiative · lug). The details, proof and commits live on the lug: `lug history B-NNN`. JSON for other tools: `lug changelog --json`. Generated from the lugs; do not edit by hand.
 
-## The latest week at a glance (7 days to 2026-12-23)
+## The latest week at a glance (7 days to 2026-12-31)
 
-- 3 changes: 1 new, 1 fix, 1 upkeep
-- I-004 Keep tracks healthy and current: 2
-- I-005 Any model can save and check a track: 1
+- 2 changes: 2 fixes
+- I-001 Start here: the current prompt, a sample track and a way to check your own: 2
+
+## 2026-12-31
+
+- **The recommended closing request prompt now asks for tracks in the validator's accepted format** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-240
+- **The Load sample Track button now works with the local server or file** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-243
 
 ## 2026-12-23
 
