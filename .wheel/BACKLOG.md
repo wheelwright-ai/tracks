@@ -5,11 +5,11 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | rank | id | area | title | kind | status | value/effort | initiative |
 |---:|---|---|---|---|---|---|---|
 | 1 | B-089 | TRAX | Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking | 2/1 | I-004 |
-| 2 | B-082 | TRAX | README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready | 4/1 | I-001 |
-| 3 | B-240 | TRAX | Recommended Prompt Fails Our Own Validator | autopilot | ready | 5/3 | I-001 |
+| 2 | B-082 | TRAX | README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | blocked | 4/1 | I-001 |
+| 3 | B-240 | TRAX | Recommended Prompt Fails Our Own Validator | autopilot | checking | 5/3 | I-001 |
 | 4 | B-110 | TRAX | Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready | 4/2 | I-004 |
 | 5 | B-242 | TRAX | Old Exports Load As Zero Points | autopilot | proposed | 4/2 | I-001 |
-| 6 | B-243 | TRAX | Load Sample Track Button Shows Error | autopilot | ready | 4/2 | I-001 |
+| 6 | B-243 | TRAX | Load Sample Track Button Shows Error | autopilot | checking | 4/2 | I-001 |
 | 7 | B-241 | TRAX | Other Two Prompts Fail The Validator | autopilot | proposed | 4/3 | I-001 |
 | 8 | B-245 | TRAX | One Bad Call Ends MCP Server | autopilot | proposed | 3/1 | I-005 |
 | 9 | B-246 | TRAX | README Misstates Tools And Paths | autopilot | proposed | 3/1 | I-001 |
