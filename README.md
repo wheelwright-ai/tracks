@@ -25,6 +25,11 @@ You can have a Track in a few minutes. No install, no account.
 **See a finished one first:** [`samples/coding-session.jsonl`](samples/coding-session.jsonl) is a complete Track (12 lines: start event, 10 turns, end event). Check it with
 `python3 tools/validate_track.py samples/*.jsonl`, or open the viewer and press *Load sample Track*.
 
+**Latest prompt:** [`prompts/v4.0.0.md`](prompts/v4.0.0.md) is the latest, provisional prompt, not yet benchmarked.
+[`prompts/README.md`](prompts/README.md) lists the variants, and [`samples/v4-session.jsonl`](samples/v4-session.jsonl) is its sample, an illustration in the spec format.
+In a plain chat v4.0.0 exports Markdown, which the
+validator does not check.
+
 Want it recorded as you go instead? See [Three Ways to Generate a Track](#three-ways-to-generate-a-track).
 
 ---
