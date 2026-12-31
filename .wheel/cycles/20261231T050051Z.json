@@ -1,0 +1,351 @@
+{
+ "spoke": "tracks",
+ "wake_id": "w-20261231T050001-tracks",
+ "started": "2026-12-31T05:00:51Z",
+ "ended": "2026-12-31T05:03:48Z",
+ "tokens_used": 152870,
+ "lugs_done": [],
+ "lugs_blocked": [],
+ "owner_needs": [],
+ "budget_request": null,
+ "advisors_run": [
+  "health",
+  "historian",
+  "security",
+  "surveyor",
+  "watchman",
+  "expediter"
+ ],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20261231T050051Z.json",
+ "live": false,
+ "branch": "wheel/2026-12-31-335cf8",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2026-12-31-335cf8",
+ "advisor_findings": [
+  {
+   "advisor": "health",
+   "result": "finding",
+   "summary": "CI is red on every main push since 2026-12-27 (runs 52029405214, 52079894394, 52179273928, 52185852788, 52677538203). In the latest run, tests/no_litter.sh fails with 'pytest failed in copy: No module named pytest'. .github/workflows/tests.yml installs only playwright, not pytest. The overwatch 'tests pass' line comes from a local machine that has pytest, so it does not show this. No open lug covers the CI failure: B-094 is the watchman baseline:main check and B-138/B-139 are about uncommitted files.",
+   "proposals": [
+    "Install pytest in the tests workflow so tests/no_litter.sh passes on a clean CI runner (main CI red since 2026-12-27)"
+   ],
+   "tokens": 25977,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-138",
+    "B-139"
+   ],
+   "maintenance": [
+    {
+     "title": "Install pytest in .github/workflows/tests.yml so tests/no_litter.sh passes on a clean CI runner",
+     "why": "Latest CI run 52677538203 on main fails in the suite step: 'pytest failed in copy ... No module named pytest' from tests/no_litter.sh. The workflow's only pip install is 'python -m pip install playwright'. Same failure on the four earlier main pushes listed in the summary.",
+     "check": "`bash tests/run_all.sh` exits 0 on a machine with pytest installed, and the next push to main shows success in `gh run list --limit 1`",
+     "value": 4,
+     "effort": 1,
+     "blocker": true
+    }
+   ],
+   "build_ideas": [],
+   "proposal_titles": [
+    "Install pytest in the tests workflow so tests/no_litter.sh passes on a clean CI runner (main CI red since 2026-12-27)"
+   ],
+   "scouts": {
+    "written": [],
+    "unchanged": [],
+    "refused": [],
+    "rerun": 0,
+    "failed": [],
+    "lugs": [],
+    "notices": [],
+    "caught": [],
+    "notes": []
+   },
+   "lugs_created": [],
+   "proposals_queued": [
+    "AP-0167"
+   ]
+  },
+  {
+   "advisor": "historian",
+   "result": "nothing",
+   "summary": "Main CI has failed on all five runs since 2026-12-27 (latest 2026-12-30, run 52677538203), so the baseline is red; B-094 (blocked, owner) and B-138 cover it. B-030 and B-031 have sat blocked waiting on owner decisions since 2026-12-23. The owner keep-section asks (B-034, B-035, B-137) are already open. Nothing else in the last 30 days of lug events is new.",
+   "proposals": [],
+   "tokens": 26411,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-138",
+    "B-094",
+    "B-030",
+    "B-031",
+    "B-034",
+    "B-035",
+    "B-137"
+   ],
+   "maintenance": [],
+   "build_ideas": [],
+   "proposal_titles": [],
+   "scouts": {
+    "written": [],
+    "unchanged": [],
+    "refused": [],
+    "rerun": 0,
+    "failed": [],
+    "lugs": [],
+    "notices": [],
+    "caught": [],
+    "notes": []
+   },
+   "lugs_created": [],
+   "proposals_queued": []
+  },
+  {
+   "advisor": "security",
+   "result": "finding",
+   "summary": "CI on main is red: in run 52677538203, tests/no_litter.sh fails with \"No module named pytest\" because .github/workflows/tests.yml installs only playwright. The last five runs all failed; I read the log of the latest only. My pattern search and code reading (serve.py, tools/mcp_server.py, viewer/app.js) showed no real secret or new exposed route. tools/vercel-db-keepalive/api/keepalive.js:6 would let a request with no header through if CRON_SECRET is unset, but the handler is a stub and its future sits with B-018.",
+   "proposals": [
+    "CI installs pytest so tests/no_litter.sh passes on main"
+   ],
+   "tokens": 48362,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-018",
+    "B-110"
+   ],
+   "maintenance": [
+    {
+     "title": "CI installs pytest so tests/no_litter.sh passes on main",
+     "why": "GitHub Actions run 52677538203 on main failed with 'No module named pytest' from no_litter.sh. .github/workflows/tests.yml installs only playwright, while tests/no_litter.sh runs python3 -m pytest. While CI stays red, a new failure is easy to miss.",
+     "check": "`grep -qE 'pip install.*pytest' .github/workflows/tests.yml` exits 0 and `bash tests/no_litter.sh` exits 0; after the change reaches GitHub, `gh run list --limit 1` shows success",
+     "value": 3,
+     "effort": 1
+    }
+   ],
+   "build_ideas": [],
+   "proposal_titles": [
+    "CI installs pytest so tests/no_litter.sh passes on main"
+   ],
+   "scouts": {
+    "written": [
+     "dev-server-stays-local",
+     "mcp-file-reads-guarded",
+     "viewer-turn-stays-numeric",
+     "ci-workflow-holds-no-secrets"
+    ],
+    "unchanged": [],
+    "refused": [],
+    "rerun": 4,
+    "failed": [],
+    "lugs": [],
+    "notices": [],
+    "caught": [],
+    "notes": []
+   },
+   "lugs_created": [],
+   "proposals_queued": [
+    "AP-0168"
+   ]
+  },
+  {
+   "advisor": "surveyor",
+   "result": "finding",
+   "summary": "Repo is small and stable: .git holds 8.45 MiB in packs plus 14 MB loose (git count-objects -vH), there are 2 worktrees (main and wheel/2026-12-31-335cf8, both at b63e11e), .wheel/cycles is 468K over 52 files, and .wheel/backlog.jsonl is 383 KB, last changed 2026-12-27. The real negative: the last three main CI runs failed on tests (runs 52677538203 on 2026-12-30, 52185852788 and 52179273928 on 2026-12-27), so the baseline is red.",
+   "proposals": [
+    "Shadow-run protocol_check beside tools/kit/guard.py: route through gemini (proven: 100.0% on 48 bench items vs the 54.2% always-majority floor, +6.2 points vs rules, 634 ms median, saves about 1,888 Claude tokens a judgement). Log both answers for 40 live actions and count disagreements. Owner to confirm RULES.md text may go to an external service before any run (gemini is not for private or personal detail).",
+    "Measure health-advisor CI gap: count the 8 health runs that returned a request or nothing because gh run list was denied (tools/kit/advisors/health.md; 7,508 to 14,259 tokens a run). Then bench a CI-status-to-line extraction on 40 recorded gh outputs. Leya is not proven for this (gate off), so the first step is the count only."
+   ],
+   "tokens": 20620,
+   "cadence_doubled": false,
+   "covered_by": [
+    "B-138",
+    "B-089"
+   ],
+   "maintenance": [],
+   "build_ideas": [],
+   "proposal_titles": [
+    "Shadow-run protocol_check beside tools/kit/guard.py: route through gemini (proven: 100.0% on 48 bench items vs the 54.2% always-majority floor, +6.2 points vs rules, 634 ms median, saves about 1,888 Claude tokens a judgement). Log both answers for 40 live actions and count disagreements. Owner to confirm RULES.md text may go to an external service before any run (gemini is not for private or personal detail).",
+    "Measure health-advisor CI gap: count the 8 health runs that returned a request or nothing because gh run list was denied (tools/kit/advisors/health.md; 7,508 to 14,259 tokens a run). Then bench a CI-status-to-line extraction on 40 recorded gh outputs. Leya is not proven for this (gate off), so the first step is the count only."
+   ],
+   "scouts": {
+    "written": [
+     "cycles-dir-bounded",
+     "backlog-file-bounded"
+    ],
+    "unchanged": [],
+    "refused": [],
+    "rerun": 2,
+    "failed": [],
+    "lugs": [],
+    "notices": [],
+    "caught": [],
+    "notes": []
+   },
+   "lugs_created": [],
+   "proposals_queued": [
+    "AP-0169",
+    "AP-0170"
+   ]
+  },
+  {
+   "advisor": "watchman",
+   "result": "finding",
+   "summary": "CI on main failed on the last three runs (Dec 27 twice, Dec 30 run 52677538203). The failing log shows `tests/no_litter.sh` exits 1 with \"No module named pytest\" in the CI Python, and `.github` never installs pytest. Every other suite step passes. This is a concrete cause for the red baseline that B-094 is blocked on. Watchman's `run --explain` and `feed` were not run because python3 is outside this run's allowed commands.",
+   "proposals": [
+    "Install pytest in the CI test job, or skip no_litter's pytest step when pytest is absent, so main's test suite passes again"
+   ],
+   "tokens": 18208,
+   "cadence_doubled": false,
+   "maintenance": [
+    {
+     "title": "Make the CI test job able to run no_litter.sh: install pytest (or skip its pytest step when missing) so the main baseline goes green",
+     "why": "Run 52677538203 log: `pytest failed in copy` / `No module named pytest` from tests/no_litter.sh, then `FAILED: no_litter.sh (exit 1)` and `SOME CHECKS FAILED`. Runs 52185852788 and 52179273928 failed on main too. grep of .github finds no pytest install step.",
+     "check": "`gh run list --limit 1` shows conclusion success on main after the next push, and `gh run view <id> --log-failed` no longer lists no_litter.sh",
+     "value": 3,
+     "effort": 1
+    }
+   ],
+   "build_ideas": [],
+   "proposal_titles": [
+    "Install pytest in the CI test job, or skip no_litter's pytest step when pytest is absent, so main's test suite passes again"
+   ],
+   "scouts": {
+    "written": [],
+    "unchanged": [],
+    "refused": [],
+    "rerun": 0,
+    "failed": [],
+    "lugs": [],
+    "notices": [],
+    "caught": [],
+    "notes": []
+   },
+   "lugs_created": [],
+   "proposals_queued": []
+  },
+  {
+   "advisor": "expediter",
+   "result": "finding",
+   "summary": "Main CI is red because .github/workflows/tests.yml installs only playwright, and tests/no_litter.sh runs `python3 -B -m pytest` in a copy of the tree, which fails with 'No module named pytest'. Confirmed by reading the workflow and the script. No open lug covers this cause: B-094 (blocked, owner) is the umbrella for the red baseline, and B-138 is about uncommitted harness files, not pytest.",
+   "proposals": [
+    "Install pytest in the CI test job so tests/no_litter.sh passes on main"
+   ],
+   "tokens": 13292,
+   "cadence_doubled": false,
+   "maintenance": [
+    {
+     "title": "Install pytest in the CI test job so tests/no_litter.sh passes on main",
+     "why": "tests/no_litter.sh runs `python3 -B -m pytest` in a copy of the tree. .github/workflows/tests.yml installs only playwright, so every main push since 2026-12-27 fails at that step (runs 52029405214, 52079894394, 52179273928, 52185852788, 52677538203). The rest of the suite passes.",
+     "check": "`grep -q 'pytest' .github/workflows/tests.yml` exits 0 and the next push to main shows a green `tests` run (`gh run list --limit 1`)",
+     "value": 3,
+     "effort": 1,
+     "advisor": "health, security, watchman"
+    }
+   ],
+   "build_ideas": [],
+   "proposal_titles": [
+    "Install pytest in the CI test job so tests/no_litter.sh passes on main"
+   ],
+   "scouts": {
+    "written": [],
+    "unchanged": [],
+    "refused": [],
+    "rerun": 0,
+    "failed": [],
+    "lugs": [],
+    "notices": [],
+    "caught": [],
+    "notes": []
+   },
+   "lugs_created": [],
+   "proposals_queued": []
+  }
+ ],
+ "lugs": [],
+ "merge": {
+  "state": "nothing to merge"
+ },
+ "complete": true,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [],
+  "checker": []
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": []
+ },
+ "notes": [
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "1 stale checking lug(s) closed from a kept pass verdict: B-089 (B-414)",
+  "inbox: 2 message lug(s) reviewed",
+  "test/dev env files linked (read in place): .env.dev",
+  "scouts that broke: worktree-no-uncommitted",
+  "complete round: 6 advisor(s), 5 useful; 6 scout(s) written, 0 lug(s) and 4 proposal(s) made",
+  "worktree /home/mario/projects/tracks/.worktrees/wheel-2026-12-31-335cf8 removed (nothing new)"
+ ],
+ "error": null,
+ "inbox": [
+  {
+   "id": "m-20261227T220057Z-441fb6",
+   "from": "watchman",
+   "subject": "Scout worktree-count-bounded passes again",
+   "asks": [],
+   "lugs": []
+  },
+  {
+   "id": "m-20261228T224216Z-2ecad0",
+   "from": "hub-notes",
+   "subject": "The hub's watch: 3 finding(s) for tracks",
+   "asks": [],
+   "lugs": [
+    "B-250",
+    "B-251",
+    "B-252"
+   ]
+  }
+ ],
+ "dependencies": [],
+ "scouts": {
+  "rerun": 21,
+  "failed": [
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [],
+  "cleared": [],
+  "notes": []
+ },
+ "round": {
+  "advisors": [
+   "health",
+   "historian",
+   "security",
+   "surveyor",
+   "watchman",
+   "expediter"
+  ],
+  "tokens": 152870,
+  "useful": 5,
+  "scouts_written": [
+   "backlog-file-bounded",
+   "ci-workflow-holds-no-secrets",
+   "cycles-dir-bounded",
+   "dev-server-stays-local",
+   "mcp-file-reads-guarded",
+   "viewer-turn-stays-numeric"
+  ],
+  "scouts_rerun": 6,
+  "scouts_failed": [],
+  "lugs_created": [],
+  "proposals": [
+   "AP-0167",
+   "AP-0168",
+   "AP-0169",
+   "AP-0170"
+  ],
+  "review": [
+   "2 proposal(s) left out (at most 4 a round)"
+  ]
+ },
+ "worktree_removed": true
+}

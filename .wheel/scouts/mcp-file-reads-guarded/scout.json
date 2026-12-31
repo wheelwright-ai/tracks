@@ -1,0 +1,35 @@
+{
+ "name": "mcp-file-reads-guarded",
+ "purpose": "Keeps the MCP server from opening arbitrary or oversized files",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "file tools still run the refuse check before opening a path",
+   "file": "tools/mcp_server.py",
+   "expect": {
+    "exists": true,
+    "contains": "bad = refuse(path)"
+   }
+  },
+  {
+   "id": "c2",
+   "what": "only .jsonl files are accepted",
+   "file": "tools/mcp_server.py",
+   "expect": {
+    "contains": "path.lower().endswith(\".jsonl\")"
+   }
+  },
+  {
+   "id": "c3",
+   "what": "the size cap is still applied",
+   "file": "tools/mcp_server.py",
+   "expect": {
+    "contains": "os.path.getsize(path) > MAX_BYTES"
+   }
+  }
+ ],
+ "advisor": "security",
+ "created": "2026-12-31T05:02:38Z",
+ "updated": "2026-12-31T05:02:38Z"
+}

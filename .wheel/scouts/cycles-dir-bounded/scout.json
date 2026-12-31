@@ -1,0 +1,25 @@
+{
+ "name": "cycles-dir-bounded",
+ "purpose": "Catches unbounded growth of the wheel cycle records (the 'log that never stops growing' indicator); now 468K over 52 files",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "the cycles folder stays under 2 MB",
+   "cmd": [
+    "du",
+    "-sk",
+    ".wheel/cycles"
+   ],
+   "expect": {
+    "number": {
+     "regex": "^(\\d+)",
+     "max": 2048
+    }
+   }
+  }
+ ],
+ "advisor": "surveyor",
+ "created": "2026-12-31T05:03:08Z",
+ "updated": "2026-12-31T05:03:08Z"
+}

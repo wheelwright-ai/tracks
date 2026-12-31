@@ -1,0 +1,19 @@
+{
+ "name": "backlog-file-bounded",
+ "purpose": "Catches the backlog store growing past its current size without notice (now 382,791 bytes)",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "the backlog store is present and under 1 MB",
+   "file": ".wheel/backlog.jsonl",
+   "expect": {
+    "exists": true,
+    "max_bytes": 1000000
+   }
+  }
+ ],
+ "advisor": "surveyor",
+ "created": "2026-12-31T05:03:08Z",
+ "updated": "2026-12-31T05:03:08Z"
+}

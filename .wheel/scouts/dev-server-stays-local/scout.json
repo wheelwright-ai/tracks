@@ -1,0 +1,19 @@
+{
+ "name": "dev-server-stays-local",
+ "purpose": "Keeps the viewer dev server bound to this machine only",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "serve.py still binds to the loopback address",
+   "file": "serve.py",
+   "expect": {
+    "exists": true,
+    "contains": "TCPServer((\"127.0.0.1\", port)"
+   }
+  }
+ ],
+ "advisor": "security",
+ "created": "2026-12-31T05:02:38Z",
+ "updated": "2026-12-31T05:02:38Z"
+}

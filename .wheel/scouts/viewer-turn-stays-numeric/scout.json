@@ -1,0 +1,19 @@
+{
+ "name": "viewer-turn-stays-numeric",
+ "purpose": "The timeline writes point.turn into HTML without escaping, which is safe only while non-numeric turns are filtered out",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "records are still filtered to numeric turns",
+   "file": "viewer/app.js",
+   "expect": {
+    "exists": true,
+    "contains": "typeof record.turn === \"number\""
+   }
+  }
+ ],
+ "advisor": "security",
+ "created": "2026-12-31T05:02:38Z",
+ "updated": "2026-12-31T05:02:38Z"
+}

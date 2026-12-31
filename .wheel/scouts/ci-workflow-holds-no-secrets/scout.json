@@ -1,0 +1,23 @@
+{
+ "name": "ci-workflow-holds-no-secrets",
+ "purpose": "Keeps CI from exposing repository secrets to pull request code",
+ "severity": "normal",
+ "checks": [
+  {
+   "id": "c1",
+   "what": "no workflow uses pull_request_target or reads repository secrets",
+   "cmd": [
+    "grep",
+    "-rnE",
+    "pull_request_target|secrets\\.",
+    "\\.github/workflows"
+   ],
+   "expect": {
+    "exit": 2
+   }
+  }
+ ],
+ "advisor": "security",
+ "created": "2026-12-31T05:02:38Z",
+ "updated": "2026-12-31T05:02:38Z"
+}
