@@ -876,7 +876,12 @@ function attachEvents() {
   elements.loadSampleTrack.addEventListener("click", () => {
     elements.trackUrlInput.value = "../samples/coding-session.jsonl";
     updateMode("local");
-    loadTrackFromPath("../samples/coding-session.jsonl").catch((error) => {
+    // Browsers block fetch from file://, so use the copy in sample-track.js.
+    const load =
+      window.location.protocol === "file:"
+        ? loadTrackFromText(window.SAMPLE_TRACK_TEXT, "../samples/coding-session.jsonl")
+        : loadTrackFromPath("../samples/coding-session.jsonl");
+    load.catch((error) => {
       setStatus("Failed to load sample Track.", error.message);
     });
   });
