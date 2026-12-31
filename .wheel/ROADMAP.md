@@ -19,10 +19,10 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 | rank | lug | kind | status |
 |---:|---|---|---|
-| 2 | B-082 README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready |
-| 3 | B-240 Recommended Prompt Fails Our Own Validator | autopilot | ready |
+| 2 | B-082 README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | blocked |
+| 3 | B-240 Recommended Prompt Fails Our Own Validator | autopilot | checking (claimed by wake-51f6bd/builder) |
 | 5 | B-242 Old Exports Load As Zero Points | autopilot | proposed |
-| 6 | B-243 Load Sample Track Button Shows Error | autopilot | ready |
+| 6 | B-243 Load Sample Track Button Shows Error | autopilot | checking (claimed by wake-51f6bd/builder) |
 | 7 | B-241 Other Two Prompts Fail The Validator | autopilot | proposed |
 | 9 | B-246 README Misstates Tools And Paths | autopilot | proposed |
 | 127 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
