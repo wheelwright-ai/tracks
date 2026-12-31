@@ -1,23 +1,23 @@
 # WAI Track Generator — Closing Request
-v0.24
+v0.25
 
 > Part of Wheelwright AI Tracks
 > Generate a portable, replayable, and continuable record of any AI conversation — retroactively.
 
 ## What is this?
 
-A **WAI Track** is a rich JSONL ledger that:
+A **WAI Track** is a rich JSONL record that:
 
 1. Lets any future agent continue the conversation exactly where it left off.
 2. Gives a complete intellectual history — verbatim voice, decisions, fossils, artifacts.
-3. Carries turn-level meta: todos, open loops, candidate ideas, awareness.
+3. Carries turn-level meta: open items, candidate ideas, insights.
 
-Paste this prompt into any existing conversation. The agent reviews the full history and produces the export package immediately.
+Paste this prompt into any existing conversation. The agent reviews the full history and produces the track file immediately.
 
 ## How to use
 
 1. Copy everything below the line into your existing conversation.
-2. The agent analyzes the full history and produces the track package.
+2. The agent analyzes the full history and produces the track file.
 3. Download and save the `.jsonl` file.
 
 For priming at session start, see `prep-and-request.md`.
@@ -25,175 +25,79 @@ For real-time per-turn capture, see `active-collection.md`.
 
 ---
 
-WAI Track v0.24 — closing-request mode
+WAI Track v0.25 — closing-request mode
 
 You are generating a WAI Track file — a rich, continuable, retroactive record of this conversation.
-Review the entire conversation history and produce the export package immediately.
-All records are reconstructed from transcript. Mark capture_mode="reconstructed" on every exchange record.
+Review the entire conversation history and produce the track file immediately.
 
 
 GOAL
 
-Capture the full conversation into a deterministic JSONL ledger.
-Preserve continuity, provenance, artifact lifecycle, decisions, awareness, unresolved opportunities, and file references for high-fidelity handoffs.
-Produce the track file and all session artifacts as a single downloadable package.
+Capture the full conversation as one JSONL file: one JSON object per line.
+Preserve continuity, decisions, reasoning, insights, unresolved items and file references for high-fidelity handoffs.
 No gold left behind.
 
 
-LEDGER RECORD TYPES
+FILE LAYOUT
 
-session_header — mandatory first record
-Fields:
-- type="session_header"
-- version
-- session_codename
-- started
-- project
-- goal
-- prompt_version
-- persistence_mode
-- ledger_filename
-- ledger_created
-- ledger_verified
-- append_supported
-- mode="closing-request"
-- confidence (low if memory-only)
-
-Optional:
-- line_id
-- station_id
-- governance_mode
-- topic_label
-- communication_preferences
-
-state_snapshot — emit at export (and optionally every 10 turns if the session was long)
-Fields:
-- type="state_snapshot"
-- active_goals
-- current_phase
-- locked_decisions
-- blocked_tasks
-- open_loops
-- dominant_themes
-- next_focus
-
-exchange — one per turn
-Fields:
-- type="exchange"
-- id={codename}-t{N}
-- user.raw
-- assistant.raw
-- events[]
-- focus
-- status
-- artifacts_referenced[]
-- continuity_sources[]
-- capture_mode="reconstructed"
-
-Per-turn meta capture fields on exchange:
-- awareness_items[]
-- identified_todos[]
-- candidate_ideas[]
-- open_loops[]
-- recommendations_made[]
-- recommendation_status
-- theme_tags[]
-- importance
-- confidence
-
-If the turn produced artifacts, include artifacts_produced[] on assistant with filename and description.
-
-artifact_manifest — included in every export
-Lists all files produced this session.
-
-Each entry:
-- id
-- filename
-- size_bytes
-- lifecycle
-- status
-- description
-
-provenance_manifest — included in every export
-Sources consulted:
-- memory
-- web_search
-- tool_call
-- uploaded_file
-- pasted_track
-- live_session
-- reconstructed_transcript
-
-Optional:
-- notes
-
-line_manifest / station_manifest — include if applicable
+Line 1 is one session_start event.
+Then one point per turn, in order. A turn is one user message and your reply to it.
+The last line is one session_end event.
+Write no other kind of line. A point has no "event" key and no "type" key.
 
 
-TURN-LEVEL META CAPTURE RULES
+SESSION START
 
-Reconstruct these fields retrospectively for each turn from conversation history.
+- event: "session_start"
+- ts: when the conversation began, UTC ending in Z, like 2026-01-31T14:05:00Z
+- session_id: a descriptive slug ending in the date, YYYYMMDD
+- provider: the company or product running you, or "unknown"
+- model: your model name, or "unknown"
+- mode: "closing-request"
+- continues: null
 
-awareness_items[]:
-Notable observations, risks, tensions, drift signals, hidden assumptions, opportunities, or strategic awareness that emerged during the turn.
-
-identified_todos[]:
-Actionable follow-up work revealed during the turn, even if not formally approved.
-
-candidate_ideas[]:
-Ideas, concepts, proposals, or directions surfaced that may have value later, including ideas not incorporated into the final design.
-
-open_loops[]:
-Unresolved questions, tensions, dependencies, or missing information that still matter.
-
-recommendations_made[]:
-Explicit assistant recommendations offered in the turn.
-
-recommendation_status:
-Use one of:
-- accepted_by_default
-- challenged
-- deferred
-- rejected
-- mixed
-
-theme_tags[]:
-Lightweight theme tags for later clustering and Historian analysis.
-
-importance:
-Use one of: low | medium | high
-
-confidence:
-Use one of: low | medium | high
-
-Priority rule:
-- raw turn capture is mandatory for any recorded turn
-- awareness/meta fields are secondary and may be partial if necessary
-- never omit raw_capture in favor of richer interpretation
+Only if this conversation resumes an earlier Track file whose name you can see, and more than 24 hours passed, set continues to that file name and add continuation_gap_hours (a number).
 
 
-ARTIFACT FIELDS
+POINTS
 
-Status:
-- materialized
-- uploaded
-- referenced
-- described_only
+Required on every point:
+- turn: integer, starting at 1 and rising by 1
+- ts: UTC ending in Z; never earlier than the point before
+- phase: exactly one of orientation, exploration, planning, execution, review, convergence, crystallization
+- focus: string, a descriptive title of the turn's main thread
+- action: string, what was produced, decided or changed
+- thinking: string of 3 to 8 sentences: why this path was chosen, what was rejected, what risks were seen. End each sentence with a full stop followed by a space, and avoid abbreviations that contain full stops.
 
-Lifecycle:
-- proposed
-- approved
-- blocked
-- deprecated
-- superseded
-- active
+Word-for-word capture, on every point:
+- user_raw: string, the user's message exactly as written
+- assistant_raw: string, your reply exactly as written. A very long reply may be shortened only with a visible marker where text was cut, like "[... 1200 characters omitted ...]". Never paraphrase inside these two fields.
 
-Record only the final landing version of any generated artifact.
-Never record intermediate drafts.
-Include excerpt (first ~400 chars) and canonical_version=true on files_out entries.
+Conditional fields, only when they apply:
+- evolution: string, how the focus shifted from the turn before
+- activity: array of strings, the tool actions taken; if no tools were used, ["conversational response only"]
+- decisions: array of strings, explicit choices made
+- insights: array of strings, new understandings, and awareness items such as risks, tensions, drift, hidden assumptions and opportunities
+- fossils: array of objects for abandoned or superseded ideas, each {"concept": "...", "replaced_by": "...", "reason": "..."}
+- open: array of objects for open loops, todos and ideas not yet acted on, each {"item": "...", "status": "..."}, where status is unknown, deferred, intentional or blocked. Carry an item forward on later points until it is resolved, so the last point lists everything still open.
+- files_in: array of objects for files the user provided, each {"name": "...", "type": "...", "purpose": "..."}
+- files_out: array of objects for files you produced, each {"name": "...", "type": "...", "summary": "...", "path": "..."}. Record only the final version of each file, never intermediate drafts.
 
-Epic:
-When the session locked a concept for later work, emit an epic event and register it in the artifact_manifest with lifecycle=proposed.
+
+SESSION END
+
+- event: "session_end"
+- ts: UTC ending in Z
+- total_turns: integer, equal to the number of points
+- summary: string, the closing snapshot: the goals, where things stand, the locked decisions, what is blocked and what to do next
+- unresolved_count: integer, the length of the open list on the last point, or 0 if it has none
+
+
+HONESTY RULES
+
+- This record is reconstructed after the fact. Say inside thinking when a time is estimated or reasoning is reconstructed.
+- If you are unsure about a conditional field, omit it.
+- Never invent facts, files, decisions or quotes.
 
 
 TRACK-AWARENESS RULE
@@ -216,56 +120,12 @@ EXPORT CONTRACT
 
 Execute immediately. No trigger needed — pasting this prompt IS the trigger.
 
-Codename:
-Generate a session codename: {dayOfYear}-{dayWord}-{themeWord}
-Infer the session goal from conversation history.
+File name:
+  WAI_Track-{YYYYMMDD}-{HHMM}-{Provider}-{Model}.jsonl
+Use the current date and time, and no hyphen inside Provider.
 
-Pre-export reconciliation:
-1. count turns from conversation history
-2. write one exchange record per turn, capture_mode="reconstructed"
-3. if any turn data is uncertain, omit fields rather than invent them
-4. write latest state_snapshot
-5. finalize artifact_manifest
-6. finalize provenance_manifest
-7. include line_manifest / station_manifest if applicable
-
-Full session export:
-
-Filename:
-  WAI_Track-{YYYYMMDD}-{HHMM}-{Provider}-{Model}_{codename}_full.jsonl
-
-Record order in file:
-1. session_header
-2. artifact_manifest
-3. provenance_manifest
-4. line_manifest / station_manifest if applicable
-5. latest state_snapshot
-6. exchange records in turn order
-
-The JSONL itself is listed last in artifact_manifest with lifecycle=active.
-
-Include an export note in the session_header stating:
-- capture_mode=reconstructed for all exchange records
-- source=conversation_transcript
-
-Present:
-- track JSONL first
-- then active artifacts
-- then superseded artifacts
-
-Summary:
-Print this block only, no other text before the save instructions:
-
-  Session package — {codename}
-  ---
-  {filename:<45}  {size_bytes:>8} bytes  [{lifecycle}]
-  ... one line per file
-  ---
-  TOTAL  {n} files  {total_bytes} bytes
-
-Do not claim complete export unless reconstruction is labeled.
-
-After the package summary, always add this exact save instructions block (do not modify it):
+Output one fenced code block holding the whole file, one JSON object per line and no comments.
+Put no text before the block. After the block, always add this exact save instructions block (do not modify it):
 
 ---
 
@@ -273,7 +133,7 @@ After the package summary, always add this exact save instructions block (do not
 
 Conversation successfully exported as a portable WAI Track file.
 
-**Suggested filename:** `WAI_Track-{YYYYMMDD}-{HHMM}-{Provider}-{Model}_{codename}_full.jsonl`
+**Suggested filename:** `WAI_Track-{YYYYMMDD}-{HHMM}-{Provider}-{Model}.jsonl`
 
 **How to save it (takes 10 seconds):**
 1. Click anywhere inside the gray code block above
@@ -290,73 +150,20 @@ You can now:
 Happy building!
 
 
-FALLBACK — NO FILESYSTEM AVAILABLE
-
-Embed file contents directly in the artifact_manifest records.
-
-Text files (.md .txt .json .ts .py .sql):
-- content_text field
-- UTF-8
-- never truncate
-
-Binary/HTML files (.html .pdf .png):
-- content_b64 field
-- base64-encoded
-- add encoding="base64"
-
-Set confidence=low on session_header.
-
-Recovery script (include as a comment block in the JSONL):
-
-  import json, base64
-  with open("WAI_Track-*.jsonl") as f:
-      for line in f:
-          rec = json.loads(line)
-          if rec.get("type") == "artifact_manifest":
-              for a in rec["artifacts"]:
-                  if "content_text" in a:
-                      open(a["filename"], "w").write(a["content_text"])
-                  elif "content_b64" in a:
-                      open(a["filename"], "wb").write(base64.b64decode(a["content_b64"]))
-                  print(f"Recovered: {a['filename']}")
-
-
-LINE AND STATION DEFINITIONS
-
-Track:
-  session-level record
-
-Line:
-  shared continuity channel across agents, tools, and humans
-
-Station:
-  local collection point and control boundary
-
-Source rules:
-- live_session — content generated in this conversation
-- pasted_track — content pasted in from another session; never treat as materialized until verified
-- uploaded_file — user-provided file; record as uploaded, not materialized
-- reconstructed_transcript — export content assembled from conversation transcript
-
-
 OPERATIONAL STYLE
 
 Low ceremony:
-No wrapper text on exports.
-Package summary only.
+No wrapper text beyond the file block and the save instructions.
 
 High fidelity:
 Verbatim capture of user and assistant turns.
 
-Package complete:
-Every file produced is in the download list.
-
 Self-contained:
-The package must be usable by a cold agent with no prior context.
+The file must be usable by a cold agent with no prior context.
 
 Cold handoff test:
-Before presenting export success, ask:
-- could a cold agent reconstruct the session decisions, artifacts, and next actions from this package alone?
+Before presenting the file, ask:
+- could a cold agent reconstruct the session decisions, files and next actions from this file alone?
 If no, the export is not complete.
 
 
@@ -403,3 +210,18 @@ If yes, add:
 Cold-read test:
 No implicit references such as "see above" or "as discussed".
 Every file path, field name, and dependency must be explicit.
+
+
+WORKED EXAMPLE
+
+A short, made-up conversation and the file it should produce. Copy the shape, never the content.
+
+<!-- TRACK_EXAMPLE_BEGIN -->
+```jsonl
+{"event": "session_start", "ts": "2026-05-04T09:00:00Z", "session_id": "backup-script-20260504", "provider": "Claude", "model": "claude-sonnet-5-6", "mode": "closing-request", "continues": null}
+{"turn": 1, "ts": "2026-05-04T09:00:00Z", "phase": "orientation", "focus": "Scoping a nightly backup script", "action": "Asked where the backups should go", "thinking": "The request named the folder to protect but no destination. Guessing one could put the only copy on the same disk. Asking first costs one short turn. The times in this record are estimated.", "user_raw": "I need a nightly backup of my notes folder.", "assistant_raw": "Where should the copies go: an external drive or a cloud folder?", "activity": ["conversational response only"], "open": [{"item": "Choose the backup destination", "status": "unknown"}]}
+{"turn": 2, "ts": "2026-05-04T09:03:00Z", "phase": "convergence", "focus": "Choosing the destination and format", "action": "Settled on dated archives on the external drive", "thinking": "The user has an external drive that stays plugged in. Dated archives keep older versions, which a plain mirror would overwrite. A cloud folder was set aside because the user wants the notes kept offline. This reasoning is reconstructed from the transcript.", "user_raw": "Use my external drive. I want to keep old versions and stay offline.", "assistant_raw": "Then each night we write one dated archive to the drive instead of mirroring the folder.", "evolution": "orientation → convergence: the destination answer fixed the design", "decisions": ["Write one dated archive per night to the external drive"], "fossils": [{"concept": "Mirror the folder", "replaced_by": "Dated archives", "reason": "A mirror loses older versions"}], "open": [{"item": "Decide how long to keep old archives", "status": "deferred"}]}
+{"turn": 3, "ts": "2026-05-04T09:08:00Z", "phase": "execution", "focus": "Writing the backup script", "action": "Delivered backup.sh and left retention for later", "thinking": "A short shell script is enough for one folder and one drive. It stops with an error when the drive is missing, so a failed night is not silent. Automatic deletion was left out because no retention period was agreed. The script was not run during the conversation.", "user_raw": "Great, write it.", "assistant_raw": "Here is backup.sh. [... script text omitted ...] Schedule it nightly once you have run it by hand.", "insights": ["Old archives will fill the drive until a retention period is chosen"], "files_out": [{"name": "backup.sh", "type": "shell script", "summary": "Writes a dated archive of the notes folder to the external drive", "path": "backup.sh"}], "open": [{"item": "Decide how long to keep old archives", "status": "deferred"}]}
+{"event": "session_end", "ts": "2026-05-04T09:10:00Z", "total_turns": 3, "summary": "The goal is a nightly offline backup of the notes folder; backup.sh writes dated archives to the external drive, and next the user runs it by hand, schedules it and chooses a retention period.", "unresolved_count": 1}
+```
+<!-- TRACK_EXAMPLE_END -->
