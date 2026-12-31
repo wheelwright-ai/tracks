@@ -9,8 +9,8 @@ What reached this project, newest on top: one line per change (kind · initiativ
 
 ## 2026-12-31
 
-- **The recommended closing request prompt now asks for tracks in the validator's accepted format** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-240
 - **The Load sample Track button now works with the local server or file** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-243
+- **The recommended closing request prompt now asks for tracks in the validator's accepted format** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-240
 
 ## 2026-12-23
 
