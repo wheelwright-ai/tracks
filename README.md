@@ -224,10 +224,14 @@ Tracks ships a read-only MCP server (stdio, Python standard library only). Run i
 python3 tools/mcp_server.py
 ```
 
-It reads newline-delimited JSON-RPC on stdin and answers on stdout. Two tools:
+It reads newline-delimited JSON-RPC on stdin and answers on stdout. Six tools:
 
 - `validate_track` — takes `path` to a `.jsonl` Track and checks it against `spec/track-format.md`.
 - `read_track` — takes `path` and returns the parsed lines of the Track.
+- `get_prompt` — no arguments; returns the latest prompt.
+- `list_samples` — no arguments; lists the sample Tracks in `samples/`.
+- `get_spec` — no arguments; returns the full text of `spec/track-format.md`.
+- `track_open_items` — takes `path` and returns the open items (`line`, `status`, `item`) of the last point that has an `open` list, leaving out `intentional` ones.
 
 Client config (for example Claude Desktop's `mcpServers`); use absolute paths, and `cwd` so relative track paths resolve:
 
