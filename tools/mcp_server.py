@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Read-only MCP server over stdio (newline-delimited JSON-RPC 2.0). B-100.
 
-Tools: validate_track(path), read_track(path), get_prompt(), list_samples(). Reuses tools/validate_track.py.
+Tools: validate_track(path), read_track(path), get_prompt(), list_samples(),
+get_spec(), track_open_items(path). Reuses tools/validate_track.py and tools/stranded_ideas.py.
 Usage: python3 tools/mcp_server.py   (reads requests on stdin, writes replies on stdout)
 Standard library only.
 """
@@ -13,6 +14,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import validate_track  # noqa: E402
+from stranded_ideas import stranded  # noqa: E402
 
 PROTOCOL = "2024-11-05"
 PATH_SCHEMA = {"type": "object", "properties": {"path": {"type": "string"}},
@@ -29,6 +31,13 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "read_track",
      "description": "Read a Track .jsonl file and return its parsed lines.",
+     "inputSchema": PATH_SCHEMA},
+    {"name": "get_spec",
+     "description": "Return the full text of the format spec, spec/track-format.md.",
+     "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "track_open_items",
+     "description": "List the open items of the last point in a Track that has an open list, "
+                    "leaving out intentional ones.",
      "inputSchema": PATH_SCHEMA},
 ]
 
@@ -83,6 +92,22 @@ def get_prompt():
         return text("latest prompt not readable", True)
 
 
+def get_spec():
+    try:
+        with open(os.path.join(ROOT, "spec", "track-format.md"), encoding="utf-8", newline="") as f:
+            return text(f.read())
+    except (OSError, ValueError):
+        return text("spec not readable", True)
+
+
+def track_open_items(path):
+    try:
+        rows = stranded(path)
+    except (OSError, ValueError) as e:  # ValueError covers non-UTF-8 bytes
+        return text(f"cannot read: {type(e).__name__}", True)
+    return text(json.dumps([{"line": n, "status": s, "item": i} for n, s, i in rows]))
+
+
 def list_samples():
     d = os.path.join(ROOT, "samples")
     try:
@@ -97,12 +122,16 @@ def call(name, args):
         return get_prompt()
     if name == "list_samples":
         return list_samples()
-    if name not in ("validate_track", "read_track"):
+    if name == "get_spec":
+        return get_spec()
+    if name not in ("validate_track", "read_track", "track_open_items"):
         return None
     path = args.get("path")
     bad = refuse(path)
     if bad:
         return bad
+    if name == "track_open_items":
+        return track_open_items(path)
     if name == "validate_track":
         problems = validate_track.validate(path)
         return text("\n".join(problems) if problems else f"OK  {path}", bool(problems))
