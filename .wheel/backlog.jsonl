@@ -1065,3 +1065,17 @@
 {"event": "edit", "id": "B-243", "changes": {"statement": "The Load sample Track button now works with the local server or file."}, "by": "wake-51f6bd/checker", "reason": "changelog statement", "at": "2026-12-31T12:06:57Z"}
 {"event": "status", "id": "B-082", "status": "ready", "from": "blocked", "by": "wake-51f6bd/builder", "reason": "B-240 done: the block lifts", "branch": "wheel/2026-12-31-51f6bd-B-082", "at": "2026-12-31T12:06:58Z"}
 {"event": "edit", "id": "B-082", "changes": {"after": []}, "by": "wake-51f6bd/builder", "reason": "its dependencies are done", "at": "2026-12-31T12:06:58Z"}
+{"event": "edit", "id": "B-240", "changes": {"landed": {"at": "2026-12-31T03:52:16-08:00", "sha": "e7f599e"}}, "by": "tidy", "reason": "its work reached main", "at": "2026-12-31T13:06:36Z"}
+{"event": "edit", "id": "B-243", "changes": {"landed": {"at": "2026-12-31T04:05:42-08:00", "sha": "ba34ae1"}}, "by": "tidy", "reason": "its work reached main", "at": "2026-12-31T13:06:36Z"}
+{"event": "claim", "id": "B-082", "by": "wake-2206ad/builder", "lease": 120.0, "until": "2027-01-01T04:46:42Z", "renew": false, "at": "2027-01-01T02:46:42Z"}
+{"event": "status", "id": "B-082", "status": "doing", "from": "ready", "by": "wake-2206ad/builder", "reason": "spoke wake 2206ad is building it", "at": "2027-01-01T02:46:43Z"}
+{"event": "claim", "id": "B-082", "by": "wake-2206ad/builder", "lease": 120.0, "until": "2027-01-01T04:46:43Z", "renew": true, "at": "2027-01-01T02:46:43Z"}
+{"event": "status", "id": "B-082", "status": "checking", "from": "doing", "by": "wake-2206ad/builder", "reason": "built on wheel/2027-01-01-2206ad; the checker runs next", "branch": "wheel/2027-01-01-2206ad", "at": "2027-01-01T02:48:10Z"}
+{"event": "claim", "id": "B-253", "by": "wake-2206ad/builder", "lease": 120.0, "until": "2027-01-01T04:49:55Z", "renew": false, "at": "2027-01-01T02:49:55Z"}
+{"event": "status", "id": "B-253", "status": "doing", "from": "ready", "by": "wake-2206ad/builder", "reason": "spoke wake 2206ad is building it", "at": "2027-01-01T02:49:56Z"}
+{"event": "claim", "id": "B-253", "by": "wake-2206ad/builder", "lease": 120.0, "until": "2027-01-01T04:49:56Z", "renew": true, "at": "2027-01-01T02:49:56Z"}
+{"event": "status", "id": "B-253", "status": "checking", "from": "doing", "by": "wake-2206ad/builder", "reason": "built on wheel/2027-01-01-2206ad; the checker runs next", "branch": "wheel/2027-01-01-2206ad", "at": "2027-01-01T02:50:33Z"}
+{"event": "claim", "id": "B-239", "by": "wake-2206ad/builder", "lease": 120.0, "until": "2027-01-01T04:51:30Z", "renew": false, "at": "2027-01-01T02:51:30Z"}
+{"event": "status", "id": "B-239", "status": "doing", "from": "ready", "by": "wake-2206ad/builder", "reason": "spoke wake 2206ad is building it", "at": "2027-01-01T02:51:31Z"}
+{"event": "claim", "id": "B-239", "by": "wake-2206ad/builder", "lease": 120.0, "until": "2027-01-01T04:51:31Z", "renew": true, "at": "2027-01-01T02:51:31Z"}
+{"event": "status", "id": "B-239", "status": "checking", "from": "doing", "by": "wake-2206ad/builder", "reason": "built on wheel/2027-01-01-2206ad; the checker runs next", "branch": "wheel/2027-01-01-2206ad", "at": "2027-01-01T02:52:10Z"}

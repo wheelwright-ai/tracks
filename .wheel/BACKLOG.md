@@ -5,13 +5,13 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | rank | id | area | title | kind | status | value/effort | initiative |
 |---:|---|---|---|---|---|---|---|
 | 1 | B-089 | TRAX | Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking | 2/1 | I-004 |
-| 2 | B-082 | TRAX | README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready | 4/1 | I-001 |
+| 2 | B-082 | TRAX | README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | checking | 4/1 | I-001 |
 | 3 | B-110 | TRAX | Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready | 4/2 | I-004 |
 | 4 | B-242 | TRAX | Old Exports Load As Zero Points | autopilot | proposed | 4/2 | I-001 |
 | 5 | B-241 | TRAX | Other Two Prompts Fail The Validator | autopilot | proposed | 4/3 | I-001 |
 | 6 | B-245 | TRAX | One Bad Call Ends MCP Server | autopilot | proposed | 3/1 | I-005 |
 | 7 | B-246 | TRAX | README Misstates Tools And Paths | autopilot | proposed | 3/1 | I-001 |
-| 8 | B-253 | TRAX | Install pytest in the CI test job so tests/no_litter.sh passes on main | autopilot | ready | 3/1 | I-004 |
+| 8 | B-253 | TRAX | Install pytest in the CI test job so tests/no_litter.sh passes on main | autopilot | checking | 3/1 | I-004 |
 | 9 | B-136 | TRAX | Refill I-005 Any model can save and check a track: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed | 3/2 | I-005 |
 | 10 | B-137 | TRAX | Add a keep section to I-005 Any model can save and check a track: what must stay true, how it is checked, how often | autopilot | proposed | 3/2 | I-005 |
 | 11 | B-138 | TRAX | Red check baseline:main: failed: 2 harness file(s) have sat uncommitted in main over a day, first: .wheel/scouts/no-secret-shapes-in-tree/README. | autopilot | proposed | 3/2 | I-004 |
@@ -115,7 +115,7 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 109 | B-236 | TRAX | Add a scout for: added lugs | autopilot | proposed | 3/2 | I-004 |
 | 110 | B-237 | TRAX | Add a scout for: advisor plan | autopilot | proposed | 3/2 | I-004 |
 | 111 | B-238 | TRAX | Checked Grooming List To Review | owner | proposed | 3/2 | I-004 |
-| 112 | B-239 | TRAX | Make scout worktree-count-bounded pass again | autopilot | ready | 3/2 | I-004 |
+| 112 | B-239 | TRAX | Make scout worktree-count-bounded pass again | autopilot | checking | 3/2 | I-004 |
 | 113 | B-244 | TRAX | Validator Crashes On Odd Model Output | autopilot | proposed | 3/2 | I-004 |
 | 114 | B-247 | TRAX | Work This Assessment List In Order | owner | proposed | 3/2 | I-004 |
 | 115 | B-248 | TRAX | Red check baseline:main: failed: 2 harness file(s) have sat uncommitted in main over a day, first: .wheel/scouts/no-secret-shapes-in-tree/README. | autopilot | proposed | 3/2 | I-004 |

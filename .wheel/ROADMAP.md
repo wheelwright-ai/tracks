@@ -19,7 +19,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 | rank | lug | kind | status |
 |---:|---|---|---|
-| 2 | B-082 README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | ready |
+| 2 | B-082 README Start here names the latest prompt: link prompts/v4.0.0.md (latest, provisional), the variants table and the v4 sample | autopilot | checking (claimed by wake-2206ad/builder) |
 | 4 | B-242 Old Exports Load As Zero Points | autopilot | proposed |
 | 5 | B-241 Other Two Prompts Fail The Validator | autopilot | proposed |
 | 7 | B-246 README Misstates Tools And Paths | autopilot | proposed |
@@ -80,7 +80,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 |---:|---|---|---|
 | 1 | B-089 Remove stale and push pre-approvals from .claude/settings.json allow list | autopilot | checking |
 | 3 | B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key | autopilot | ready |
-| 8 | B-253 Install pytest in the CI test job so tests/no_litter.sh passes on main | autopilot | ready |
+| 8 | B-253 Install pytest in the CI test job so tests/no_litter.sh passes on main | autopilot | checking (claimed by wake-2206ad/builder) |
 | 11 | B-138 Red check baseline:main: failed: 2 harness file(s) have sat uncommitted in main over a day, first: .wheel/scouts/no-secret-shapes-in-tree/README. | autopilot | proposed |
 | 12 | B-139 Red check scout:worktree-no-uncommitted: failed: c1: 1 line(s), more than 0 | autopilot | proposed |
 | 13 | B-140 Add a scout for: project wheel | autopilot | proposed |
@@ -182,7 +182,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 109 | B-236 Add a scout for: added lugs | autopilot | proposed |
 | 110 | B-237 Add a scout for: advisor plan | autopilot | proposed |
 | 111 | B-238 Checked Grooming List To Review | you | proposed |
-| 112 | B-239 Make scout worktree-count-bounded pass again | autopilot | ready |
+| 112 | B-239 Make scout worktree-count-bounded pass again | autopilot | checking (claimed by wake-2206ad/builder) |
 | 113 | B-244 Validator Crashes On Odd Model Output | autopilot | proposed |
 | 114 | B-247 Work This Assessment List In Order | you | proposed |
 | 115 | B-248 Red check baseline:main: failed: 2 harness file(s) have sat uncommitted in main over a day, first: .wheel/scouts/no-secret-shapes-in-tree/README. | autopilot | proposed |
