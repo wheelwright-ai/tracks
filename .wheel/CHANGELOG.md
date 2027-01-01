@@ -4,11 +4,15 @@ What reached this project, newest on top: one line per change (kind · initiativ
 
 ## The latest week at a glance (7 days to 2026-12-31)
 
-- 2 changes: 2 fixes
-- I-001 Start here: the current prompt, a sample track and a way to check your own: 2
+- 5 changes: 1 new, 4 fixes
+- I-001 Start here: the current prompt, a sample track and a way to check your own: 3
+- I-004 Keep tracks healthy and current: 2
 
 ## 2026-12-31
 
+- **The project's leftover working copies are back within the allowed limit of four** · Fix · I-004 Keep tracks healthy and current · lug B-239 (not on main yet)
+- **The automated test job now installs the testing tool its suite needs** · Fix · I-004 Keep tracks healthy and current · lug B-253
+- **Newcomers are sent to a prompt with a valid example, with the latest one linked as provisional** · New · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-082
 - **The Load sample Track button now works with the local server or file** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-243
 - **The recommended closing request prompt now asks for tracks in the validator's accepted format** · Fix · I-001 Start here: the current prompt, a sample track and a way to check your own · lug B-240
 
