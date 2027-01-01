@@ -2,11 +2,16 @@
 
 What reached this project, newest on top: one line per change (kind · initiative · lug). The details, proof and commits live on the lug: `lug history B-NNN`. JSON for other tools: `lug changelog --json`. Generated from the lugs; do not edit by hand.
 
-## The latest week at a glance (7 days to 2026-12-31)
+## The latest week at a glance (7 days to 2027-01-01)
 
-- 5 changes: 1 new, 4 fixes
+- 6 changes: 2 new, 4 fixes
 - I-001 Start here: the current prompt, a sample track and a way to check your own: 3
 - I-004 Keep tracks healthy and current: 2
+- I-005 Any model can save and check a track: 1
+
+## 2027-01-01
+
+- **Connected AI clients can now read the track format and unfinished items** · New · I-005 Any model can save and check a track · lug B-016
 
 ## 2026-12-31
 
