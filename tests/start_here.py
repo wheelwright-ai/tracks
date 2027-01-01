@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """README "Start here" sends a newcomer to a valid prompt and links the latest one honestly (B-082).
 
-Needs extract_example(text) from tests/prompt_format.py. Standard library only.
+Reuses extract_example(text) from tests/prompt_format.py. Standard library only.
 """
 import os
 import re
@@ -12,14 +12,15 @@ sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "tests")]
 
-import validate_track
+import validate_track  # noqa: E402
+from prompt_format import extract_example  # noqa: E402
 
 LINKS = ("prompts/v4.0.0.md", "prompts/README.md", "samples/v4-session.jsonl")
 PROMPT_LINK = re.compile(r"\]\((?:\./)?(prompts/(?!README\.md)[^)#\s/]+\.md)(?:#[^)\s]*)?\)")
 UNCHECKED = "validator does not check"
 
 
-def passes(prompt, extract_example):
+def passes(prompt):
     """True if the prompt file holds a worked example the validator accepts."""
     try:
         with open(os.path.join(ROOT, prompt), encoding="utf-8") as f:
@@ -66,20 +67,14 @@ def main():
     sample = os.path.join(ROOT, "samples", "v4-session.jsonl")
     fails += [validate_track.format_problem(p) for p in validate_track.validate_items(sample)]
 
-    try:
-        from prompt_format import extract_example
-    except ImportError as e:
-        fails.append(f"cannot import extract_example from tests/prompt_format.py ({e}); "
-                     "it arrives with lug B-240, so the worked examples are unchecked")
-    else:
-        if first and not passes(first.group(1), extract_example):
-            fails.append(f"step 1 prompt {first.group(1)} has no worked example that passes the validator")
-        for paragraph in paragraphs:
-            for prompt in PROMPT_LINK.findall(paragraph):
-                if first and prompt == first.group(1):
-                    continue
-                if UNCHECKED not in paragraph and not passes(prompt, extract_example):
-                    fails.append(f"{prompt} has no passing example and its paragraph does not say '{UNCHECKED}'")
+    if first and not passes(first.group(1)):
+        fails.append(f"step 1 prompt {first.group(1)} has no worked example that passes the validator")
+    for paragraph in paragraphs:
+        for prompt in PROMPT_LINK.findall(paragraph):
+            if first and prompt == first.group(1):
+                continue
+            if UNCHECKED not in paragraph and not passes(prompt):
+                fails.append(f"{prompt} has no passing example and its paragraph does not say '{UNCHECKED}'")
 
     for message in fails:
         print(f"FAIL: {message}")
