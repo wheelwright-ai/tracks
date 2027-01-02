@@ -23,8 +23,8 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 4 | B-241 Other Two Prompts Fail The Validator | autopilot | proposed |
 | 6 | B-246 README Misstates Tools And Paths | autopilot | proposed |
 | 117 | B-254 Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
-| 124 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
-| 127 | B-094 Make the baseline promise main pass again | you | blocked |
+| 125 | B-034 Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | you | proposed |
+| 128 | B-094 Make the baseline promise main pass again | you | blocked |
 - Done: B-001 Start here: one page with the recommended prompt, a sample track and how to check your own file, 2026-11-09 (wake-f95d17/checker)
 - Done: B-002 Publish v4.0.0 to the library as the latest prompt, marked provisional until track-prompt-lab's bench names a winner, 2026-11-09 (wake-f95d17/checker)
 - Done: B-083 Start-here walkthrough test: every relative link in README.md and prompts/README.md resolves and the Start here commands run, wired into the runner, 2026-11-29 (wake-5273c9/checker)
@@ -68,7 +68,7 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 
 ### I-004 Keep tracks healthy and current
 
-*23 of 138 lugs done (6 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
+*23 of 139 lugs done (6 dropped, not counted) · active · owner sign-off: signed off by owner on 2026-11-08*
 
 - **Outcome:** The project's own checks are trustworthy: tests and CI pass on a clean clone, known security gaps are closed, old uncommitted work is landed or retired, and its tooling follows the wheel's standing directives.
 - **Why now:** The advisors' first sweep found broken CI, failing tests, security gaps and stale work that make every other result harder to trust.
@@ -190,10 +190,11 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 115 | B-251 Red check scout:worktree-no-uncommitted: failed: c1: 1 line(s), more than 0 | autopilot | proposed |
 | 118 | B-255 Red check baseline:main: failed: 2 harness file(s) have sat uncommitted in main over a day, first: .wheel/scouts/no-secret-shapes-in-tree/README. | autopilot | proposed |
 | 119 | B-256 Red check scout:worktree-no-uncommitted: failed: c1: 1 line(s), more than 0 | autopilot | proposed |
-| 120 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | you | blocked |
-| 121 | B-031 Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | you | blocked |
-| 122 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | ready |
-| 126 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
+| 120 | B-257 Make the baseline promise kit pass again | autopilot | ready |
+| 121 | B-030 Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | you | blocked |
+| 122 | B-031 Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | you | blocked |
+| 123 | B-091 Check 1 lug stuck in checking: B-089 | autopilot | ready |
+| 127 | B-035 Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | you | proposed |
 - Done: B-007 Add a small validator test run that checks every sample against the spec, 2026-11-09 (wake-f95d17/checker)
 - Done: B-010 Decide the fate of .claude/.deploy-quarantine/hooks (9 hook files, not gitignored), 2026-11-12 (wake-3e8b53/checker)
 - Done: B-008 Scout worktree-no-uncommitted broke: git status shows no changed or untracked files, 2026-11-12 (wake-3e8b53/checker)
@@ -241,8 +242,8 @@ A portable, model-neutral record of an AI conversation that anyone can use.
 | 7 | B-136 Refill I-005 Any model can save and check a track: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed |
 | 8 | B-137 Add a keep section to I-005 Any model can save and check a track: what must stay true, how it is checked, how often | autopilot | proposed |
 | 116 | B-252 Add a keep section to I-005 Any model can save and check a track: what must stay true, how it is checked, how often | autopilot | proposed |
-| 123 | B-026 MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | ready |
-| 125 | B-018 Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | you | proposed |
+| 124 | B-026 MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | checking (claimed by wake-8d1500/builder) |
+| 126 | B-018 Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | you | proposed |
 - Done: B-025 Validator --json output: one machine-readable result per problem with rule id, line and message, 2026-12-23 (wake-0a4644/checker)
 - Done: B-016 MCP server serves the format itself: get_spec and track_open_items tools, 2027-01-01 (wake-945929/checker)
 

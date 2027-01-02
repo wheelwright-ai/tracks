@@ -123,14 +123,15 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 117 | B-254 | TRAX | Refill I-001 Start here: the current prompt, a sample track and a way to check your own: signed off with no ready lug, the planner writes the next lugs | autopilot | proposed | 3/2 | I-001 |
 | 118 | B-255 | TRAX | Red check baseline:main: failed: 2 harness file(s) have sat uncommitted in main over a day, first: .wheel/scouts/no-secret-shapes-in-tree/README. | autopilot | proposed | 3/2 | I-004 |
 | 119 | B-256 | TRAX | Red check scout:worktree-no-uncommitted: failed: c1: 1 line(s), more than 0 | autopilot | proposed | 3/2 | I-004 |
-| 120 | B-030 | TRAX | Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | owner | blocked | 2/1 | I-004 |
-| 121 | B-031 | TRAX | Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | owner | blocked | 2/1 | I-004 |
-| 122 | B-091 | TRAX | Check 1 lug stuck in checking: B-089 | autopilot | ready | 3/1 | I-004 |
-| 123 | B-026 | TRAX | MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | ready | 5/3 | I-005 |
-| 124 | B-034 | TRAX | Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-001 |
-| 125 | B-018 | TRAX | Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | 4/1 | I-005 |
-| 126 | B-035 | TRAX | Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-004 |
-| 127 | B-094 | TRAX | Make the baseline promise main pass again | owner | blocked | 3/2 | I-001 |
+| 120 | B-257 | TRAX | Make the baseline promise kit pass again | autopilot | ready | 3/2 | I-004 |
+| 121 | B-030 | TRAX | Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | owner | blocked | 2/1 | I-004 |
+| 122 | B-031 | TRAX | Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | owner | blocked | 2/1 | I-004 |
+| 123 | B-091 | TRAX | Check 1 lug stuck in checking: B-089 | autopilot | ready | 3/1 | I-004 |
+| 124 | B-026 | TRAX | MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | checking | 5/3 | I-005 |
+| 125 | B-034 | TRAX | Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-001 |
+| 126 | B-018 | TRAX | Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | 4/1 | I-005 |
+| 127 | B-035 | TRAX | Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-004 |
+| 128 | B-094 | TRAX | Make the baseline promise main pass again | owner | blocked | 3/2 | I-001 |
 
 ## Recently done
 
