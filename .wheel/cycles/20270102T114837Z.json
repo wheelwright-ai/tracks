@@ -1,0 +1,166 @@
+{
+ "spoke": "tracks",
+ "wake_id": "8d1500",
+ "started": "2027-01-02T11:48:37Z",
+ "ended": "2027-01-02T11:51:39Z",
+ "tokens_used": 63788,
+ "lugs_done": [
+  "B-026"
+ ],
+ "lugs_blocked": [],
+ "owner_needs": [],
+ "budget_request": null,
+ "advisors_run": [],
+ "summary_path": "/home/mario/projects/tracks/.wheel/cycles/20270102T114837Z.json",
+ "live": false,
+ "branch": "wheel/2027-01-02-8d1500",
+ "worktree": "/home/mario/projects/tracks/.worktrees/wheel-2027-01-02-8d1500",
+ "advisor_findings": [],
+ "lugs": [
+  {
+   "id": "B-026",
+   "title": "MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file",
+   "attempts": [
+    {
+     "attempt": 1,
+     "outcome": "built",
+     "summary": "B-026: added the MCP save_track tool with tests/mcp_save.sh, updated the tool list, run_all and README; all tests pass (commit 5525018), awaiting the checker",
+     "build_tokens": 35684,
+     "builder_model": "claude-sonnet-5-6",
+     "effort": "low",
+     "cost_usd": 0.1956779,
+     "check": "pass",
+     "evidence": "`bash tests/mcp_save.sh` printed 'mcp_save: OK'. `bash tests/run_all.sh` ended 'ALL PASS', including mcp_server, mcp_safety, mcp_read, mcp_save and no_litter. My own python3 -B probe in temp dirs: missing dir, empty or non-object points, bad provider or model, missing or non-string ts (R10), oversize content, a validator exception and a missing session_id (R05) each returned an error and wrote nothing. No error echoed the temp root. A model containing ../ stayed inside dir. A good save with a summary passed the name check, and a duplicate was refused. The commit touches only the five listed fi",
+     "ran": [
+      {
+       "cmd": "git log --oneline -5",
+       "exit": 0
+      },
+      {
+       "cmd": "git show --stat HEAD",
+       "exit": 0
+      },
+      {
+       "cmd": "bash tests/mcp_save.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "bash tests/run_all.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "git show HEAD -- README.md tests/mcp_server.sh tests/run_all.sh tests/mcp_save.sh",
+       "exit": 0
+      },
+      {
+       "cmd": "python3 -B -c '\nimport sys,os,json,tempfile\nsys.path.insert(0,\"tools\")\nimport mcp_server as m, validate_track as v\nP={\"turn\":1,\"ts\":\"2026-01-31T14:05:00Z\",\"phas",
+       "exit": 0
+      },
+      {
+       "cmd": "git ls-files --others",
+       "exit": 0
+      }
+     ],
+     "check_tokens": 28104,
+     "verdict_file": "/home/mario/projects/wheelwright/wheelwright-hub/.local/verdicts/B-026-20270102T115055Z-3146321.verdict.json",
+     "checker_model": "sonnet",
+     "tests": "pass"
+    }
+   ],
+   "result": "done",
+   "tier": "sonnet",
+   "reason": null
+  }
+ ],
+ "merge": {
+  "state": "merged",
+  "text": "merged wheel/2027-01-02-8d1500 into main (tests pass)"
+ },
+ "complete": null,
+ "tier": "as-now",
+ "record_version": 2,
+ "models": {
+  "builder": [
+   "claude-sonnet-5-6"
+  ],
+  "checker": [
+   "sonnet"
+  ]
+ },
+ "diakon": {
+  "built": [],
+  "triaged": [],
+  "flint_missed": []
+ },
+ "notes": [
+  "kit v132 installed in tracks (P-024, P-026)",
+  "check passed, close refused, waiting to close (verify.py --close-from or a --no-code close): B-089 (from .local/verdicts/B-089-20261129T120239Z-3400486.verdict.json: close refused: lug: refused: B-089 cannot be marked done: no commit on 79452469c8fb names B-08)",
+  "1 stale checking lug(s) closed from a kept pass verdict: B-089 (B-414)",
+  "inbox: 1 message lug(s) reviewed",
+  "not buildable as written, skipped: B-091 (waits on B-089, not done), B-110 (waits on B-094, not done), B-257 (its kit check passes now: nothing to build until it fails again)",
+  "not picked: B-110 Commit the no-secret-shapes-in-tree scout with its regex rewritten in character  (preflight: waits on B-094, not done); B-257 Make the baseline promise kit pass again (preflight: its kit check passes now: nothing to build until it fails again); B-091 Check 1 lug stuck in checking: B-089 (preflight: waits on B-089, not done)",
+  "test/dev env files linked (read in place): .env.dev",
+  "scouts that broke: worktree-no-uncommitted",
+  "landed the harness records in main first",
+  "worktree /home/mario/projects/tracks/.worktrees/wheel-2027-01-02-8d1500 removed (nothing new)"
+ ],
+ "error": null,
+ "inbox": [
+  {
+   "id": "m-20270102T104203Z-36a1c4",
+   "from": "watchman",
+   "subject": "Baseline promise kit is failing: The spoke is on kit v131, 1 behind the hub's v132.",
+   "asks": [
+    "Fix what broke (the hub's watchman fix --spoke tracks runs the safe fixers)"
+   ],
+   "lugs": [
+    "B-257"
+   ]
+  }
+ ],
+ "preflight": {
+  "B-110": "waits on B-094, not done",
+  "B-257": "its kit check passes now: nothing to build until it fails again",
+  "B-091": "waits on B-089, not done"
+ },
+ "dropped": [
+  {
+   "id": "B-110",
+   "title": "Commit the no-secret-shapes-in-tree scout with its regex rewritten in character classes so the F-004 pre-commit gate accepts it without an allowlist entry, plus a test that it still catches every key",
+   "reason": "preflight: waits on B-094, not done"
+  },
+  {
+   "id": "B-257",
+   "title": "Make the baseline promise kit pass again",
+   "reason": "preflight: its kit check passes now: nothing to build until it fails again"
+  },
+  {
+   "id": "B-091",
+   "title": "Check 1 lug stuck in checking: B-089",
+   "reason": "preflight: waits on B-089, not done"
+  }
+ ],
+ "dependencies": [],
+ "scouts": {
+  "rerun": 27,
+  "failed": [
+   "worktree-no-uncommitted"
+  ],
+  "lugs": [],
+  "notices": [],
+  "cleared": [],
+  "notes": []
+ },
+ "smoke": [
+  {
+   "state": "unreachable",
+   "url": "http://tracks.local/",
+   "status": null,
+   "reason": "nothing answers (the dev server is not running)",
+   "spoke": "tracks",
+   "before": "unreachable",
+   "text": "dev host unreachable"
+  }
+ ],
+ "worktree_removed": true
+}

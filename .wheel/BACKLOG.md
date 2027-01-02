@@ -127,14 +127,14 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 | 121 | B-030 | TRAX | Close I-002 The format holds: spec, validator and viewer agree: every lug is done, so its done-when may be met | owner | blocked | 2/1 | I-004 |
 | 122 | B-031 | TRAX | Close I-003 The wheel's own sessions pick up from their last track: every lug is done, so its done-when may be met | owner | blocked | 2/1 | I-004 |
 | 123 | B-091 | TRAX | Check 1 lug stuck in checking: B-089 | autopilot | ready | 3/1 | I-004 |
-| 124 | B-026 | TRAX | MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file | autopilot | checking | 5/3 | I-005 |
-| 125 | B-034 | TRAX | Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-001 |
-| 126 | B-018 | TRAX | Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | 4/1 | I-005 |
-| 127 | B-035 | TRAX | Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-004 |
-| 128 | B-094 | TRAX | Make the baseline promise main pass again | owner | blocked | 3/2 | I-001 |
+| 124 | B-034 | TRAX | Add a keep section to I-001 Start here: the current prompt, a sample track and a way to check your own: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-001 |
+| 125 | B-018 | TRAX | Owner decision: the shape of the claude.ai connector (hosted remote MCP or local only), and whether the keepalive and db-schema leftovers stay | owner | proposed | 4/1 | I-005 |
+| 126 | B-035 | TRAX | Add a keep section to I-004 Keep tracks healthy and current: what must stay true, how it is checked, how often | owner | proposed | 3/1 | I-004 |
+| 127 | B-094 | TRAX | Make the baseline promise main pass again | owner | blocked | 3/2 | I-001 |
 
 ## Recently done
 
+- TRAX B-026 MCP save_track tool: a model hands over points and gets back a validated, correctly named Track file (2027-01-02)
 - TRAX B-016 MCP server serves the format itself: get_spec and track_open_items tools (2027-01-01)
 - TRAX B-239 Make scout worktree-count-bounded pass again (2027-01-01)
 - TRAX B-253 Install pytest in the CI test job so tests/no_litter.sh passes on main (2027-01-01)
@@ -144,4 +144,3 @@ Force-ranked, one unique rank per open lug. Generated from .wheel/backlog.jsonl 
 - TRAX B-025 Validator --json output: one machine-readable result per problem with rule id, line and message (2026-12-23)
 - TRAX B-101 Add a favicon to your web pages (kit rule 15) (2026-12-23)
 - TRAX B-135 Run-all test passes with cache folders already in the tree (tests/no_litter.sh) (2026-12-23)
-- TRAX B-115 Env Template Says Where Keys Live (2026-12-11)

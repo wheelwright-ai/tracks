@@ -2,12 +2,16 @@
 
 What reached this project, newest on top: one line per change (kind · initiative · lug). The details, proof and commits live on the lug: `lug history B-NNN`. JSON for other tools: `lug changelog --json`. Generated from the lugs; do not edit by hand.
 
-## The latest week at a glance (7 days to 2027-01-01)
+## The latest week at a glance (7 days to 2027-01-02)
 
-- 6 changes: 2 new, 4 fixes
+- 7 changes: 3 new, 4 fixes
 - I-001 Start here: the current prompt, a sample track and a way to check your own: 3
 - I-004 Keep tracks healthy and current: 2
-- I-005 Any model can save and check a track: 1
+- I-005 Any model can save and check a track: 2
+
+## 2027-01-02
+
+- **Connected assistants can now save valid session records as new files without overwriting anything** · New · I-005 Any model can save and check a track · lug B-026
 
 ## 2027-01-01
 
