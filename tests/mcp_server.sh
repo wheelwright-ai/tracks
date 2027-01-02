@@ -22,7 +22,7 @@ assert sorted(r) == [1, 2, 3, 4, 5, 6, 7], sorted(r)
 assert r[1]["result"]["serverInfo"]["name"] and "tools" in r[1]["result"]["capabilities"]
 names = {t["name"] for t in r[2]["result"]["tools"]}
 assert names == {"validate_track", "read_track", "get_prompt", "list_samples",
-                 "get_spec", "track_open_items"}, names
+                 "get_spec", "track_open_items", "save_track"}, names
 v = r[3]["result"]; assert not v["isError"] and v["content"][0]["text"].startswith("OK"), v
 t = json.loads(r[4]["result"]["content"][0]["text"]); assert t[0]["event"] == "session_start" and len(t) > 1
 assert r[5]["result"]["isError"] is True

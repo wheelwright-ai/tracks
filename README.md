@@ -218,13 +218,13 @@ compose across projects. But the technique belongs to everyone.
 
 ## MCP server
 
-Tracks ships a read-only MCP server (stdio, Python standard library only). Run it from the repo root:
+Tracks ships an MCP server (stdio, Python standard library only). Run it from the repo root:
 
 ```
 python3 tools/mcp_server.py
 ```
 
-It reads newline-delimited JSON-RPC on stdin and answers on stdout. Six tools:
+It reads newline-delimited JSON-RPC on stdin and answers on stdout. Seven tools; `save_track` is the only one that writes:
 
 - `validate_track` — takes `path` to a `.jsonl` Track and checks it against `spec/track-format.md`.
 - `read_track` — takes `path` and returns the parsed lines of the Track.
@@ -232,6 +232,7 @@ It reads newline-delimited JSON-RPC on stdin and answers on stdout. Six tools:
 - `list_samples` — no arguments; lists the sample Tracks in `samples/`.
 - `get_spec` — no arguments; returns the full text of `spec/track-format.md`.
 - `track_open_items` — takes `path` and returns the open items (`line`, `status`, `item`) of the last point that has an `open` list, leaving out `intentional` ones.
+- `save_track` — takes `dir` (an existing directory), `session_id`, `provider`, `model`, `points` (array of point objects), and optionally `mode` and `summary`. It validates the Track and creates `WAI_Track-YYYYMMDD-HHMM-Provider-Model.jsonl` in `dir`, returning the file name and point count. It never overwrites a file, and writes nothing if validation fails.
 
 Client config (for example Claude Desktop's `mcpServers`); use absolute paths, and `cwd` so relative track paths resolve:
 
