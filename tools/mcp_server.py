@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Read-only MCP server over stdio (newline-delimited JSON-RPC 2.0). B-100.
+"""MCP server over stdio (newline-delimited JSON-RPC 2.0). B-100, B-026.
 
 Tools: validate_track(path), read_track(path), get_prompt(), list_samples(),
-get_spec(), track_open_items(path). Reuses tools/validate_track.py and tools/stranded_ideas.py.
+get_spec(), track_open_items(path), save_track(dir, session_id, provider, model,
+points, mode?, summary?). save_track is the only tool that writes. Reuses tools/validate_track.py and tools/stranded_ideas.py.
 Usage: python3 tools/mcp_server.py   (reads requests on stdin, writes replies on stdout)
 Standard library only.
 """
@@ -10,6 +11,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -39,6 +41,19 @@ TOOLS = [
      "description": "List the open items of the last point in a Track that has an open list, "
                     "leaving out intentional ones.",
      "inputSchema": PATH_SCHEMA},
+    {"name": "save_track",
+     "description": "Validate points and save them as a new, correctly named Track file in an "
+                    "existing directory. Never overwrites a file; writes nothing if invalid.",
+     "inputSchema": {"type": "object",
+                     "properties": {"dir": {"type": "string"},
+                                    "session_id": {"type": "string"},
+                                    "provider": {"type": "string"},
+                                    "model": {"type": "string"},
+                                    "points": {"type": "array", "items": {"type": "object"}},
+                                    "mode": {"type": "string",
+                                             "enum": sorted(validate_track.MODES)},
+                                    "summary": {"type": "string"}},
+                     "required": ["dir", "session_id", "provider", "model", "points"]}},
 ]
 
 
@@ -117,7 +132,72 @@ def list_samples():
     return text("\n".join("samples/" + n for n in names))
 
 
+def save_track(args):
+    """Build a Track, validate a temporary copy, then create it in dir. B-026.
+
+    No message echoes dir or any other path."""
+    folder, points = args.get("dir"), args.get("points")
+    provider, model = args.get("provider"), args.get("model")
+    if not isinstance(folder, str) or not os.path.isdir(folder):
+        return text("refused: dir is not an existing directory", True)
+    if not (isinstance(points, list) and points and all(isinstance(p, dict) for p in points)):
+        return text("refused: points must be a non-empty array of objects", True)
+    if not (isinstance(provider, str) and provider and isinstance(model, str) and model):
+        return text("refused: provider and model must be non-empty strings", True)
+    ts = points[0].get("ts")
+    if not isinstance(ts, str) or not validate_track.TS.match(ts):
+        return text("[R10] first point's ts must be UTC like 2026-01-31T14:05:00Z; nothing written", True)
+
+    start = {"event": "session_start", "ts": ts, "session_id": args.get("session_id"),
+             "provider": provider, "model": model}
+    if args.get("mode") is not None:
+        start["mode"] = args["mode"]
+    lines = [start] + points
+    if args.get("summary") is not None:
+        last_open = points[-1].get("open")
+        lines.append({"event": "session_end", "ts": points[-1].get("ts"),
+                      "total_turns": len(points), "summary": args["summary"],
+                      "unresolved_count": len(last_open) if isinstance(last_open, list) else 0})
+    name = "WAI_Track-{}{}{}-{}{}-{}-{}.jsonl".format(
+        ts[0:4], ts[5:7], ts[8:10], ts[11:13], ts[14:16],
+        re.sub(r"[^A-Za-z0-9.]", "_", provider), re.sub(r"[^A-Za-z0-9.\-]", "_", model))
+    try:
+        content = "".join(json.dumps(line, allow_nan=False) + "\n" for line in lines)
+    except (ValueError, RecursionError):
+        return text("refused: content cannot be written as JSON; nothing written", True)
+    if len(content.encode("utf-8")) > MAX_BYTES:
+        return text(f"refused: content larger than {MAX_BYTES} bytes", True)
+
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            draft = os.path.join(tmp, name)
+            with open(draft, "w", encoding="utf-8", newline="") as f:
+                f.write(content)
+            problems = validate_track.validate_items(draft, check_name=True)
+    except Exception:  # the validator can raise on odd values, e.g. a list as a status
+        return text("could not validate the track; nothing written", True)
+    if problems:
+        if any(p["rule"] is None for p in problems):  # its message names the temp file
+            return text("could not validate the track; nothing written", True)
+        # Messages quote input values, so blank anything that looks like a path.
+        return text("\n".join("line {}: [{}] {}".format(
+            p["line"], p["rule"], re.sub(r"\S*[/\\]\S*", "<path>", p["message"]))
+            for p in problems), True)
+
+    target = os.path.join(folder, name)
+    try:
+        with open(target, "x", encoding="utf-8", newline="") as f:
+            f.write(content)
+    except FileExistsError:
+        return text("refused: a file with this name already exists; nothing overwritten", True)
+    except (OSError, ValueError):
+        return text("could not write the track file", True)
+    return text(json.dumps({"name": name, "points": len(points)}))
+
+
 def call(name, args):
+    if name == "save_track":
+        return save_track(args)
     if name == "get_prompt":
         return get_prompt()
     if name == "list_samples":
