@@ -202,6 +202,19 @@ def repair(path):
     return say
 
 
+def external(path):
+    """B-1722: why repair must leave path alone, None when it may run. Only the hub has a registry reader (sync.py) beside
+    this file; a spoke's copy has none."""
+    reader = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sync.py")
+    if not os.path.isfile(reader):
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("wheel_kit_sync_envfiles", reader)
+    sync = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sync)
+    return sync.external_why(os.path.dirname(os.path.dirname(os.path.dirname(reader))), path)
+
+
 def main(argv):
     if argv[:1] == ["sessionstart"]:   # a start never fails on this
         try:
@@ -213,7 +226,12 @@ def main(argv):
             pass
         return 0
     if argv[:1] == ["repair"]:
-        print("\n".join(repair(argv[1] if len(argv) > 1 else os.getcwd())) or "Env files: all in the main folder.")
+        path = argv[1] if len(argv) > 1 else os.getcwd()
+        why = external(path)
+        if why:
+            print("Env files: not repaired: %s" % why, file=sys.stderr)
+            return 2
+        print("\n".join(repair(path)) or "Env files: all in the main folder.")
         return 0
     print(__doc__)
     return 2

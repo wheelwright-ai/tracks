@@ -49,6 +49,8 @@ PATHS = (
     ("tools/selfwatch.py", ""), ("tools/bash_read_guard.py", ""), ("tools/subagent_model.py", ""),
     ("tools/quiet.py", ""), ("tools/replywatch.py", ""), ("tools/duet_bridge.py", ""),
     ("tools/minder_mcp.py", ""), ("tools/tastegraph.py", ""),
+    # B-1722: the hook that holds an external project, what it reads, and the list that says who is held
+    ("tools/external_guard.py", ""), ("tools/external.py", ""), ("spokes/external.json", ""),
 )
 HARNESS_PATHS = tuple(p for p, tags in PATHS if "news" in tags)
 
